@@ -1,0 +1,97 @@
+---
+layout: post
+title: "Building health-data-registry: A Governed, Zero-Hallucination MCP Server for Public Health Data"
+date: 2026-12-19
+description: "How to wire ODCS data contracts, dbt, DuckDB, and a locked-down SQL sandbox into a read-only Claude connector—without letting an LLM invent a single epidemiology stat."
+categories: data ai engineering
+---
+
+If you ask a frontier LLM how many clinical *Candida auris* cases Michigan reported between 2022 and 2025, it will give you a very confident, nicely formatted table. There is a decent chance the numbers are wrong, pulled from a stale blog post, or quietly conflating clinical cases with screening detections.
+
+Infectious-disease fellows and physicians are already using Claude to scope research questions, check local surveillance trends, and draft abstracts. The problem isn't that they're using an LLM; the problem is that public health data is scattered across dozens of federal, state, and international portals in every format imaginable—Socrata APIs, OData feeds, huge Excel workbooks with 58 rows of footnotes, Tableau dashboards, and PDFs.
+
+I built health-data-registry to bridge that gap. It is an open-source, read-only Model Context Protocol (MCP) server that lets clinicians ask plain-English questions about official public health data (CDC, WHO, Census, and state/local health departments) and get back exact, provenance-backed numbers directly in Claude.
+
+Here is how the architecture works, why I leaned heavily on boring data engineering primitives, and what it takes to stop an LLM from lying with statistics.
+
+## The Core Design Constraint: No Patient Data, Ever
+
+Before writing a line of ingestion code, I locked in a set of hard architectural rules. The most important one is simple: no patient data, no file uploads, and no local-file tools, ever.
+
+Every tool in health-data-registry reads exclusively from catalogued, population-level public sources. Dropping private patient data from the scope completely changed the distribution model. Instead of asking a physician to install Python, Node, or a local LLM runtime, setup is a one-click custom connector in Claude pointing to a stateless Streamable HTTP endpoint.
+
+## System Architecture: ELT, Not ETL
+
+If you've ever scraped or ingested government data, you know the data is rarely clean and the caveats are usually buried in a footnote on row 400. A classic mistake in AI data tooling is cleaning and transforming data on the fly during ingestion, or worse, using an LLM to extract and normalize it.
+
+health-data-registry enforces strict ELT (ADR 0015) and zero LLM extraction into stored data (ADR 0006).
+
+```
+[CDC / WHO / State Portals]
+            │
+            ▼  (HTTPS-only, catalogued hosts, polite rate limits)
+   [Adapter Factory]  (Socrata, OData, XLSX, PDF, HTML, Tableau, POST)
+            │
+            ▼  (Immutable raw bytes + parsed NDJSON, never mutated)
+   [Hash-Addressed Lake]  (raw/<sha256> + manifests)
+            │
+            ▼  (ODCS v3.2.0 Contracts -> `make contracts`)
+   [dbt on DuckDB]  (Staging -> Intermediate -> Flag Queues -> Marts)
+            │
+            ▼  (Pinned, reproducible build + Release Gate)
+   [Read-Only DuckDB Views / Parquet Snapshots]
+            │
+            ▼  (Governed SQL + Pure Python Stats)
+   [MCP Server (stdio / Streamable HTTP)] ──► Claude
+```
+
+Here is how the pipeline enforces integrity from raw bytes to the chat window:
+
+* **Hash-Addressed Raw Storage:** Every fetch stores the exact bytes the publisher sent under `raw/<sha256>`, alongside parsed NDJSON records (`raw_records/`) and a snapshot manifest. Nothing is mutated on load; existing snapshots are never rewritten.
+* **The Adapter Factory:** Rather than writing bespoke brittle scripts for every dataset, sources are declared in YAML under `catalog/` and routed through generic, capability-declared adapters (Socrata, OData, HTTPS CSV/XLSX/ZIP, HTML tables, PDF tables, Tableau, and declared POST endpoints for portals like CDC's FluView and AtlasPlus).
+* **Contract-Driven Code Generation:** Every dataset has an Open Data Contract Standard (ODCS v3.2.0) YAML file defining its schema, units, missing/suppression codes, and quality rules. Running `make contracts` deterministically generates the dbt raw sources, staging models, intermediate models, and named dbt tests.
+* **Reproducible, Gated Builds:** Before `dbt build` runs on DuckDB, `pin-build` locks every input—snapshot IDs, raw SHA-256 hashes, contracts, and `uv.lock`—into a build manifest. The release gate only publishes a snapshot to the hosted hub if every error-severity dbt test passes.
+
+## "Show Everything; Qualify, Don't Decide"
+
+One of the hardest lessons in building analytics for clinicians is resisting the urge to "clean up" messy reality.
+
+In public health surveillance, a dash (`-`) or an empty cell does not mean zero—it might mean suppressed due to small counts, incomplete lab reporting, or not notifiable in that state. Similarly, CDC's weekly notifiable disease tables are provisional; Michigan's 2025 *C. auris* count at year-end was 178, and by week 45 of 2026, late reports had pushed that same 2025 figure to 217.
+
+Under ADR 0018 ("Show everything; qualify, don't decide"), the registry refuses to hide or silently fix publisher quirks:
+
+* Every row the publisher sent is returned with its original flag and meaning (`-` is never cast to `0`).
+* Review queues (`flag_*` models in dbt) surface anomalies—like unmapped labels or clinical/screening swaps—without silently dropping rows.
+* Every answer carries provenance (exact source, fetch date, case definition) and relevant caveats.
+* When a dataset is compared alongside modelled burden estimates (like IHME's Global Burden of Disease connector), `get_aligned_with_gbd` maps the observed numbers to GBD place and cause names and hands Claude the exact GBD query to run next—without ever declaring which number is "right".
+
+## Designing an MCP Server That Won't Let an LLM Do Math
+
+When building an MCP server, the temptation is to expose a single `run_sql` tool and let the LLM figure out the rest. That is a great way to get an LLM to sum percentages, average rates across unequally sized states, or join two tables on incompatible grains.
+
+In health-data-registry, the LLM handles routing and synthesis; deterministic code handles every calculation.
+
+The server exposes purpose-built, read-only clinical tools:
+
+* **Discovery & Context:** `list_sources`, `search_datasets`, `describe_dataset`, `suggest_datasets`, and `list_caveats`.
+* **Observed Data & Revisions:** `get_series`, `get_aligned_with_gbd`, `compare_publications` (tracking how a provisional year's count changed when the next year's table printed it again), and `get_provenance`.
+* **Deterministic Epidemiology (`stats.py`):** `get_rate` (crude rates per 100,000 with exact Poisson 95% intervals), `compare_rates` (rate ratios and differences), `get_trend` (Poisson regression or least-squares), `age_adjust` (directly standardized to the 2000 US standard population with Fay-Feuer gamma intervals), and `check_signal` (CDC-style historical limits over MMWR weeks).
+* **The Escape Hatch (`query_sql`):** There is a SQL tool for ad-hoc questions, but it runs through `sql_guard.py`. Every query is parsed with sqlglot and restricted to a single read-only `SELECT`, allowlisted functions, and declared joins over catalogued views—no file reads, no `COPY`, no extensions, and no network access.
+
+If a tool can't answer a question—say, a clinician asks for county-level data from a state-only source—the server doesn't throw a Python traceback or an HTTP 500. It returns a plain-language clinical refusal explaining what is missing and where to look next.
+
+## Testing and Evals for a Solo-Maintained Repo
+
+Running a data platform with 60+ public sources as a solo maintainer means you can't rely on manual QA. To keep regressions from slipping in, the repo relies on three automated layers:
+
+* **The Trusted Gate (`ratchet.py`):** A GitHub Actions workflow that runs main's copy of the ratchet script against every PR. It blocks any change that lowers the 85% test coverage floor, adds an unapproved `noqa` or `type: ignore`, loosens CI time budgets, or touches the sealed evaluation sets.
+* **Fuzzing & Property Tests:** ClusterFuzzLite harnesses continuously fuzz the SQL guard (`fuzz_sql_guard.py`), CSV/JSON adapters, and sitemap parsers, alongside Hypothesis property tests and dbt unit tests verifying that totals and rates are never summed.
+* **Automated Go-Live Evals:** Human review of every dataset contract doesn't scale. Instead, every new or changed contract triggers a 3-set automated evaluation loop: a Claude Sonnet writer generates fresh clinical questions from a metadata context pack, a Sonnet answerer queries the real MCP server, an Opus judge grades the responses against a fixed rubric, and a deterministic Python script (`eval/score.py`) computes the final score.
+
+## Try It Out
+
+The whole project is Apache-2.0 licensed, contains zero data in git, and is free to use.
+
+If you want to connect it to Claude, you don't need a terminal—just use the one-click connector link in the [README](https://github.com/jtouley/health-data-registry). If you're a data engineer who wants to poke at the ODCS contracts, the dbt-duckdb code generator, or the sqlglot sandbox, clone the repo and run `make check`.
+
+Turns out, you don't need a massive AI orchestration framework to make LLMs useful for healthcare research. You just need solid data contracts, deterministic math, and the discipline to tell the model when to stay in its lane.
