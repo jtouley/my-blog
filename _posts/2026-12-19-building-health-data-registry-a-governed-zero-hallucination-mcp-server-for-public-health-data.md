@@ -32,7 +32,7 @@ The design is as open as the code: the project is Apache-2.0, keeps no data in i
 
 Here is how the pipeline enforces integrity from raw bytes to the chat window:
 
-* **Hash-Addressed Raw Storage:** Every fetch stores the exact bytes the publisher sent under `raw/<sha256>`, alongside parsed NDJSON records (`raw_records/`) and a snapshot manifest. New load code stores publisher values exactly as sent. Older code that still changes some values on load is being moved into the dbt staging layer ([#104](https://github.com/jtouley/health-data-registry/issues/104)). Existing snapshots are never rewritten.
+* **Hash-Addressed Raw Storage:** Every fetch stores the exact bytes the publisher sent under `raw/<sha256>`, alongside parsed NDJSON records (`raw_records/`) and a snapshot manifest. Snapshots are never rewritten.
 * **The Adapter Factory:** Rather than writing bespoke brittle scripts for every dataset, sources are declared in YAML under `catalog/` and routed through generic, capability-declared adapters (Socrata, OData, HTTPS CSV/XLSX/ZIP, HTML tables, PDF tables, Tableau, and declared POST endpoints for portals like CDC's FluView and AtlasPlus).
 * **Contract-Driven Code Generation:** Every dataset has an Open Data Contract Standard (ODCS v3.2.0) YAML file defining its schema, units, missing/suppression codes, and quality rules. Running `make contracts` deterministically generates the dbt raw sources, staging models, intermediate models, and named dbt tests.
 * **Reproducible, Gated Builds:** Before `dbt build` runs on DuckDB, `pin-build` locks every input—snapshot IDs, raw SHA-256 hashes, contracts, and `uv.lock`—into a build manifest. The release gate only publishes a snapshot to the hosted hub if every error-severity dbt test passes.
