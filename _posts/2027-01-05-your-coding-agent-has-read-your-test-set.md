@@ -6,11 +6,11 @@ description: "A CI guard that catches eval data leaking into code an AI wrote, w
 categories: data ai engineering
 ---
 
-On November 23, 2026, a change landed in [md_data_explorer](https://github.com/jtouley/md_data_explorer) whose commit message opens with a sentence I'd like every team with a coding agent to be able to say about their own repo, and none of us want to: inference had absorbed names, phrases and shapes from the project's own evaluation files.
+In November, I pushed a fix to [md_data_explorer](https://github.com/jtouley/md_data_explorer) with a commit message nobody using a coding agent wants to write: the inference layer had absorbed names, phrases, and shapes from the project's own evaluation files.
 
-The project reads a spreadsheet and has to work out what its columns mean. Which column identifies the patient? Which one is a date? Which rows belong to the same person? It had a rule-based inference layer, built with a coding agent and judged against evaluation files kept in the project. A coding agent reads the repository it works in, and what it reads ends up in what it writes. The commit is the record of that: the names, phrases and shapes of the test had come through into the code.
+The repo reads a spreadsheet and tries to infer what its columns mean—which column identifies the patient, which one is a date, which rows belong to the same person. I built that rule-based inference layer with a coding agent and graded it against evaluation files sitting in the same repository. A coding agent reads the repo it works in, and what it reads ends up in what it writes. In this case, the test set leaked straight into the code.
 
-We spent a decade learning not to train on the test set. Eval leakage used to be a training-data problem. With a coding agent it's a context problem, and a context problem can be fixed in CI.
+We spent a decade learning not to train on the test set. Eval leakage used to be a training-data problem. With a coding agent, it's a context problem—and a context problem can be fixed in CI.
 
 ## What the leak looked like
 
