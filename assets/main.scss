@@ -13,9 +13,10 @@ pre code {
   overflow-wrap: break-word;
 }
 
-// Diagrams drawn at 500 px (assets/images/src/control-plane) show at that
-// size on a desktop, centred, and shrink to the column on a phone.
-.post-content img[src*="/control-plane-"] {
+// Diagrams drawn at 500 px (assets/images/src/control-plane, assets/images/src/hdr)
+// show at that size on a desktop, centred, and shrink to the column on a phone.
+.post-content img[src*="/control-plane-"],
+.post-content img[src*="/hdr-"] {
   display: block;
   width: 100%;
   max-width: 500px;
