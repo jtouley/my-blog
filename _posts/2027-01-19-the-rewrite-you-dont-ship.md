@@ -6,69 +6,50 @@ description: "I had two Python projects ported to Rust and diffed every output a
 categories: data ai engineering
 ---
 
-Every test suite has the same blind spot: it checks what its author thought to check. You can grow it for years and it will still only ask the questions you knew to ask. Two experiments in my sandbox in December came at the problem from a direction most teams never consider. I had the core of two Python projects rewritten in Rust, ran each original next to its port on thousands of identical inputs, and compared every output.
+Every test suite has the same blind spot: it checks what its author thought to check. You can grow it for years and it will still only ask the questions you knew to ask. In December I tried a different kind of check on two of my Python projects. I had the core of each rewritten in Rust, ran each original next to its port on thousands of identical inputs, and compared every output.
 
-The rewrites were faster, and I'm not shipping either one. The comparison is what paid off. It turned up four bugs in the Python originals that their own test suites had passed, and it showed exactly where the time in each system goes, which turned out not to be where a faster language helps.
+The rewrites were faster, and I'm not shipping either one. The second implementation is what paid off. Building it and diffing it against the first turned up four bugs in the Python originals that their own test suites had passed, plus three in the ports, and it showed where the time in each system really goes, which isn't where a faster language helps.
 
-If you've ever wondered whether a hot path deserves a rewrite, the second implementation is worth building even if you throw it away, because a rewrite you don't ship makes an excellent test oracle.
+Running two implementations of the same thing and diffing their outputs is an old idea called differential testing. Teams rarely use it for their own code because the second implementation costs as much as the first. The health project's port alone came to about 10,000 lines of Rust. A coding agent wrote both ports, and that changes the math: a second implementation you build to throw away is now cheap enough to be a routine check on any hot path you're tempted to rewrite.
 
 ## Two projects, two second opinions
 
-The first project is [coffee-data-tracker](https://github.com/jtouley/coffee-data-tracker). It reads the online catalogs of independent specialty coffee roasters, decides which products are actually coffee (as opposed to mugs, grinders and gift cards), pulls out the origin and bag size, and tracks prices week to week. Its core is a classifier, a set of extraction rules, a polite crawler for Shopify and WooCommerce stores, and an append-only data lake.
+[coffee-data-tracker](https://github.com/jtouley/coffee-data-tracker) reads the online catalogs of independent specialty coffee roasters, decides which products are actually coffee (as opposed to mugs, grinders and gift cards), pulls out origin and bag size, and tracks prices week to week. The port covers its classifier, extraction rules, polite crawler for Shopify and WooCommerce stores, and append-only data lake.
 
-The second is [health-data-registry](https://github.com/jtouley/health-data-registry), a server that lets clinicians ask an AI assistant questions about infectious disease using public CDC and Census data. Every SQL query the assistant writes goes through a guard before it runs: one `SELECT`, only catalogued tables and columns, only allowlisted functions, a row limit. If the guard refuses, the clinician gets a plain-words reason and a hint, such as the column names closest to the one that was misspelled.
+[health-data-registry](https://github.com/jtouley/health-data-registry) lets clinicians ask an AI assistant about infectious disease using public CDC and Census data. Every SQL query the assistant writes goes through a guard first, and a refused query gets a plain-words reason and a hint, such as the column names closest to the one that was misspelled. The port covers the guard, the statistics, the strict loading of the data catalog, the fetch rules and the read path behind six of the server's tools.
 
-A coding agent did the porting, in my [sandbox repo](https://github.com/jtouley/sandbox): the classifier, extraction, crawler, parsers and lake for the coffee project, and the strict registry loading, the SQL guard, the statistics, the lake store, the fetch rules and the read path behind six of the server's tools for the health project. A small Go service sits on top of each: an API and an MCP server that read the coffee port's output, and an MCP server that calls the health port directly.
-
-Both ports are development builds that live only in the sandbox, with local lakes; neither replaces anything the real projects run. The point was to measure where Rust actually beats Python in these two codebases, and the only fair way to measure that is to prove first that both sides compute the same thing.
+Both ports live in my [sandbox repo](https://github.com/jtouley/sandbox) as development builds with local data, each with a small Go MCP server on top. Neither replaces anything the real projects run.
 
 ## How the comparison works
 
-The parity harness for each project is simple. The original runs from its own checkout, the port runs as a separate binary, and both get the same inputs. Each side runs in its own process, so timings and memory are per process, and every output is compared, not sampled.
+The original runs from its own checkout, the port runs as a release binary, and both get the same inputs: seeded synthetic data for volume, plus the coffee repo's own labeled training and validation fixtures (never its sealed test sets). Each side runs in its own process, and every output is compared.
 
-For the coffee project, the inputs were 20,000 seeded synthetic products for each of five functions (classify, extract, bag weight, and the Shopify and WooCommerce parsers), plus the original repo's own labeled training and validation fixtures: 1,196 classifier cases and 688 bag-weight cases. It never read the sealed test sets. For the health project, the inputs were 5,193 SQL queries (the original's fuzz corpus, its 181 test cases and 5,000 generated queries, half valid shapes and half mutated), 6,975 seeded calls across every statistics function, and 5,886 URLs and IP addresses for the fetch rules.
+![The parity harness. Step 1, the same inputs go to both sides: for coffee, 20,000 seeded synthetic products for each of 5 functions, plus 1,196 labeled classifier fixtures and 688 bag-weight fixtures; for health, 5,193 SQL queries, 6,975 statistics calls and 5,886 URLs and addresses. Step 2, each side runs in its own process: the Python original from its own checkout with uv run, and the Rust port as a release binary. Step 3, every output is compared: coffee, 8 input sets, 103,080 inputs, 0 differ; statistics, 6,975 inputs, 0 differ; fetch rules, 5,886 inputs, 0 differ; SQL guard, 5,193 inputs, 18 run by Python and refused by Rust. Step 4, one of the 18 as the harness prints it: query 3832, WITH x AS (SELECT "*" FROM vax WHERE stat = 994) SELECT "*" FROM x; python accepted true, code null; rust accepted false, code unknown_column. Table vax has state, year and rate, so Rust is right. All 18 traced to two bugs in the original guard, #1075 and #1076, and the same runs found three bugs in the port, now fixed. Real output of the sandbox's parity benches, run on December 20, 2026.](https://jtouley.github.io/my-blog/assets/images/rewrite-harness.png)
 
-Exact parity is harder than it sounds, and that's a feature. To match the coffee classifier and extractor output for output, the port needed a 327-line module that reproduces Python's own behavior: how `re` matches, what `str.title` does, banker's rounding and how Python prints a float. The statistics port uses an exact floating-point sum so its results agree with Python's to within 1e-12. Every one of those details is part of the behavior your users get, whether or not anyone wrote it down, and the harness won't pass until the second implementation knows all of it.
+Matching output for output forces the second implementation to learn everything the first one does by accident. The coffee port needed a 327-line module that reproduces Python's own quirks: how `re` matches, what `str.title` does, banker's rounding and how a float prints. The statistics port uses an exact floating-point sum so its results agree with Python's to within 1e-12. Your users get every one of those details whether or not anyone wrote them down, and the harness won't pass until the port knows them all.
 
-When I re-ran the coffee harness on December 20 against the latest commit of the original, every set came back clean:
-
-```text
-synthetic classify items= 20000 differ=   0
-synthetic extract  items= 20000 differ=   0
-synthetic shopify  items= 20000 differ=   0
-fixtures  classify items=  1196 differ=   0
-fixtures  bag      items=   688 differ=   0
-```
-
-The statistics and fetch rules matched the same way: 0 mismatches in 6,975 calls and 0 in 5,886 URLs.
-
-Two small live checks ran the ports against real sites instead of fixtures. For the coffee port, I allowed one capped pass through its crawler. The three Shopify stores it read matched the real project's lake snapshot from six days earlier on 166 of 167 products, and on all 894 sizes they shared, every price and currency was the same. For the health port, one page of CDC data fetched by each side came back as identical raw bytes, five rows each.
+Two small live checks ran the ports against real sites instead of fixtures. For the coffee port, I allowed one capped pass through its crawler: the three Shopify stores it read matched the real project's lake snapshot from six days earlier on 166 of 167 products, and on all 894 sizes they shared, every price and currency was the same. For the health port, one page of CDC data fetched by each side came back as identical raw bytes, five rows each.
 
 ## What the disagreements found
 
-A clean diff tells you the two sides agree. A diff that isn't clean tells you one side is wrong, and you don't get to assume which. Reading each disagreement as a question, rather than as a port bug to patch, is where this paid off.
+When two implementations disagree, either one can be wrong, so I treated each disagreement as a question before patching anything.
 
-The SQL guard gave the most interesting answers. Across 5,193 queries, the port never ran a query the original refused. But it refused 18 that the original let through, and when I traced them, the original was the one in the wrong. Fifteen of the 18 had the same shape: a column that doesn't exist, hidden inside a `WITH` clause. Here is the original guard, run on its latest commit as of December 20, against a table with columns `stat`, `year` and `state`:
+The SQL guard gave the most interesting answers. Across 5,193 queries, the port never ran a query the original refused, but it refused 18 that the original let through, and the original was the one in the wrong. Fifteen of the 18 had a nonexistent column inside a `WITH` clause. The original guard checks column names in the outer query but not inside a `WITH` clause or a subquery, even though its other checks (unknown tables, undeclared joins, forbidden functions) do reach those scopes. The other three came down to a typo: `SELECT * FRO`, with the table name missing, passes because the SQL parser reads `FRO` as an alias for the star and rewrites the query as `SELECT * AS FRO`.
 
-```text
-SELECT * FROM vax WHERE bad_col < 1
-  -> refused: unknown_column
-WITH x AS (SELECT * FROM vax WHERE bad_col < 1)
-SELECT * FROM x
-  -> passes
-SELECT * FRO
-  -> passes, rewritten as: SELECT * AS FRO
-```
+![One query, two guards, and what the clinician reads. The query has a misspelled column inside a WITH clause: WITH x AS (SELECT "*" FROM vax WHERE stat = 994) SELECT "*" FROM x, where table vax has state, year and rate. The Python original's guard passes it and sends it on with LIMIT 100; DuckDB answers: Binder Error: Referenced column "stat" not found in FROM clause! Candidate bindings: "state", "rate", "year". The Rust port's guard refuses it as unknown_column: There is no column named stat in the tables this query reads. Columns with a close name: state. No data is read either way, because DuckDB refuses the query; what changes is the message, and the original guard gives the same plain-words answer when the typo sits outside the WITH clause. Filed as #1075. Real output from December 20, 2026.](https://jtouley.github.io/my-blog/assets/images/rewrite-refusal.png)
 
-The guard checks column names in the outer query but not inside a `WITH` clause or a subquery, even though the rest of its checks (unknown tables, undeclared joins, forbidden functions) do reach those scopes. And `SELECT * FRO`, a typo with the table name missing, passes because the SQL parser reads `FRO` as an alias for the star. In both cases DuckDB refuses the query when it runs, so no data that shouldn't be read gets read. The cost is the clinician's experience: they get a database engine's binder error instead of the guard's plain-words refusal and its spelling hint. Both are filed against the original as [#1075](https://github.com/jtouley/health-data-registry/issues/1075) and [#1076](https://github.com/jtouley/health-data-registry/issues/1076), and both were still open on December 20.
+Neither bug lets a query read data it shouldn't, because DuckDB refuses each one when it runs. The cost is what the clinician reads: a database binder error instead of the guard's plain-words refusal and its spelling hint. Both are filed against the original as [#1075](https://github.com/jtouley/health-data-registry/issues/1075) and [#1076](https://github.com/jtouley/health-data-registry/issues/1076), and both were still open on December 20.
 
-The coffee port surfaced two more. The lake's write function checks whether a file already exists and then renames the new file onto that path, so a file created between the check and the rename gets replaced, in a lake whose whole promise is that files are never overwritten. The Rust lake publishes with a hard link, which fails if the name is taken, and then makes the file read-only. The Shopify parser, meanwhile, builds a product link ending in `/products/None` when a product has no handle. The port reproduces that on purpose, so parity holds, and it's noted as a bug in the original. Both are filed as [#324](https://github.com/jtouley/coffee-data-tracker/issues/324) and [#325](https://github.com/jtouley/coffee-data-tracker/issues/325).
+The coffee bugs came out of the porting itself, since reproducing every line of the original means reading it closely:
 
-The comparison checked the port as hard as the original. The same runs found three bugs in the Rust port, all now fixed and tested: it accepted a `JOIN` with no `ON` clause, it accepted a field read from a struct literal, and it gave two malformed URLs different refusal codes than Python's URL parser does. All seven surfaced from the comparison, not from either side's own test suite.
+- **The lake can overwrite a file.** Its write function checks whether a file exists and then renames the new one onto that path, so a file created between the check and the rename gets replaced, in a lake that promises files are never overwritten. The Rust lake publishes with a hard link, which fails if the name is taken, and then makes the file read-only. Filed as [#324](https://github.com/jtouley/coffee-data-tracker/issues/324).
+- **A product with no handle gets a broken link.** The Shopify parser builds a URL ending in `/products/None`. The port reproduces it on purpose so parity holds, and it's filed as [#325](https://github.com/jtouley/coffee-data-tracker/issues/325).
+
+The comparison checked the port as hard as the original. Its runs found three bugs in the Rust code, all now fixed and tested: it accepted a `JOIN` with no `ON` clause, it accepted a field read from a struct literal, and it gave two malformed URLs different refusal codes than Python's URL parser does.
 
 ## Where the time actually goes
 
-The speed numbers are real, and they're worth reading closely, because they show the limits of a faster language as clearly as the gains.
+The speed numbers are real, and they show the limits of a faster language as clearly as the gains.
 
 | Measure | Python | Rust (or Go on Rust) |
 |---|---|---|
@@ -82,11 +63,13 @@ The speed numbers are real, and they're worth reading closely, because they show
 
 On the synthetic sets, the coffee functions ran 3 to 6 times faster in my re-run. On the smaller, real labeled fixtures the gap shrank to between 1.5 and 3 times, because Rust's time includes compiling its regular expressions, which weighs more on a short run. The SQL guard ran 30 to 40 times faster per query. Start-up is where Rust is most dramatic: the coffee CLI starts in a few milliseconds, where importing the Python modules alone takes 150 to 170, and the health server answers its first MCP request in a tenth of a second instead of nearly four.
 
-None of that changes how long the real jobs take. The coffee crawler is built to be polite: at least one second between requests to any host, and no more than 1.5 requests a second across Shopify. The capped live pass tried five roasters in 12 requests and took 13.7 seconds. A faster parser can't shorten a pause put there on purpose, and on a run that short the pauses are much of the clock.
+None of that changes how long the real jobs take. The coffee crawler waits at least one second between requests to any host and sends no more than 1.5 requests a second across Shopify. The live pass tried five roasters in 12 requests and took 13.7 seconds. That total wasn't broken down, so the chart below measures one page locally instead: parsing a full 250-product Shopify page next to the pause the crawler must take before asking that host again.
 
-The health registry's heavy lifting happens in DuckDB and dbt. The port runs a single-table subset of SQL with a small evaluator over Parquet and refuses anything with a join, because rebuilding a SQL engine to drop one dependency is a poor trade. The transform layer is dbt, which generates staging models and tests from data contracts. The coffee project's enrichment job uses Anthropic's SDK from Python. Moving either repo to Rust would mean keeping Python anyway for the parts that do the real work, and paying a multi-minute build on every change to a classifier rule that has to be tuned against held-out data.
+![Parsing a page is a sliver next to the pause before the next one. Two stacked bars for one Shopify page. Python original: a required 1,000 ms pause before the next request to the host plus 10.3 ms to parse a 250-product page. Rust port: the same 1,000 ms pause plus 3.1 ms to parse. Rust parses the page 3.4 times faster and the whole cycle about 0.7 percent faster; network time comes on top of both and isn't shown. The pause is the crawler's 1 s floor between requests to one host; the parse times are mean compute over 20 passes on 250 synthetic Shopify products, measured locally on December 20, 2026, not a breakdown of the live pass.](https://jtouley.github.io/my-blog/assets/images/rewrite-page-time.png)
 
-So I'm keeping both projects in Python. The one gain that would change how either system feels is the start-up time of an MCP server that a client launches on demand, and that number only means something because parity held first.
+The health registry's heavy lifting happens in DuckDB and dbt. The port runs a single-table subset of SQL with a small evaluator over Parquet and refuses anything with a join, because rebuilding a SQL engine to drop one dependency is a poor trade. The transform layer is dbt, which generates staging models and tests from data contracts, and the coffee project's enrichment job uses Anthropic's SDK from Python. Moving either repo to Rust would mean keeping Python for the parts that do the real work, and paying a multi-minute build on every change to a classifier rule that has to be tuned against held-out data.
+
+So I'm keeping both projects in Python. The gain that would change how either system feels is the start-up time of an MCP server that a client launches on demand, and that number is trustworthy only because parity held first.
 
 ## How to get a second opinion on your own code
 
@@ -98,12 +81,10 @@ You don't need Rust for this. You need a second implementation of the part you c
 4. When they disagree, find out which one is right before fixing anything. Sometimes it's the original.
 5. Measure speed only after parity holds, and measure the whole job, not just the function.
 
-A coding agent makes the second implementation cheap enough to build and throw away, and the harness is what turns it into a test.
-
 ## What this doesn't show
 
-The samples are small where it matters most. The live coffee check read three Shopify stores and no WooCommerce stores: one answered its robots.txt with a challenge, which the crawler treats as a refusal, and the other hit a redirect bug in the port's HTTP stack, since fixed. The live CDC check was a single page of five rows. All the timings came from a shared four-core container with other builds running, so treat them as rough.
+The live samples are small. The coffee check read three Shopify stores and no WooCommerce stores: one answered its robots.txt with a challenge, which the crawler treats as a refusal, and the other hit a redirect bug in the port's HTTP stack, since fixed. The CDC check was a single page of five rows. All the timings came from a shared four-core container with other builds running, so treat them as rough.
 
 The ports cover only the cores. The coffee port leaves out the LLM extraction, dbt, DuckDB, the remote lake, the app and the admin tools. The health port leaves out 13 of the server's 19 tools, the semantic-layer metric compilation, every data adapter but one, and all of dbt. Agreement on what was ported says nothing about the rest.
 
-And a port is a snapshot. When I loaded the health registry's catalog as of December 20 with the Rust loader, it rejected five of the 72 files, all for one field the original has added since the port was written, and the Rust-backed MCP server refused to start on that catalog. That's the strict loader doing its job, and it means the port only stays useful as a check for as long as someone keeps it in step with the original and re-runs the comparison.
+A port is also a snapshot. When I loaded the health registry's catalog as of December 20 with the Rust loader, it rejected five of the 72 files, all for one field the original has added since the port was written, and the Rust-backed MCP server refused to start on that catalog. The strict loader did its job, and the port stays useful as a check only while someone keeps it in step with the original and re-runs the comparison.
