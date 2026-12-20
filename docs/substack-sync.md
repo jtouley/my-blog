@@ -4,6 +4,8 @@
 **unpublished draft** on Substack. It never publishes, schedules or sends email. You open the
 draft in Substack, check it, and publish it there.
 
+If the sync is down, [Copy for Substack](#fallback-copy-for-substack) is the manual fallback.
+
 ## What it does
 
 1. GitHub Pages builds the site after a push to `main`. When the build finishes (the
@@ -97,6 +99,36 @@ and the Substack document body, and fails if any URL is still relative.
 
 If you delete a draft in Substack, delete its entry under `posts:` in
 `_data/substack_drafts.yml`; the next sync of that post creates a fresh draft.
+
+## Fallback: Copy for Substack
+
+When the cookie has expired and you can't rotate it right now, or Substack has changed the
+private endpoints and the job fails, copy the post by hand instead. This needs no secrets and
+no Substack API.
+
+1. Open <https://jtouley.github.io/my-blog/substack-copy/>. It's not in the site nav, the feed
+   or search results (`noindex`); bookmark it. Posts are listed newest first.
+2. In Substack, start a new post.
+3. Click **Copy** next to the title and paste it into Substack's title field. Do the same for the
+   subtitle (the post's front-matter `description`; posts without one show none).
+4. Click **Copy for Substack** on the post, click into Substack's body and paste.
+5. Check the draft, then publish it in Substack as usual.
+
+What the button copies, as `text/html` with a `text/plain` fallback:
+
+- the post body as Jekyll rendered it, without the title (that goes in the title field);
+- every `src` and `href` made absolute against the post's URL on
+  `https://jtouley.github.io/my-blog/`, so images and links work in Substack;
+- code blocks as plain `<pre><code>` with Rouge's highlighting spans removed, and no empty
+  paragraphs, since Substack's editor mangles both;
+- a last line, *Originally published at* the post's blog URL.
+
+It uses `navigator.clipboard.write`; in a browser without it, it selects a hidden copy of the
+post and uses `execCommand('copy')`. The page is `substack-copy.html` at the repo root.
+
+A post copied this way has no entry in `_data/substack_drafts.yml`, so a later sync of the same
+post would create a second draft. Delete the extra draft, or don't change that post again until
+you've decided which copy to keep.
 
 ## Risks
 
