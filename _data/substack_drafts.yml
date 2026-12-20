@@ -1,0 +1,6 @@
+# Written by .github/workflows/substack-sync.yml. Maps each post to its
+# unpublished Substack draft so reruns update that draft instead of making
+# another. Don't edit by hand unless you deleted a draft in Substack: then
+# remove its entry and the next sync creates a fresh one.
+last_synced_commit: null
+posts: {}

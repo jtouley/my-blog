@@ -130,6 +130,13 @@ To see your changes before pushing:
    • Enter your RSS feed URL
    • Click **Import**
 
+3. **Drafts on Substack:** new and changed posts also become unpublished Substack drafts
+   through GitHub Actions. See [docs/substack-sync.md](docs/substack-sync.md).
+
+4. **Copy for Substack (fallback):** when the draft sync is down (expired cookie, changed
+   endpoints), open https://jtouley.github.io/my-blog/substack-copy/, copy a post and paste it
+   into a new Substack post. See [docs/substack-sync.md](docs/substack-sync.md#fallback-copy-for-substack).
+
 ## 📝 Troubleshooting
 • **404 Errors on Posts:** Check the baseurl setting and your permalink structure.
 • **Images Not Appearing on Substack:** Use **absolute URLs** and ensure images are correctly stored in assets/images/.

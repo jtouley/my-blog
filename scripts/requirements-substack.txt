@@ -1,0 +1,14 @@
+# Pinned for .github/workflows/substack-sync.yml. python-substack talks to
+# Substack's unofficial endpoints, so upgrade it deliberately, not by range.
+python-substack==0.11.0
+# Its dependencies, pinned to what 0.11.0 was tested with here.
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+markdown-it-py==4.4.0
+mdit-py-plugins==0.6.1
+mdurl==0.1.2
+python-dotenv==1.2.4
+PyYAML==6.0.5
+requests==2.34.2
+urllib3==2.8.1

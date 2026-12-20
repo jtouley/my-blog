@@ -1,0 +1,91 @@
+# Turns new or changed posts into UNPUBLISHED Substack drafts, after GitHub
+# Pages has built the site. It never publishes, schedules or sends email: you
+# do that in Substack. See docs/substack-sync.md.
+name: Substack drafts
+
+on:
+  # Fires once per Pages build of main, after the build finishes, so the
+  # canonical URL and images a draft points at are live. Pages builds from
+  # the main branch here, so there's no Pages workflow file to chain onto.
+  page_build:
+  workflow_dispatch:
+    inputs:
+      post:
+        description: "Post to sync: a path, file name or prefix, e.g. 2026-12-19-building-health-data-registry"
+        required: true
+        type: string
+      dry_run:
+        description: "Print the payload only; don't call Substack"
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: substack-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event_name == 'workflow_dispatch' || github.event.build.status == 'built'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # commit _data/substack_drafts.yml
+    steps:
+      - name: Check out the built commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.build.commit || github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements-substack.txt
+
+      - name: Install python-substack
+        run: python -m pip install --disable-pip-version-check -r scripts/requirements-substack.txt
+
+      - name: Create or update drafts
+        env:
+          SUBSTACK_COOKIES: ${{ secrets.SUBSTACK_COOKIES }}
+          SUBSTACK_PUBLICATION_URL: ${{ secrets.SUBSTACK_PUBLICATION_URL }}
+          EVENT: ${{ github.event_name }}
+          POST: ${{ inputs.post }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          HEAD_SHA: ${{ github.event.build.commit || github.sha }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            args=(--post "$POST")
+            [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          else
+            args=(--changed-since state --head "$HEAD_SHA")
+          fi
+          python scripts/substack_sync.py "${args[@]}"
+
+      - name: Commit the draft mapping
+        if: always() && inputs.dry_run != true
+        run: |
+          state=_data/substack_drafts.yml
+          git diff --quiet -- "$state" && { echo "mapping unchanged"; exit 0; }
+          cp "$state" "$RUNNER_TEMP/substack_drafts.yml"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # main may have moved since the build; only the bot writes this file,
+          # so put the new copy on top of the latest main and retry on a race.
+          for attempt in 1 2 3; do
+            git fetch --quiet origin main
+            git checkout --quiet --force --detach origin/main
+            cp "$RUNNER_TEMP/substack_drafts.yml" "$state"
+            git diff --quiet -- "$state" && exit 0
+            git add "$state"
+            git commit --quiet -m "Substack drafts: update mapping [skip ci]"
+            git push --quiet origin HEAD:main && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "::error::couldn't push $state; the next run may make a duplicate draft"
+          exit 1
