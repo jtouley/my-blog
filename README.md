@@ -130,6 +130,9 @@ To see your changes before pushing:
    • Enter your RSS feed URL
    • Click **Import**
 
+3. **Drafts on Substack:** new and changed posts also become unpublished Substack drafts
+   through GitHub Actions. See [docs/substack-sync.md](docs/substack-sync.md).
+
 ## 📝 Troubleshooting
 • **404 Errors on Posts:** Check the baseurl setting and your permalink structure.
 • **Images Not Appearing on Substack:** Use **absolute URLs** and ensure images are correctly stored in assets/images/.
