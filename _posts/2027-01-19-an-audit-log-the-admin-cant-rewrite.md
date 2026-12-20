@@ -2,17 +2,17 @@
 layout: post
 title: "An audit log the admin can't rewrite: the control plane behind coffee-data-tracker"
 date: 2027-01-19
-description: "How an append-only Postgres trigger, a same-route rule for scripts and people, fail-closed writes and one shared Terraform guard keep an owner's switches auditable and reversible."
+description: "How an append-only Postgres trigger, a same-route rule for scripts and people, fail-closed writes and one shared Terraform guard keep my switches auditable and reversible."
 categories: data ai engineering
 ---
 
-Every week, coffee-data-tracker reads the online stores of US specialty roasters and turns what it finds into a published catalog. A classifier decides what counts as coffee, and sometimes it is wrong. So the project has an admin site where one person, the owner, can overrule it: keep a product the classifier dropped, drop one it kept, flag a store as not a roaster, switch a crawl off, publish a release, roll one back.
+Every week, coffee-data-tracker reads the online stores of US specialty roasters and turns what it finds into a published catalog. A classifier decides what counts as coffee, and sometimes it's wrong. So I built an admin site where I can overrule it: keep a product the classifier dropped, drop one it kept, flag a store as not a roaster, switch a crawl off, publish a release, or roll one back.
 
-That list is a set of switches that change what the public sees. I hate things that can be edited directly, and I love a good CLI or a wrapper, so I wanted every one of those switches to leave a record I could not quietly rewrite later. This post is about the control plane that does that, and about the rule in the repo that keeps even my own scripts honest. The code is at [coffee-data-tracker](https://github.com/jtouley/coffee-data-tracker).
+Every one of those switches changes what the public sees. I don't trust direct edits to production state, and I'd much rather put a CLI or API wrapper in front of a mutation than touch a table by hand—so I wanted every switch to leave a record I couldn't quietly rewrite later. This post is about the control plane that enforces that, and the rule in the repo that keeps my own scripts and coding agents honest. The code is at [coffee-data-tracker](https://github.com/jtouley/coffee-data-tracker).
 
 ## The audit trail refuses to be edited
 
-The control plane is a Postgres database. It holds the audit log, the owner's decisions, the job runs the admin started, the snapshots and drafts a release is built from, and the idempotency keys. Every one of those tables is append-only, and the enforcement lives in the database rather than in application code. The first migration creates one trigger function and attaches it to all eight tables:
+The control plane is a Postgres database. When hosted, it runs on Cloud SQL with IAM database auth via the Python Connector, so there's no password to rotate—though it's toggled off right now, more on that below. It holds the audit log, my decisions, the job runs I've kicked off, the snapshots and drafts a release is built from, and the idempotency keys. Every one of those tables is append-only, enforced in the database rather than in application code. The first migration creates one trigger function and attaches it to all eight tables:
 
 ```sql
 create function control.append_only() returns trigger language plpgsql as $$
@@ -27,55 +27,52 @@ Append-only changes how you build everything else. A decision cannot be edited, 
 
 ## One route, whoever calls it
 
-The rule I care most about is a short one in `CLAUDE.md`, the file the coding agents working in this repo read first. Crawl on/off, chain and not-a-roaster flags, decisions, rule settings, approvals, publishes and rollbacks are the owner's switches, and the rule says to change them only through the admin's API routes, "whether by hand or by script. A script calls the same authenticated route a person would." It forbids editing a CSV, a dbt seed, the control-plane database or the lake, and it says a pull request that removes or reclassifies a roaster or coffee that way is wrong whatever its evidence.
+The rule I care most about is a short one in `CLAUDE.md`, the file coding agents read first when working in this repo. Crawl on/off, chain and not-a-roaster flags, decisions, rule settings, approvals, publishes, and rollbacks are all state switches, and they only change through the admin's API routes—"whether by hand or by script. A script calls the same authenticated route a person would."
 
-If no route does what a change needs, the rule says to build one, and it spells out what a route is: a service function with its guards, one audit row per change, a way to reverse it, and the API route on top. That is the whole contract. A one-off cleanup script gets no side door. The audit log is complete because there is nowhere else to make the change. The rule is written for agents too: one that finds a mislabeled roaster is told to record what should change and hand it to the owner rather than work around a missing API.
+Editing a CSV, a dbt seed, the control-plane database, or the lake directly is off limits. A pull request that removes or reclassifies a roaster or coffee that way is wrong, regardless of the evidence behind it. If no route exists for a change I need, the contract is to build one: a service function with its guards, one audit row per change, a way to reverse it, and the API route on top. One-off cleanup scripts get no side door. The audit log stays complete because there is nowhere else to make the change. That applies to agents too: if an agent spots a mislabeled roaster, it records what should change and hands it to me instead of working around a missing route.
 
-The admin's own interface follows the same idea. The design doc has a section titled "Five pages, one way to do each task": a job starts only from the Jobs page, a decision is made only in the Catalog, and a release changes only on the Release page. Other pages link into those, prefilled, and never grow a second button. I think a team or a person should pick one way to do a thing and commit to it, even when many ways exist.
+The admin UI follows the same constraint—eight pages, one way to do each task. A job starts only through the route and confirm step the Jobs page uses, a decision is the same write whether it's made in the Catalog or the Queue, and a release changes only on the Release page. Other pages link into those, prefilled, instead of growing duplicate buttons. Pick one way to do a thing and commit to it, even when five other ways exist.
 
 ## A write that can't be recorded doesn't happen
 
-Each write in `admin/writes.py` is checked first and refused with every reason it fails, not just the first. It is then recorded in the control plane in the same transaction as its effect. If the database can't record it, the transaction rolls back, and the route answers 503 with a plain sentence:
+Every write in `admin/writes.py` is validated up front and refused with every reason it fails, not just the first. Once it passes, the mutation and its audit row run inside the same Postgres transaction via `ControlPlane.tx()`. If the database can't record the write, the transaction rolls back and the route returns a 503:
 
 ```text
 The control plane couldn't record this, so nothing was done. Try again shortly.
 ```
 
-The mechanism is small. `ControlPlane.tx()` wraps a block in a transaction and converts any database or connection error into a `ControlPlaneError`; anything else the block raises, such as a refusal, passes through after the rollback. The exception's docstring states the policy: nothing is started, decided or published without its audit row.
+That handles a database failure, but two other things can still corrupt an append-only log in flight: retries and stale tabs. Both are handled inside the same write path:
 
-Each write also carries an idempotency key. The write takes an advisory lock on the key, looks the key up in `control.idempotency`, and if it finds a first answer it returns that instead of acting twice. The route namespaces the key with the request path, so one write's key can never replay another write's answer. A double-clicked button or a retried request acts once.
-
-Concurrency is handled with a stale-view check. The Catalog page records which decision it showed for each product, and `decide()` compares that against the latest event while holding a lock. If another tab decided in between, the whole write raises `Conflict` and the route returns 409 with "reload and decide again". The test submits a second decision from a view that predates the first and asserts the 409.
-
-Connecting uses no password at all. In production the control plane is Cloud SQL for PostgreSQL reached through the Cloud SQL Python Connector with IAM database authentication: the admin's service account is the database user, and the connector fetches a short-lived certificate and token. The docs say it plainly, "there is no password anywhere", so there is nothing to rotate.
+- **Retries (idempotency):** Each write carries an idempotency key namespaced to the request path. The write takes an advisory lock on the key, checks `control.idempotency`, and returns the stored response if it's already there. A double-clicked button or retried request acts once, and one endpoint's key can never replay another's answer.
+- **Stale tabs (optimistic concurrency):** The Catalog page tracks which decision it rendered for each product, and `decide()` compares that against the latest event while holding a lock. If another tab decided in between, the write raises `Conflict` and returns a 409 ("reload and decide again")—covered by a test that submits a decision from a stale view.
 
 ## Confirm screens that count
 
-Publishing is the write with the largest blast radius, so it has the most guards. A draft is built from an immutable snapshot of the effective decisions, and Publish is refused until, among other checks, the draft build passed and the served release is still the one the draft was built against. When more than 50 public rows would leave, the owner has to type the number. In the code it is a constant, `TYPE_OVER = 50`, and the refusal is a sentence:
+Publishing has the largest blast radius, so it gets the most guards. A draft is built from an immutable snapshot of the effective decisions, and Publish is refused until, among other checks, the draft build passed and the served release is still the one the draft was built against.
+
+When more than 50 public rows would leave (`TYPE_OVER = 50`), I have to type the exact count to confirm:
 
 ```python
 if ready.needs_count and str(typed or "").strip() != str(ready.removed):
     refusals.append(f"{ready.removed} public rows leave: type that number to publish")
 ```
 
-A refusal is itself written to the audit log with the outcome `refused`, so the log shows what was blocked as well as what went through. The test lowers the threshold with `monkeypatch`, types the wrong count and gets a 409, then types the right one and gets a 200. The design doc says the confirm step states exactly what happens, with the Cloud Run job and its arguments as they will run and each refusal in words, and the confirm button stays off while anything refuses.
+A refusal is written to the audit log with the outcome `refused`, so the log captures what got blocked alongside what went through. The test lowers the threshold with `monkeypatch`, submits the wrong count to verify the 409, then submits the right one for a 200. The confirm screen spells out what is about to happen—the Cloud Run job, its exact arguments, and every refusal in plain text—and keeps the confirm button disabled while any refusal is active.
 
-Rollback has its own guard. Only a passing release that was served before can be served again, and the release being served right now is refused.
+Rollback has its own guard: only a passing release that was served before can be served again, and rolling back to the release currently being served is refused.
 
 ## The same guard in CI and in my shell
 
-The infrastructure side uses the same philosophy. `scripts/tf_plan_guard.py` reads the JSON from `terraform show -json` and runs seven named guards: nothing is destroyed or replaced, Shopify's network path and the jobs that use it are unchanged, the ingest and app images are pinned by digest, no workload identity pool or grant on one changes, and the deploy, plan and apply accounts keep their trust. Its docstring says that CI (`terraform-plan.yml` and the apply workflow) and the owner's shell run the same file. It uses only the standard library and runs as `python3 -I`, so there is no install step to drift.
+The same rule—one path, same guards whether a human or automation runs it—applies to the infrastructure. `scripts/tf_plan_guard.py` inspects `terraform show -json` and enforces seven named guards (nothing destroyed or replaced, images pinned by digest, workload identity and deploy-account trust untouched, Shopify's network path unchanged). Both GitHub Actions and my local shell run the exact same file using only the standard library under `python3 -I`, so there's no install step to drift, backed by 61 unit tests.
 
-Because the repository is public and a Terraform plan can contain variables in clear, the script prints only fixed text, guard names, file and line, and resource addresses. A value that looks like a variable, an egress IP or a `TF_VAR_*` environment value is refused, and if the plan can't be scrubbed, `render` prints nothing and exits with 2.
-
-The apply workflow saves the plan and shows its SHA-256 before the approval. The apply job waits at the `terraform-apply` environment, then downloads the saved plan and stops with "Nothing was applied" if the hash differs from the one shown, or if the state changed after the plan was made. A weekly drift workflow starts a plan-only run and fails if the plan differs; it alerts and never applies. The test file for the guard has 61 test functions.
+Because the repo is public and Terraform plans can leak clear-text variables, the guard only prints fixed text, guard names, file/line, and resource addresses—if it can't scrub a value or `TF_VAR_*` leak, it prints nothing and exits 2. From there, the apply workflow saves the plan, prints its SHA-256 before manual approval, and aborts with "Nothing was applied" if the hash or state drifted in between. A weekly plan-only workflow alerts on drift and never applies.
 
 ## What it doesn't do
 
-The control plane is built for one owner. The admin is described as the owner's command center behind passkey sign-in, and the docs and code describe no second approver or review step between the owner and a publish. The typed count is a speed bump for that one person, not a second pair of eyes.
+This control plane is built for a single operator. The admin sits behind passkey sign-in with no second approver or review step between me and a publish. Typing the row count is a speed bump for one person, not a second pair of eyes.
 
-It is also off right now. The admin README says "For now the control plane is off" (`admin_control_plane = false`): a break-glass apply on 2026-12-11 created the Cloud SQL instance and its buckets outside the pipeline's reach, every plan failed afterward, and Terraform now forgets them with `removed` blocks until the bootstrap grants and import blocks exist. The tests run against a local Postgres. Turning the hosted control plane back on needs those grants and imports first.
+It's also turned off right now (`admin_control_plane = false`). A break-glass apply on 2026-12-11 created the Cloud SQL instance and its buckets outside the pipeline's reach, which broke every plan afterward. Right now Terraform drops them with `removed` blocks until I wire up the bootstrap grants and import blocks. The tests run against local Postgres in the meantime, and turning the hosted control plane back on has to wait on those grants and imports.
 
-Atomicity has one honest gap. Starting a Cloud Run job happens outside the database, so the audit row can't share a transaction with it. The code records the start in a new transaction if the first commit fails, and if that fails too it raises `StartedUnrecorded`, which names the executions and logs an ERROR for the alert to catch. That is a detectable gap, not a closed one.
+Atomicity has one honest gap. Starting a Cloud Run job happens outside Postgres, so the audit row can't share a transaction with it. If the first commit fails, I record the start in a new transaction—and if that fails too, it raises `StartedUnrecorded`, which names the executions and logs an ERROR for the alert to catch. That is a detectable gap, not a closed one.
 
 Last, the admin never writes the lake. Only the pipeline's Cloud Run jobs do, so every change takes a draft, a build and a publish before anyone sees it.
