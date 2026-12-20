@@ -1,0 +1,12 @@
+# Markdown lint for posts (_posts/). Jekyll front matter is skipped by markdownlint itself.
+config:
+  default: true
+  MD013: false          # line length: prose paragraphs are one line each
+  MD025:                # the layout prints the title as the page's h1
+    front_matter_title: "^\\s*title\\s*[:=]"
+  MD033: false          # inline HTML (figures, details) is allowed
+  MD041: false          # the title comes from front matter, not a first-line heading
+  MD036: false          # a bold line can stand as a lead-in
+# The workflow passes the changed posts; run `npx markdownlint-cli2` locally to lint every post.
+globs:
+  - "_posts/**/*.md"
