@@ -30,7 +30,7 @@ The script, `scripts/check_eval_tokens.py`, diffs your branch against the merge 
 
 When it finds something, this is what the CI log says. The path and line number below are made up for illustration, and the token is, by design, nowhere in the output:
 
-```
+```text
 src/contracts/keys.py:212: matched a protected evaluation token
 1 added line(s) name an evaluation token. Remove them: evaluation identifiers
 never go into source, prompts, tests or docs.
