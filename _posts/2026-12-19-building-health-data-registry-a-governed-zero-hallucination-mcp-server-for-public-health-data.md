@@ -20,7 +20,7 @@ Before writing a line of ingestion code, I locked in a set of hard architectural
 
 Every tool in health-data-registry reads exclusively from catalogued, population-level public sources. Dropping private patient data from the scope completely changed the distribution model. Instead of asking a physician to install Python, Node, or a local LLM runtime, setup is a one-click custom connector in Claude pointing to a stateless Streamable HTTP endpoint.
 
-## System Architecture: ELT, Not ETL
+## System Architecture: Moving to ELT
 
 If you've ever scraped or ingested government data, you know the data is rarely clean and the caveats are usually buried in a footnote on row 400. A classic mistake in AI data tooling is cleaning and transforming data on the fly during ingestion, or worse, using an LLM to extract and normalize it.
 
@@ -32,7 +32,7 @@ The design is as open as the code: the project is Apache-2.0, keeps no data in i
 
 Here is how the pipeline enforces integrity from raw bytes to the chat window:
 
-* **Hash-Addressed Raw Storage:** Every fetch stores the exact bytes the publisher sent under `raw/<sha256>`, alongside parsed NDJSON records (`raw_records/`) and a snapshot manifest. Nothing is mutated on load; existing snapshots are never rewritten.
+* **Hash-Addressed Raw Storage:** Every fetch stores the exact bytes the publisher sent under `raw/<sha256>`, alongside parsed NDJSON records (`raw_records/`) and a snapshot manifest. New load code stores publisher values exactly as sent. Older code that still changes some values on load is being moved into the dbt staging layer ([#104](https://github.com/jtouley/health-data-registry/issues/104)). Existing snapshots are never rewritten.
 * **The Adapter Factory:** Rather than writing bespoke brittle scripts for every dataset, sources are declared in YAML under `catalog/` and routed through generic, capability-declared adapters (Socrata, OData, HTTPS CSV/XLSX/ZIP, HTML tables, PDF tables, Tableau, and declared POST endpoints for portals like CDC's FluView and AtlasPlus).
 * **Contract-Driven Code Generation:** Every dataset has an Open Data Contract Standard (ODCS v3.2.0) YAML file defining its schema, units, missing/suppression codes, and quality rules. Running `make contracts` deterministically generates the dbt raw sources, staging models, intermediate models, and named dbt tests.
 * **Reproducible, Gated Builds:** Before `dbt build` runs on DuckDB, `pin-build` locks every input—snapshot IDs, raw SHA-256 hashes, contracts, and `uv.lock`—into a build manifest. The release gate only publishes a snapshot to the hosted hub if every error-severity dbt test passes.
