@@ -67,27 +67,25 @@ Staging never drops or deduplicates a row. The business rules the contract state
 
 Two guards stop the generated files from drifting from the contract. Changing a field in the raw source declaration without bumping the contract's version is refused by the generator. And a `--check` mode, which the dbt build, the pre-commit hooks and CI all run, fails if regenerating would change a file in `transform/`. If I edit a contract and forget to regenerate, the build says so.
 
-I should be exact about what isn't generated. The dbt unit tests are written by hand, one file per dataset: they feed a few rows through a model and check the typing and the renaming, including a share that must stay a proportion between 0 and 1 and never be rescaled to a percent. The contract says what to test; the tests themselves are still hand-written.
+I should be exact about what isn't generated. The dbt unit tests are written by hand, one file per dataset: they feed a few rows through a model and check the typing and the renaming, including a share that must stay a proportion between 0 and 1 and never be rescaled to a percent. The contract defines the expected behavior, but I still write those test fixtures by hand.
 
 ## The rule that stops a sum
 
 The semantic model sits next to the contract and carries the part that decides whether a number can be added. Each dimension can be declared non-additive, with a reason. For the *Candida auris* table, the drug dimension says: one isolate is tested against every drug, and the combined rows repeat the single-drug rows.
 
-When someone asks the server for a total across drugs, the query layer reads that declaration and refuses. The message it returns says the counts would be added up across groups that overlap or count different things, and that the user should pick one value or ask to see each on its own row. The refusal doesn't come from a prompt telling the model to be careful. It comes from the same YAML that sets the test severities.
-
-That is the reason the grain and the aggregation rule live in a file. A model that can't see what a row means will happily average rates across unequal states.
+When someone asks the server for a total across drugs, the query layer reads that declaration and refuses. The message it returns says the counts would be added up across groups that overlap or count different things, and that the user should pick one value or ask to see each on its own row. Instead of relying on a system prompt to tell the LLM to be careful, the query layer enforces the same YAML that sets the test severities. Without explicit grain and aggregation rules in the repo, a model will happily average rates across unequal states.
 
 ## The contract against the publisher
 
 A contract describes what a publisher served on the day someone read the codebook. Publishers change layouts without telling anyone. So a scheduled job, running every Friday, checks each contract against the live publisher and asks whether it still serves every field the contract reads. If it doesn't, the job opens an issue, or comments on the one that's open. One catch: a few adapters check the publisher's layout on every read already, so the job skips those, and says so in its output rather than counting them as checked.
 
-That job is the difference between a contract and a wiki page. The wiki page goes stale quietly. The contract fails a build.
+A wiki page goes stale quietly; a contract fails a build.
 
 ## What the AI sees
 
 The tools clinicians' assistants call build their SQL from these same definitions: the column meanings, the units, the missing codes, the non-additive dimensions. They don't invent a join or a metric. When the semantic model declares that a published share is a proportion read as published, the tool reports it that way and doesn't compute a rate per 100,000 that the data can't support. When an open question in a contract is unresolved, the affected metric declines to answer rather than guess.
 
-I wrote about the rest of the system, the raw storage and the guarded SQL, in [an earlier post]({% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %}). This one is about the part I'd copy first if I were starting a different pipeline: write each fact down once, and make everything else a derivation of it.
+I covered the raw storage and guarded SQL layer in [an earlier post]({% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %}). If I were starting another pipeline tomorrow, this contract-first generator is the piece I'd bring over first.
 
 ## What this doesn't do
 
