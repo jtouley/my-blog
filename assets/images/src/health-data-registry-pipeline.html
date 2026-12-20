@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>health-data-registry pipeline</title>
+<!--
+  Source for assets/images/health-data-registry-pipeline.png.
+  Render: node assets/images/src/render-pipeline.js
+-->
+<style>
+  :root {
+    --ink: #0f172a;
+    --muted: #526077;
+    --code-bg: #ecfdf5;
+    --code-edge: #a7e3c9;
+    --code-accent: #0f766e;
+    --read-bg: #eef2ff;
+    --read-edge: #c3cbf6;
+    --read-accent: #4338ca;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #ffffff; font-family: "Inter", "DejaVu Sans", sans-serif; color: var(--ink); }
+  #figure { width: 1000px; padding: 52px 48px 48px; background: #ffffff; }
+
+  .kicker { font-size: 17px; font-weight: 700; letter-spacing: 0.14em; color: var(--code-accent); text-transform: uppercase; }
+  h1 { font-size: 38px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin-top: 10px; }
+
+  .source {
+    margin-top: 34px; border: 2px solid #dbe2ea; border-radius: 16px; padding: 18px 24px;
+    display: flex; align-items: baseline; gap: 14px; background: #f8fafc;
+  }
+  .source b { font-size: 25px; }
+  .source span { font-size: 21px; color: var(--muted); }
+
+  .drop { display: flex; align-items: center; gap: 14px; height: 62px; padding-left: 120px; }
+  .drop .lbl { font-size: 18px; color: var(--muted); font-weight: 600; }
+
+  .zone { border-radius: 22px; padding: 22px 22px 24px; }
+  .zone.code { background: var(--code-bg); border: 2px solid var(--code-edge); }
+  .zone.read { background: var(--read-bg); border: 2px solid var(--read-edge); }
+  .zone-head { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 800; margin-bottom: 18px; }
+  .zone.code .zone-head { color: var(--code-accent); }
+  .zone.read .zone-head { color: var(--read-accent); }
+  .zone-head .tag {
+    font-size: 15px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #fff;
+    border-radius: 999px; padding: 5px 12px;
+  }
+  .zone.code .tag { background: var(--code-accent); }
+  .zone.read .tag { background: var(--read-accent); }
+
+  .row { display: grid; grid-template-columns: 1fr 46px 1fr 46px 1fr; align-items: stretch; }
+  .row.two { grid-template-columns: 1fr 46px 1fr; }
+  .box {
+    background: #fff; border-radius: 14px; padding: 16px 18px 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+  .zone.code .box { border: 1.5px solid var(--code-edge); }
+  .zone.read .box { border: 1.5px solid var(--read-edge); }
+  .num { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; }
+  .zone.code .num { color: var(--code-accent); }
+  .zone.read .num { color: var(--read-accent); }
+  .box h2 { font-size: 25px; line-height: 1.15; font-weight: 800; margin-top: 4px; letter-spacing: -0.01em; }
+  .box p { font-size: 19px; line-height: 1.35; color: var(--muted); margin-top: 7px; }
+  .arrow { display: flex; align-items: center; justify-content: center; }
+  .vgap { display: grid; grid-template-columns: 1fr 46px 1fr 46px 1fr; height: 40px; }
+  .vgap .down { grid-column: 5; display: flex; justify-content: center; }
+
+  .rail { margin-top: 30px; background: var(--ink); color: #fff; border-radius: 20px; padding: 22px 26px 24px; }
+  .rail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .rail-head b { font-size: 23px; font-weight: 800; }
+  .rail-head span { font-size: 17px; color: #b6c2d4; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .chip { font-size: 18px; font-weight: 600; background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 8px 13px; }
+  .chip i { font-style: normal; color: #9fb0c8; font-weight: 500; }
+  .open { margin-top: 16px; font-size: 18px; color: #d5dde8; }
+  .open b { color: #fff; }
+</style>
+</head>
+<body>
+<div id="figure">
+  <div class="kicker">health-data-registry</div>
+  <h1>Public data in, governed answers out. No model ever writes the data.</h1>
+
+  <div class="source"><b>Public publishers</b><span>CDC, WHO, Census, state and county portals</span></div>
+
+  <div class="drop">
+    <svg width="22" height="50" viewBox="0 0 22 50"><path d="M11 2 V40" stroke="#94a3b8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M3 36 L11 47 L19 36 Z" fill="#94a3b8"/></svg>
+    <span class="lbl">HTTPS to catalogued hosts only</span>
+  </div>
+
+  <div class="zone code">
+    <div class="zone-head"><span class="tag">Code only</span>No LLM ever writes stored data</div>
+
+    <div class="row">
+      <div class="box"><div class="num">1</div><h2>Adapters</h2><p>Socrata, OData, Excel, PDF, Tableau</p></div>
+      <div class="arrow"><svg width="40" height="22" viewBox="0 0 40 22"><path d="M3 11 H30" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/><path d="M27 3 L38 11 L27 19 Z" fill="#0f766e"/></svg></div>
+      <div class="box"><div class="num">2</div><h2>Raw lake</h2><p>Bytes as sent, filed by SHA-256, never rewritten</p></div>
+      <div class="arrow"><svg width="40" height="22" viewBox="0 0 40 22"><path d="M3 11 H30" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/><path d="M27 3 L38 11 L27 19 Z" fill="#0f766e"/></svg></div>
+      <div class="box"><div class="num">3</div><h2>Data contracts</h2><p>ODCS: schema, units, missing codes, rules</p></div>
+    </div>
+
+    <div class="vgap"><div class="down"><svg width="22" height="40" viewBox="0 0 22 40"><path d="M11 2 V30" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/><path d="M3 27 L11 38 L19 27 Z" fill="#0f766e"/></svg></div></div>
+
+    <div class="row">
+      <div class="box"><div class="num">6</div><h2>Read-only views</h2><p>DuckDB views over Parquet snapshots</p></div>
+      <div class="arrow"><svg width="40" height="22" viewBox="0 0 40 22"><path d="M37 11 H10" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/><path d="M13 3 L2 11 L13 19 Z" fill="#0f766e"/></svg></div>
+      <div class="box"><div class="num">5</div><h2>Pinned build + release gate</h2><p>Every input hashed; ships only on a clean build</p></div>
+      <div class="arrow"><svg width="40" height="22" viewBox="0 0 40 22"><path d="M37 11 H10" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/><path d="M13 3 L2 11 L13 19 Z" fill="#0f766e"/></svg></div>
+      <div class="box"><div class="num">4</div><h2>dbt on DuckDB</h2><p>Staging to marts, with named tests</p></div>
+    </div>
+  </div>
+
+  <div class="drop">
+    <svg width="22" height="50" viewBox="0 0 22 50"><path d="M11 2 V40" stroke="#4338ca" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M3 36 L11 47 L19 36 Z" fill="#4338ca"/></svg>
+    <span class="lbl">Read-only connection</span>
+  </div>
+
+  <div class="zone read">
+    <div class="zone-head"><span class="tag">Read only</span>The model only reads governed views</div>
+    <div class="row two">
+      <div class="box"><div class="num">7</div><h2>MCP server</h2><p>Guarded SQL and deterministic stats, with provenance</p></div>
+      <div class="arrow"><svg width="40" height="22" viewBox="0 0 40 22"><path d="M3 11 H30" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/><path d="M27 3 L38 11 L27 19 Z" fill="#4338ca"/></svg></div>
+      <div class="box"><div class="num">8</div><h2>Claude</h2><p>Picks the tool and explains the answer; code does the math</p></div>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="rail-head"><b>Enforced in the open</b><span>CI on pull requests, pushes and weekly runs</span></div>
+    <div class="chips">
+      <div class="chip">OpenSSF Scorecard</div>
+      <div class="chip">CodeQL</div>
+      <div class="chip">ClusterFuzzLite fuzzing</div>
+      <div class="chip">Dependabot</div>
+      <div class="chip">Contract drift check</div>
+      <div class="chip">Signed releases <i>Sigstore · SLSA · SBOM</i></div>
+    </div>
+    <div class="open"><b>Open design:</b> Apache-2.0 · no data in the repo · contracts and checks anyone can run</div>
+  </div>
+</div>
+</body>
+</html>

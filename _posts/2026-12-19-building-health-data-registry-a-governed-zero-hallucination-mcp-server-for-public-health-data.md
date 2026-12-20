@@ -24,26 +24,11 @@ Every tool in health-data-registry reads exclusively from catalogued, population
 
 If you've ever scraped or ingested government data, you know the data is rarely clean and the caveats are usually buried in a footnote on row 400. A classic mistake in AI data tooling is cleaning and transforming data on the fly during ingestion, or worse, using an LLM to extract and normalize it.
 
-health-data-registry enforces strict ELT (ADR 0015) and zero LLM extraction into stored data (ADR 0006).
+health-data-registry stores each publisher's bytes exactly as they arrived, filed under their SHA-256 hash, and no language model ever writes a value into stored data: every change after that raw file happens in contracts and dbt models anyone can read. Claude sits at the very end of the line, and all it can touch is a set of governed, read-only views.
 
-```
-[CDC / WHO / State Portals]
-            │
-            ▼  (HTTPS-only, catalogued hosts, polite rate limits)
-   [Adapter Factory]  (Socrata, OData, XLSX, PDF, HTML, Tableau, POST)
-            │
-            ▼  (Immutable raw bytes + parsed NDJSON, never mutated)
-   [Hash-Addressed Lake]  (raw/<sha256> + manifests)
-            │
-            ▼  (ODCS v3.2.0 Contracts -> `make contracts`)
-   [dbt on DuckDB]  (Staging -> Intermediate -> Flag Queues -> Marts)
-            │
-            ▼  (Pinned, reproducible build + Release Gate)
-   [Read-Only DuckDB Views / Parquet Snapshots]
-            │
-            ▼  (Governed SQL + Pure Python Stats)
-   [MCP Server (stdio / Streamable HTTP)] ──► Claude
-```
+![Pipeline diagram. Public publishers (CDC, WHO, Census, state and county portals) feed adapters over HTTPS. Inside a zone marked "code only, no LLM ever writes stored data", the adapters store raw bytes by SHA-256 in an immutable lake, ODCS data contracts drive dbt models on DuckDB, a pinned build and release gate ships only clean builds, and the result is served as read-only DuckDB views. Inside a zone marked "read only", the MCP server runs guarded SQL and deterministic stats over those views for Claude. A dark band underneath lists the open checks: OpenSSF Scorecard, CodeQL, ClusterFuzzLite fuzzing, Dependabot, contract drift checks and signed releases, plus Apache-2.0 and no data in the repo.](https://jtouley.github.io/my-blog/assets/images/health-data-registry-pipeline.png)
+
+The design is as open as the code: the project is Apache-2.0, keeps no data in its git repository, and ships its contracts and checks so anyone can run them (`make check`, `make check-contracts`). Every push to main runs OpenSSF Scorecard and CodeQL, ClusterFuzzLite fuzzes the adapters and the SQL guard on pull requests and every week, a weekly job checks each contract against the live publisher, and every release ships with Sigstore signatures, SLSA provenance and an SBOM.
 
 Here is how the pipeline enforces integrity from raw bytes to the chat window:
 
@@ -58,7 +43,7 @@ One of the hardest lessons in building analytics for clinicians is resisting the
 
 In public health surveillance, a dash (`-`) or an empty cell does not mean zero—it might mean suppressed due to small counts, incomplete lab reporting, or not notifiable in that state. Similarly, CDC's weekly notifiable disease tables are provisional; Michigan's 2025 *C. auris* count at year-end was 178, and by week 45 of 2026, late reports had pushed that same 2025 figure to 217.
 
-Under ADR 0018 ("Show everything; qualify, don't decide"), the registry refuses to hide or silently fix publisher quirks:
+The registry's rule is "show everything; qualify, don't decide," so it refuses to hide or silently fix publisher quirks:
 
 * Every row the publisher sent is returned with its original flag and meaning (`-` is never cast to `0`).
 * Review queues (`flag_*` models in dbt) surface anomalies—like unmapped labels or clinical/screening swaps—without silently dropping rows.
