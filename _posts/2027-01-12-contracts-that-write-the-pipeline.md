@@ -2,19 +2,23 @@
 layout: post
 title: "Contracts That Write the Pipeline"
 date: 2027-01-12
-description: "How ODCS contracts generate the dbt models, the tests and the SQL an AI is allowed to run."
+description: "Generating dbt models, tests, and AI query guardrails from a single ODCS file."
 categories: data ai engineering
 ---
 
-Most data teams keep the same facts in three places. The data contract says a column is a count of isolates. A dbt model types it as an integer. A test asserts it is never negative. Three files, one fact, and three chances for them to disagree after the next schema change.
+Most data teams maintain the same facts in three places: a contract or doc that describes a column, a dbt model that casts and renames it, and a test file that checks its bounds. Everything stays in sync until the first upstream schema change—then one file gets updated, the other two drift, and nobody notices until a dashboard looks wrong.
 
-In health-data-registry, an open-source server that answers clinicians' questions about CDC and other public-health data, I collapsed the contract, the models and the named tests into one source. Each dataset has one contract, and `make contracts` writes the dbt sources, the staging models, the intermediate models and the named tests from it. The idea has little to do with health data. It matters to anyone who wants an AI to query a warehouse without guessing.
+When I built health-data-registry—an open-source server that lets clinicians query CDC and public-health datasets—I had 72 messy tables to model and zero interest in hand-writing staging SQL for all of them. More importantly, an LLM querying a warehouse doesn't have the tribal knowledge to spot when a model and a doc disagree; it just guesses.
+
+So I collapsed the contract, the models, and the named tests into a single source. Each dataset gets one ODCS contract, and `make contracts` generates the dbt sources, staging models, intermediate models, and tests directly from it. The pattern isn't specific to healthcare—it's just what happens when you stop treating data contracts as documentation and start treating them as compiler input.
 
 ## The three copies
 
-When a contract, a model and a test are written separately, each one makes a small, reasonable choice, and the choices stop lining up. Say the contract allows a column to be empty. The model coalesces it to zero because a dashboard needs a number. The test checks the model, so it passes. Nobody compared the three, and the zero is now a fact about the world that the publisher never stated.
+When a contract, a model, and a test are written separately, each one makes a small, locally reasonable choice—and over time those choices stop lining up.
 
-A person can often notice this, because a person knows which column is odd. An AI reading your warehouse can't. Every fact you left undeclared becomes something it has to infer, and it will infer confidently. So I wanted each fact written down once, in a place a reviewer reads in a pull request, with everything else derived from it.
+Public-health datasets are full of places where that breaks. Take CDC suppression codes: a small count gets masked with a flag or left blank for privacy, meaning "there were cases here, just too few to publish." The contract documents that flag. Downstream, someone writing the dbt model needs a clean integer column for a chart, so they strip the flag, cast it to null, or coalesce it to zero. The dbt test runs against the model's output and passes. Nothing fails in CI, but "suppressed for privacy" just got quietly rewritten into "zero cases."
+
+An analyst who works with that table every day might catch it because they know the dataset's quirks. An LLM querying the warehouse won't—it sees a clean integer column and confidently reports zero cases for a state or county that actually had them. That's why I wanted every fact written down once, in a file a human reviews in a pull request, with the models and tests generated from it.
 
 ## What the contract holds
 
@@ -87,8 +91,10 @@ I wrote about the rest of the system, the raw storage and the guarded SQL, in [a
 
 ## What this doesn't do
 
-The contract knows only what the publisher's codebook says. If CDC doesn't state a key, the contract can't promise one. For the *Candida auris* table, its staging model carries a comment that the contract declares no key, so no test checks the grain, and the uniqueness rule is a warning, not an error, because it records something observed in the data that the publisher never stated. The contract also says the portal's own data dictionary was returning a 404 on the date the contract was written, and the contract records that as a limitation.
+A contract only knows what the publisher's codebook actually states. If the CDC doesn't declare a primary key, the contract can't invent one. In the *Candida auris* table, the generated staging model explicitly comments that no key is declared, so there is no grain test—and the uniqueness check is downgraded to a warning because it's an observation about the data, not a guarantee from the source. Even the portal's own data dictionary returned a 404 when the contract was written, so that's logged as a limitation too.
 
-The move to ELT isn't finished. The proposal is that raw data is stored as sent and every change to a value happens in staging and the dbt models, where a contract and a test can see it. Until that lands, older load code still changes some values on the way in, and a contract can't vouch for a value that was changed before it saw it. That's tracked in [issue #104](https://github.com/jtouley/health-data-registry/issues/104), and it's open.
+The ELT migration also isn't finished. The goal is to land raw data untouched and push every transformation into staging and dbt where contracts and tests can see it. Right now, some older load code still mutates values on the way in, and a contract can't vouch for data that changed before it arrived. That's tracked in [issue #104](https://github.com/jtouley/health-data-registry/issues/104).
 
-The project is [health-data-registry](https://github.com/jtouley/health-data-registry), Apache-2.0, and the contracts, the generator and the drift workflow are all in the repository. The *Candida auris* table has 1,250 rows, from 2016 through 2024, and in Michigan in 2021 the network tested two isolates. The table keeps that row, and the catalog entry tells readers to take a share built on two isolates with care.
+That's really the point of doing this in the first place: a good contract doesn't smooth over ugly data, it documents it and enforces the boundaries. In 2021, the *Candida auris* dataset recorded only two tested isolates in Michigan. The pipeline doesn't drop the row or hide it—it keeps the number, flags the caveat in the catalog, and forces any downstream query (human or AI) to deal with the data as it actually is.
+
+The full project—contracts, generator, and drift workflow—is Apache-2.0 at [health-data-registry](https://github.com/jtouley/health-data-registry).
