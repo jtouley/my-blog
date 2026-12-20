@@ -7,6 +7,5 @@ config:
   MD033: false          # inline HTML (figures, details) is allowed
   MD041: false          # the title comes from front matter, not a first-line heading
   MD036: false          # a bold line can stand as a lead-in
-# The workflow passes the changed posts; run `npx markdownlint-cli2` locally to lint every post.
-globs:
-  - "_posts/**/*.md"
+# No globs here: markdownlint-cli2 adds config globs to the files on its command line, so the workflow would lint
+# every post. CI passes the changed posts; to lint them all locally: npx markdownlint-cli2 "_posts/**/*.md"
