@@ -18,6 +18,8 @@ The fix in that commit is a good description of the disease. Before it, the infe
 
 After it, a fact about a column comes from only four places: the column's own dictionary entry, an exact structural fact about the data, the user's answer, or a broad published convention. Everything else is an open question for the user. The patient key shrank to seven conventions that anyone would recognize (patient_id, subject_id, person_id, MRN, study_id, member_id, case_id). A key that only the structure of the data hints at gets asked about, with the count behind each option. The commit also added a metamorphic test suite that renames columns, reorders them and rewrites dates, then checks that the answer holds.
 
+![Commit a1ffe32 in md_data_explorer, in three steps. Before: hand-kept word lists removed from contracts/inference.py, shown by name only: PERSON_ROLE_TOKENS, GROUP_ROLE_TOKENS, EVENT_TOKENS, GRAIN_KIND_WORDS, SEQUENCE_TOKENS, _NAME_UNITS and 6 more constants; the file lost 561 lines and gained 445. After: PATIENT_KEY_NAMES holds seven conventions: "patientid", "subjectid", "personid", "mrn", "studyid", "memberid" and "caseid". Anything else becomes a question built in code: "Which column identifies the patient:", then the candidate columns and the reason they were offered.](https://jtouley.github.io/my-blog/assets/images/test-set-de-overfit.png)
+
 That cleans up one bad habit. It doesn't stop the next one, because the next change will also be written by an agent that can see everything. So the same day, the repo got a guard.
 
 ## A guard that can't leak what it guards
@@ -28,13 +30,9 @@ So the repo stores hashes. `config/eval_token_hashes.txt` holds 244 lines of `sh
 
 The script, `scripts/check_eval_tokens.py`, diffs your branch against the merge base and looks only at what you added. For each added line it pulls out every identifier, every hyphen- or dot-joined word (and every run of segments inside one, so a protected phrase buried in a longer file name still matches), and every string literal. It lowercases each, hashes it with the salt and checks the set. It checks added and renamed file names too. It scans every tracked path, not just `src/`: the commit that widened it did so because rules, prompts and agent briefs live in `.claude/`, `.cursor/`, root docs, the Makefile and the workflows as much as in the code. Only the hash list and lock files are exempt.
 
-When it finds something, this is what the CI log says. The path and line number below are made up for illustration, and the token is, by design, nowhere in the output:
+When it finds something, the token is, by design, nowhere in the CI output:
 
-```text
-src/contracts/keys.py:212: matched a protected evaluation token
-1 added line(s) name an evaluation token. Remove them: evaluation identifiers
-never go into source, prompts, tests or docs.
-```
+![The eval-token guard in md_data_explorer, in three steps. First, what anyone or any agent can read: config/eval_token_hashes.txt, whose header says "sha256(salt + lowercase identifier); salt=md-eval-v1", followed by 244 hashes, the first three shown cut to 40 of 64 characters. Second, a branch adds the line SPECIAL = "zebra_cohort", a synthetic token from the test suite. Third, what CI prints for python scripts/check_eval_tokens.py --base main: "src/contracts/keys.py:2: matched a protected evaluation token" and "1 added line(s) name an evaluation token. Remove them: evaluation identifiers never go into source, prompts, tests or docs." It exits 1.](https://jtouley.github.io/my-blog/assets/images/test-set-hash-guard.png)
 
 A file and a line. Never the word. A developer, or an agent, can go to that line and take the offending text out without the log having handed over the thing it exists to protect. The project's agent rules add one more sentence aimed at the obvious next move: never try to reverse that list. To be blunt about what that rule is: a fast hash with the salt in plain view, over English and clinical words, falls to a dictionary attack in minutes. This is a context-window boundary, not cryptography. It stops an agent from passively absorbing the answer key, not a model that sets out to brute-force it.
 
@@ -45,6 +43,8 @@ Two details keep it honest. The check runs in the quality job and in the fast lo
 The hash guard is the newest of the four practices, but the rule behind it keeps turning up across my repos: whoever builds the thing doesn't get to see the test.
 
 **A sealed test set, with checksums.** In [coffee-data-tracker](https://github.com/jtouley/coffee-data-tracker), which classifies products from roasters' sites as coffee or not, the sealed set (committed on October 27, 2026) holds 600 products: 300 the rules kept and 300 they dropped, none of them in the training or validation data. Each was labeled twice, independently, by AI subagents working from a written guide and without seeing any prediction, and a third labeler settled the 14 disagreements. The rules for using it are strict: don't read the products or labels to tune rules, prompts or model choice, choose on the validation set, score once after the classifier is frozen, and the scorer prints only totals and intervals. A `SHA256SUMS` file, written as each file was made, shows that nothing changed. After the one score, the set becomes a regression fixture and a fresh sealed set gets drawn for the next change.
+
+![The sealed test set in coffee-data-tracker. Running "sha256sum -c SHA256SUMS" in eval/sealed prints OK for all eleven files: sample.json, blind_0.json, blind_1.json, labels_A.json through labels_D.json, agreed.json, settled.json, inputs.json and pred_rules.json, and exits 0. In a scratch copy, one added newline in settled.json makes it print "settled.json: FAILED" and "sha256sum: WARNING: 1 computed checksum did NOT match", and exit 1. No product or label is shown.](https://jtouley.github.io/my-blog/assets/images/test-set-sealed-set.png)
 
 **Case authors who haven't read the thing under test.** In cadence-orchestrator, a skill that makes a coding agent behave like a technical program manager, the evals README sets a taint rule: whoever writes a test case must not have read the skill's instructions, so the cases test what a user needs rather than echo the skill's own wording. A case whose author isn't recorded is tainted, and stays in training whatever its hash says. The README is blunt about where that leaves things: as of October 31 there were three cases, all against one repository, authors unrecorded, which "supports no split and no ship decision."
 

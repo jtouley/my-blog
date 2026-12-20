@@ -1,0 +1,26 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/test-set-de-overfit.png. Render: node assets/images/src/render-test-set.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">md_data_explorer · inference layer</p>
+<h1>Word lists out; a short convention and a question in</h1>
+
+<div class="step"><span class="n">1</span>Before: hand-kept word lists, removed</div>
+<p class="cap">contracts/inference.py · names only; their contents stay out of print</p>
+<div class="code"><span style="color:#b42318">-PERSON_ROLE_TOKENS</span>
+<span style="color:#b42318">-GROUP_ROLE_TOKENS</span>
+<span style="color:#b42318">-EVENT_TOKENS</span>
+<span style="color:#b42318">-GRAIN_KIND_WORDS</span>
+<span style="color:#b42318">-SEQUENCE_TOKENS</span>
+<span style="color:#b42318">-_NAME_UNITS</span>
+<span style="color:#6b7280">… 6 more constants; the file lost 561 lines and gained 445</span></div>
+
+<div class="step"><span class="n">2</span>After: seven conventions name the patient</div>
+<div class="code">PATIENT_KEY_NAMES: Final[tuple[str, ...]] = (
+    "patientid", "subjectid", "personid", "mrn", "studyid", "memberid", "caseid"
+)</div>
+
+<div class="step"><span class="n">3</span>Anything else becomes a question</div>
+<div class="code">f"Which column identifies the patient: {listed}? {why}"</div>
+
+<p class="src">Commit <code>a1ffe32</code>, md_data_explorer, November 23, 2026 (<code>git show --stat</code>, read December 20, 2026).</p>
+</div></body></html>
