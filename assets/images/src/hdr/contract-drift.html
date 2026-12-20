@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">health-data-registry · contract drift</p>
+<h1>Change one word in the contract, and the build won't run until the tests are regenerated</h1>
+<p class="step"><span class="n">1</span>Edit the contract by hand</p>
+<p class="cap">contracts/cdc_arln_cauris.odcs.yaml</p>
+<div class="term">  - id: resistant_not_above_tested
+    dimension: consistency
+<span class="del">-   severity: error</span>
+<span class="add">+   severity: warn</span></div>
+<p class="step"><span class="n">2</span>Forget to regenerate, and the check refuses</p>
+<div class="term"><span class="q">$ uv run python -m health_data_registry.transform_gen --check</span>
+<span class="err">out of date: transform/models/intermediate/int_cdc_arln_cauris.yml (run make contracts)</span>
+<span class="ctx">exit 1</span></div>
+<p class="step"><span class="n">3</span><code style="font:600 14px 'JetBrains Mono'">make contracts</code> rewrites the generated test</p>
+<p class="cap">transform/models/intermediate/int_cdc_arln_cauris.yml</p>
+<div class="term">      config:
+<span class="del">-       severity: error</span>
+<span class="add">+       severity: warn</span>
+        meta:
+          rule: resistant_not_above_tested</div>
+<p class="src">Real output, December 20, 2026, in a scratch copy of health-data-registry <code>925fbe2</code>: one edit to the contract, then <code>transform_gen --check</code> (the first step of <code>make transform</code>, the pre-commit hooks and CI), then <code>transform_gen</code>. The edit was not committed anywhere.</p>
+</div></body></html>
