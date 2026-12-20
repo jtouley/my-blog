@@ -1,0 +1,31 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/test-set-sealed-set.png. Render: node assets/images/src/render-test-set.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">coffee-data-tracker · sealed test set</p>
+<h1>Eleven files and their checksums: change one byte and the check fails</h1>
+
+<div class="step"><span class="n">1</span>The set as committed</div>
+<div class="term"><span class="q">$ cd eval/sealed &amp;&amp; sha256sum -c SHA256SUMS</span>
+sample.json: <span class="ok">OK</span>
+blind_0.json: <span class="ok">OK</span>
+blind_1.json: <span class="ok">OK</span>
+labels_A.json: <span class="ok">OK</span>
+labels_B.json: <span class="ok">OK</span>
+labels_C.json: <span class="ok">OK</span>
+labels_D.json: <span class="ok">OK</span>
+agreed.json: <span class="ok">OK</span>
+settled.json: <span class="ok">OK</span>
+inputs.json: <span class="ok">OK</span>
+pred_rules.json: <span class="ok">OK</span>
+<span class="ctx">exit 0</span></div>
+
+<div class="step"><span class="n">2</span>One added newline in a scratch copy</div>
+<div class="term"><span class="q">$ echo &gt;&gt; settled.json &amp;&amp; sha256sum -c SHA256SUMS</span>
+<span class="ctx">… 8 files OK</span>
+settled.json: <span class="err">FAILED</span>
+<span class="ctx">… 2 files OK</span>
+<span class="err">sha256sum: WARNING: 1 computed checksum did NOT match</span>
+<span class="err">exit 1</span></div>
+
+<p class="src">Real output at coffee-data-tracker <code>b8f85b4</code>, December 20, 2026. No product or label is shown.</p>
+</div></body></html>
