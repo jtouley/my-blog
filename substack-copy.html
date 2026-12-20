@@ -1,0 +1,180 @@
+---
+# Copy for Substack: the fallback for the Substack draft sync (docs/substack-sync.md).
+# No `title`, so minima leaves it out of the site nav. Pages aren't in the feed, and
+# `sitemap: false` keeps it out of a sitemap if jekyll-sitemap is ever added.
+layout: null
+permalink: /substack-copy/
+sitemap: false
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Copy for Substack · {{ site.title | escape }}</title>
+  <style>
+    body { font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #111; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.5rem; margin-bottom: .25rem; }
+    .intro { color: #555; margin-top: 0; }
+    ol { list-style: none; padding: 0; }
+    li.post { border-top: 1px solid #ddd; padding: 1rem 0; }
+    .row { display: flex; gap: .5rem; align-items: baseline; margin: .2rem 0; }
+    .label { flex: 0 0 4.5rem; color: #777; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+    .value { flex: 1; }
+    .title .value { font-weight: 600; }
+    .meta { color: #777; font-size: .85rem; margin: .4rem 0 .6rem; }
+    .meta a { color: #777; }
+    button { font: inherit; cursor: pointer; border: 1px solid #999; background: #f6f6f6; border-radius: 4px; }
+    button.small { font-size: .75rem; padding: 0 .4rem; flex: 0 0 auto; }
+    button.copy-post { padding: .35rem .8rem; background: #ff6719; border-color: #e05a14; color: #fff; font-weight: 600; }
+    .status { margin-left: .5rem; font-size: .85rem; color: #2a7a2a; }
+    .status.error { color: #b00020; }
+    .none { color: #aaa; font-style: italic; }
+    #render { position: absolute; left: -10000px; top: 0; width: 700px; }
+  </style>
+</head>
+<body>
+  <h1>Copy for Substack</h1>
+  <p class="intro">Fallback for the draft sync. Copy a post, paste it into a new Substack post, put the title and subtitle in their own fields, check it, publish. Not linked from the site. See <code>docs/substack-sync.md</code>.</p>
+
+  <ol>
+  {%- for post in site.posts %}
+    {%- assign canonical = post.url | absolute_url %}
+    <li class="post" data-canonical="{{ canonical }}">
+      <div class="row title"><span class="label">Title</span><span class="value">{{ post.title | escape }}</span><button type="button" class="small" data-copy-text="title">Copy</button></div>
+      <div class="row subtitle"><span class="label">Subtitle</span>
+        {%- if post.description %}<span class="value">{{ post.description | escape }}</span><button type="button" class="small" data-copy-text="subtitle">Copy</button>
+        {%- else %}<span class="value none">no description in front matter</span>{% endif %}</div>
+      <div class="meta">{{ post.date | date: "%Y-%m-%d" }} · <a href="{{ canonical }}">{{ canonical }}</a></div>
+      <button type="button" class="copy-post">Copy for Substack</button><span class="status" role="status"></span>
+      <template class="body">{{ post.content }}</template>
+    </li>
+  {%- endfor %}
+  </ol>
+
+  <div id="render" aria-hidden="true"></div>
+
+<script>
+(function () {
+  // Turn a post's rendered HTML into what Substack's editor takes on paste.
+  function buildPost(li) {
+    var canonical = li.dataset.canonical;
+    var tpl = li.querySelector('template.body');
+    var root = document.createElement('div');
+    root.appendChild(tpl.content.cloneNode(true));
+
+    // Rouge wraps code in div.highlighter-rouge > div.highlight > pre > code > spans
+    // (figure.highlight for the {% raw %}{% highlight %}{% endraw %} tag). Substack wants a bare <pre><code>.
+    root.querySelectorAll('div.highlighter-rouge, figure.highlight, div.highlight').forEach(function (box) {
+      if (!root.contains(box)) return;
+      var code = box.querySelector('code') || box.querySelector('pre');
+      if (!code) return;
+      var pre = document.createElement('pre');
+      var plain = document.createElement('code');
+      plain.textContent = code.textContent;
+      pre.appendChild(plain);
+      box.replaceWith(pre);
+    });
+    // Inline code and any leftover spans: drop classes Substack doesn't know.
+    root.querySelectorAll('code[class], pre[class]').forEach(function (el) { el.removeAttribute('class'); });
+
+    // Relative src/href -> absolute, resolved against the post's own URL.
+    ['src', 'href'].forEach(function (attr) {
+      root.querySelectorAll('[' + attr + ']').forEach(function (el) {
+        var v = el.getAttribute(attr);
+        if (/^(mailto:|tel:|data:)/i.test(v)) return;
+        try { el.setAttribute(attr, new URL(v, canonical).href); } catch (e) {}
+      });
+    });
+    root.querySelectorAll('[srcset]').forEach(function (el) { el.removeAttribute('srcset'); });
+
+    // Empty paragraphs become blank lines in Substack.
+    root.querySelectorAll('p').forEach(function (p) {
+      if (!p.textContent.trim() && !p.querySelector('img, iframe, video')) p.remove();
+    });
+
+    var p = document.createElement('p');
+    p.appendChild(document.createTextNode('Originally published at '));
+    var a = document.createElement('a');
+    a.href = canonical;
+    a.textContent = canonical;
+    p.appendChild(a);
+    root.appendChild(p);
+    return root;
+  }
+
+  function fallbackCopy(node) {
+    var sel = window.getSelection();
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    sel.removeAllRanges();
+    if (!ok) throw new Error('execCommand copy failed');
+  }
+
+  function copyRich(html, text, node) {
+    if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+      return navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' })
+      })]).catch(function () { fallbackCopy(node); });
+    }
+    return new Promise(function (resolve) { fallbackCopy(node); resolve(); });
+  }
+
+  function copyPlain(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      resolve();
+    });
+  }
+
+  function flash(status, msg, isError) {
+    status.textContent = msg;
+    status.classList.toggle('error', !!isError);
+    clearTimeout(status._t);
+    status._t = setTimeout(function () { status.textContent = ''; }, 4000);
+  }
+
+  var render = document.getElementById('render');
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button');
+    if (!btn) return;
+    var li = btn.closest('li.post');
+    var status = li.querySelector('.status');
+
+    if (btn.dataset.copyText) {
+      var text = li.querySelector('.' + btn.dataset.copyText + ' .value').textContent;
+      copyPlain(text).then(function () { flash(status, btn.dataset.copyText + ' copied'); },
+                           function (e) { flash(status, 'copy failed: ' + e.message, true); });
+      return;
+    }
+
+    if (btn.classList.contains('copy-post')) {
+      var built = buildPost(li);
+      render.innerHTML = '';
+      render.appendChild(built);           // rendered, so innerText and the execCommand path work
+      var html = built.innerHTML;
+      var text = built.innerText;
+      copyRich(html, text, built).then(function () {
+        flash(status, 'Copied. Paste into a new Substack post.');
+      }, function (e) { flash(status, 'copy failed: ' + e.message, true); });
+    }
+  });
+})();
+</script>
+</body>
+</html>
