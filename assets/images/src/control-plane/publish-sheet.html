@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="CDT/app/static/app.css"><link rel="stylesheet" href="CDT/admin/static/admin.css">
+<style>body.admin{min-height:0;padding:0;max-width:none;width:400px}</style></head>
+<body class="admin">
+<!-- markup: admin/templates/base.html:31-45, filled as admin/static/admin.js confirmWrite() fills it for the
+     publish form in admin/templates/part_release.html:90 (values from the repo's test run) -->
+<dialog class="sheet" id="confirm" open style="position:static;margin:0">
+  <form method="dialog" novalidate>
+    <h2 class="serif title-s" id="confirm-h" data-confirm-title>Publish?</h2>
+    <div class="body" data-confirm-body>Publish build 20261105T120000-cccccc? The publish job serves it: marts, the release pointer and serving_log, then the lake upload. The site follows from the served release.</div>
+    <div data-ask-reason><label class="flabel" for="confirm-reason">Reason (recorded, 3 to 300 characters)</label><textarea class="input reason" id="confirm-reason" rows="2" maxlength="300" autocomplete="off">publish draft-20261220043209-91de54</textarea></div>
+    <div data-type-wrap><label class="flabel" for="confirm-type">Type <strong data-type-want>1</strong> to confirm</label><input class="input" id="confirm-type" autocomplete="off" inputmode="numeric" value="2"></div>
+    <div class="hint" data-confirm-hint role="alert">Type 1 to confirm.</div>
+    <div class="actions mt12"><button class="btn danger inline" type="button" data-confirm-go data-busy="Working…">Publish</button><button class="btn text inline" type="button" data-close>Cancel</button></div>
+  </form>
+</dialog>
+</body></html>

@@ -1,0 +1,48 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/control-plane-write-path.png. Render: node assets/images/src/render-control-plane.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">coffee-data-tracker · admin writes</p>
+<h1>One decision, one transaction, and every answer it can get</h1>
+
+<div class="step"><span class="n">1</span>The Catalog sends a decision</div>
+<pre class="code">POST /api/decisions
+{"key": "k1", "action": "exclude",
+ "kind": "coffee_id", "reason": "a drink mix",
+ "items": [{"coffee_id": "c1", …}],
+ "seen": {"c1": null}}</pre>
+
+<div class="tx">
+<p class="lbl">Inside ControlPlane.tx(): one Postgres transaction</p>
+<ol>
+<li>insert control.decisions  <span style="color:#4b5563">approved, c1, exclude</span></li>
+<li>insert control.audit  <span style="color:#4b5563">decide, coffee_id:c1, ok</span></li>
+<li>insert control.idempotency  <span style="color:#4b5563">/api/decisions:k1</span></li>
+</ol>
+</div>
+
+<div class="step"><span class="n">2</span>What comes back</div>
+<div class="out">
+<div class="case">
+  <p class="when"><span class="pill p200">200</span><span class="t">All three rows commit</span></p>
+  <pre class="body">{"ok": true,
+ "decisions": ["d-20261220043209-c0f579"],
+ "group": null, "count": 1}</pre>
+</div>
+<div class="case">
+  <p class="when"><span class="pill p200">200</span><span class="t">Same key again: a double click or a retry</span></p>
+  <p class="sub" style="margin-top:0">The stored answer from <code style="font:13.5px 'JetBrains Mono',monospace">control.idempotency</code>, word for word. Nothing is written twice.</p>
+</div>
+<div class="case w">
+  <p class="when"><span class="pill p409">409</span><span class="t">A second tab, loaded before the first decision</span></p>
+  <pre class="body">{"detail": "1 of these changed since the page
+  was loaded: reload and decide again"}</pre>
+</div>
+<div class="case e">
+  <p class="when"><span class="pill p503">503</span><span class="t">The database can't be reached: nothing changes</span></p>
+  <pre class="body">{"detail": "The control plane couldn't record
+  this, so nothing was done. Try again shortly."}</pre>
+</div>
+</div>
+
+<p class="src">Real responses from <code>admin/main.py</code> and <code>admin/controlplane.py</code>, captured by running the repo's tests against Postgres 16 (sample product <code>c1</code>).</p>
+</div></body></html>

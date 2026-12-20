@@ -25,6 +25,8 @@ A loop in the same migration attaches it with `before update or delete or trunca
 
 Append-only changes how you build everything else. A decision cannot be edited, so a decision is a stream of events: one row for `approved`, and later a row for `reverted` if I change my mind. The latest event per product is the effective one. Undo is a new row, not a deletion, which means the history of a mistake is as complete as the history of a success. Keyword filters work the same way.
 
+![A psql session against the control plane. An UPDATE and a DELETE on control.decisions for decision d-20261220043209-c0f579 each fail with "ERROR: control.decisions is append-only" (context: PL/pgSQL function control.append_only() line 3 at RAISE), and TRUNCATE control.audit fails with "ERROR: control.audit is append-only". Then POST /api/decisions/d-20261220043209-c0f579/undo with the reason "changed my mind". Afterwards control.decisions holds two rows for that decision: seq 1, approved, product c1, exclude, "a drink mix"; and seq 2, reverted, c1, exclude, "changed my mind". Both rows stay, and the latest event is the effective one, so c1 goes back to the classifier.](https://jtouley.github.io/my-blog/assets/images/control-plane-append-only.png)
+
 ## One route, whoever calls it
 
 The rule I care most about is a short one in `CLAUDE.md`, the file coding agents read first when working in this repo. Crawl on/off, chain and not-a-roaster flags, decisions, rule settings, approvals, publishes, and rollbacks are all state switches, and they only change through the admin's API routes—"whether by hand or by script. A script calls the same authenticated route a person would."
@@ -46,6 +48,8 @@ That handles a database failure, but two other things can still corrupt an appen
 - **Retries (idempotency):** Each write carries an idempotency key namespaced to the request path. The write takes an advisory lock on the key, checks `control.idempotency`, and returns the stored response if it's already there. A double-clicked button or retried request acts once, and one endpoint's key can never replay another's answer.
 - **Stale tabs (optimistic concurrency):** The Catalog page tracks which decision it rendered for each product, and `decide()` compares that against the latest event while holding a lock. If another tab decided in between, the write raises `Conflict` and returns a 409 ("reload and decide again")—covered by a test that submits a decision from a stale view.
 
+![One decision through the admin's write path. The Catalog sends POST /api/decisions with key k1, action exclude, kind coffee_id, reason "a drink mix", product c1 and seen c1: null. Inside ControlPlane.tx(), one Postgres transaction inserts the decision into control.decisions, the audit row (decide, coffee_id:c1, ok) into control.audit and the key /api/decisions:k1 into control.idempotency. Four answers can come back: 200 with the new decision id when all three rows commit; 200 with the same stored answer when the same key is sent again, with nothing written twice; 409 "1 of these changed since the page was loaded: reload and decide again" from a second tab loaded before the first decision; and 503 "The control plane couldn't record this, so nothing was done. Try again shortly." when the database can't be reached.](https://jtouley.github.io/my-blog/assets/images/control-plane-write-path.png)
+
 ## Confirm screens that count
 
 Publishing has the largest blast radius, so it gets the most guards. A draft is built from an immutable snapshot of the effective decisions, and Publish is refused until, among other checks, the draft build passed and the served release is still the one the draft was built against.
@@ -54,10 +58,14 @@ When more than 50 public rows would leave (`TYPE_OVER = 50`), I have to type the
 
 ```python
 if ready.needs_count and str(typed or "").strip() != str(ready.removed):
-    refusals.append(f"{ready.removed} public rows leave: type that number to publish")
+    refusals.append(
+        f"{ready.removed} public rows leave: type that number to publish"
+    )
 ```
 
 A refusal is written to the audit log with the outcome `refused`, so the log captures what got blocked alongside what went through. The test lowers the threshold with `monkeypatch`, submits the wrong count to verify the 409, then submits the right one for a 200. The confirm screen spells out what is about to happen—the Cloud Run job, its exact arguments, and every refusal in plain text—and keeps the confirm button disabled while any refusal is active.
+
+![The admin's Publish confirm sheet, as the admin's own markup and CSS draw it: "Publish build 20261105T120000-cccccc? The publish job serves it: marts, the release pointer and serving_log, then the lake upload. The site follows from the served release." A reason field reads "publish draft-20261220043209-91de54", the field labeled "Type 1 to confirm" holds 2, and a red hint says "Type 1 to confirm." above the Publish and Cancel buttons. Below it, a script posts the same route, POST /api/drafts/draft-20261220043209-91de54/publish with typed "2", and gets a 409: detail "Refused.", reasons "1 public rows leave: type that number to publish", overridable false. The audit log records it as publish, draft-20261220043209-91de54, refused. From the repo's test, which lowers TYPE_OVER from 50 to 0 so that one leaving row asks for the count.](https://jtouley.github.io/my-blog/assets/images/control-plane-publish-confirm.png)
 
 Rollback has its own guard: only a passing release that was served before can be served again, and rolling back to the release currently being served is refused.
 
