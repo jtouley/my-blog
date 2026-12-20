@@ -1,0 +1,19 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/control-plane-plan-guard.png. Render: node assets/images/src/render-control-plane.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">coffee-data-tracker · terraform plan guard</p>
+<h1>Seven named guards on every plan, and one bucket deletion fails it</h1>
+
+<div class="step">A plan that would delete a bucket</div>
+<div class="term"><span class="q">$ python3 -I scripts/tf_plan_guard.py check fail_delete_replace.json</span>
+<span class="err">FAIL</span> no-delete-or-replace: google_storage_bucket.ingest_staging
+<span class="ok">PASS</span> shopify-network-path
+<span class="ok">PASS</span> shopify-jobs-network
+<span class="ok">PASS</span> ingest-image-pinned
+<span class="ok">PASS</span> app-image-pinned
+<span class="ok">PASS</span> workload-identity
+<span class="ok">PASS</span> guarded-accounts
+<span class="err">exit 1</span></div>
+
+<p class="src">Real output, December 20, 2026: <code>scripts/tf_plan_guard.py</code> at coffee-data-tracker <code>b8f85b4</code> on the repo's own test plan <code>tests/fixtures/tf_plan/fail_delete_replace.json</code> (invented values, no real plan).</p>
+</div></body></html>

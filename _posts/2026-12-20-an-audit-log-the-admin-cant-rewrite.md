@@ -25,7 +25,7 @@ A loop in the same migration attaches it with `before update or delete or trunca
 
 Append-only changes how you build everything else. A decision cannot be edited, so a decision is a stream of events: one row for `approved`, and later a row for `reverted` if I change my mind. The latest event per product is the effective one. Undo is a new row, not a deletion, which means the history of a mistake is as complete as the history of a success. Keyword filters work the same way.
 
-![A psql session against the control plane. An UPDATE and a DELETE on control.decisions for decision d-20261220043209-c0f579 each fail with "ERROR: control.decisions is append-only" (context: PL/pgSQL function control.append_only() line 3 at RAISE), and TRUNCATE control.audit fails with "ERROR: control.audit is append-only". Then POST /api/decisions/d-20261220043209-c0f579/undo with the reason "changed my mind". Afterwards control.decisions holds two rows for that decision: seq 1, approved, product c1, exclude, "a drink mix"; and seq 2, reverted, c1, exclude, "changed my mind". Both rows stay, and the latest event is the effective one, so c1 goes back to the classifier.](https://jtouley.github.io/my-blog/assets/images/control-plane-append-only.png)
+![A psql session against the control plane. An UPDATE and a DELETE on control.decisions for decision d-20261220210854-7ab5ab each fail with "ERROR: control.decisions is append-only" (context: PL/pgSQL function control.append_only() line 3 at RAISE), and TRUNCATE control.audit fails with "ERROR: control.audit is append-only". Then POST /api/decisions/d-20261220210854-7ab5ab/undo with the reason "changed my mind". Afterwards control.decisions holds two rows for that decision: seq 1, approved, product c1, exclude, "a drink mix"; and seq 2, reverted, c1, exclude, "changed my mind".](https://jtouley.github.io/my-blog/assets/images/control-plane-append-only.png)
 
 ## One route, whoever calls it
 
@@ -37,11 +37,7 @@ The admin UI follows the same constraint across all eight pages: one write path 
 
 ## A write that can't be recorded doesn't happen
 
-Every write in `admin/writes.py` is validated up front and refused with every reason it fails, not just the first. Once it passes, the mutation and its audit row run inside the same Postgres transaction via `ControlPlane.tx()`. If the database can't record the write, the transaction rolls back and the route returns a 503:
-
-```text
-The control plane couldn't record this, so nothing was done. Try again shortly.
-```
+Every write in `admin/writes.py` is validated up front and refused with every reason it fails, not just the first. Once it passes, the mutation and its audit row run inside the same Postgres transaction via `ControlPlane.tx()`. If the database can't record the write, the transaction rolls back and the route returns a 503 that says nothing was done.
 
 That handles a database failure, but two other things can still corrupt an append-only log in flight: retries and stale tabs. Both are handled inside the same write path:
 
@@ -65,13 +61,15 @@ if ready.needs_count and str(typed or "").strip() != str(ready.removed):
 
 A refusal is written to the audit log with the outcome `refused`, so the log captures what got blocked alongside what went through. The test lowers the threshold with `monkeypatch`, submits the wrong count to verify the 409, then submits the right one for a 200. The confirm screen spells out what is about to happen—the Cloud Run job, its exact arguments, and every refusal in plain text—and keeps the confirm button disabled while any refusal is active.
 
-![The admin's Publish confirm sheet, as the admin's own markup and CSS draw it: "Publish build 20261105T120000-cccccc? The publish job serves it: marts, the release pointer and serving_log, then the lake upload. The site follows from the served release." A reason field reads "publish draft-20261220043209-91de54", the field labeled "Type 1 to confirm" holds 2, and a red hint says "Type 1 to confirm." above the Publish and Cancel buttons. Below it, a script posts the same route, POST /api/drafts/draft-20261220043209-91de54/publish with typed "2", and gets a 409: detail "Refused.", reasons "1 public rows leave: type that number to publish", overridable false. The audit log records it as publish, draft-20261220043209-91de54, refused. From the repo's test, which lowers TYPE_OVER from 50 to 0 so that one leaving row asks for the count.](https://jtouley.github.io/my-blog/assets/images/control-plane-publish-confirm.png)
+![The admin's Publish confirm sheet, as the admin's own markup and CSS draw it: "Publish build 20261105T120000-cccccc? The publish job serves it: marts, the release pointer and serving_log, then the lake upload. The site follows from the served release." A reason field reads "publish draft-20261220210854-31ee9e", the field labeled "Type 1 to confirm" holds 2, and a red hint says "Type 1 to confirm." above the Publish and Cancel buttons. Below it, a script posts the same route, POST /api/drafts/draft-20261220210854-31ee9e/publish with typed "2", and gets a 409: detail "Refused.", reasons "1 public rows leave: type that number to publish", overridable false. The audit log records it as publish, draft-20261220210854-31ee9e, refused. From the repo's test, which lowers TYPE_OVER from 50 to 0 so that one leaving row asks for the count.](https://jtouley.github.io/my-blog/assets/images/control-plane-publish-confirm.png)
 
 Rollback has its own guard: only a passing release that was served before can be served again, and rolling back to the release currently being served is refused.
 
 ## The same guard in CI and in my shell
 
 The same rule—one path, same guards whether a human or automation runs it—applies to the infrastructure. `scripts/tf_plan_guard.py` inspects `terraform show -json` and enforces seven named guards (nothing destroyed or replaced, images pinned by digest, workload identity and deploy-account trust untouched, Shopify's network path unchanged). Both GitHub Actions and my local shell run the exact same file using only the standard library under `python3 -I`, so there's no install step to drift, backed by 61 unit tests.
+
+![A terminal run of python3 -I scripts/tf_plan_guard.py check on the repo's test plan fail_delete_replace.json. The first line is "FAIL no-delete-or-replace: google_storage_bucket.ingest_staging", then six PASS lines for the other guards: shopify-network-path, shopify-jobs-network, ingest-image-pinned, app-image-pinned, workload-identity and guarded-accounts. The guard exits 1.](https://jtouley.github.io/my-blog/assets/images/control-plane-plan-guard.png)
 
 Because the repo is public and Terraform plans can leak clear-text variables, the guard only prints fixed text, guard names, file/line, and resource addresses—if it can't scrub a value or `TF_VAR_*` leak, it prints nothing and exits 2. From there, the apply workflow saves the plan, prints its SHA-256 before manual approval, and aborts with "Nothing was applied" if the hash or state drifted in between. A weekly plan-only workflow alerts on drift and never applies.
 
