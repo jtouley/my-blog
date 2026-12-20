@@ -1,0 +1,29 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/rewrite-refusal.png. Render: node assets/images/src/render-rewrite.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">health-data-registry · SQL guard</p>
+<h1>One query, two guards, and what the clinician reads</h1>
+
+<div class="step"><span class="n">1</span>A misspelled column inside a WITH clause</div>
+<pre class="code">WITH x AS (SELECT * FROM vax WHERE stat = 994)
+SELECT * FROM x</pre>
+<p class="note" style="margin-top:6px">Table <code>vax</code> has <code>state</code>, <code>year</code> and <code>rate</code>.</p>
+
+<div class="step"><span class="n">2</span>Python original: the guard lets it through</div>
+<div class="case w">
+<p class="when"><span class="verdict v-pass">passes</span><span class="t">sent on with a row limit</span></p>
+<pre class="body">… SELECT * FROM x LIMIT 100</pre>
+</div>
+<div class="term" style="margin-top:8px"><span class="q">DuckDB answers:</span>
+<span class="err">Binder Error: Referenced column "stat" not
+found in FROM clause!</span>
+Candidate bindings: "state", "rate", "year"</div>
+
+<div class="step"><span class="n">3</span>Rust port: the guard refuses it</div>
+<div class="case">
+<p class="when"><span class="verdict v-ref">refused</span><span class="t">unknown_column</span></p>
+<p class="sub" style="margin-top:0;font-size:15px;color:#111827">There is no column named stat in the tables this query reads. Columns with a close name: state.</p>
+</div>
+
+<p class="src">Real output, December 20, 2026: <code>guard_sql</code> from health-data-registry <code>925fbe2e</code> with the parity harness's tables; DuckDB 2.0.1 from its lockfile on an empty <code>vax</code> table; the port's <code>hdr_sqlguard::guard_sql</code> at sandbox <code>0e23358</code>.</p>
+</div></body></html>

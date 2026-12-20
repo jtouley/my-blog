@@ -1,0 +1,19 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/rewrite-page-time.png. Render: node assets/images/src/render-rewrite.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">coffee-data-tracker · one Shopify page</p>
+<h1>Parsing a page is a sliver next to the pause before the next one</h1>
+
+<div class="legend"><span><i style="background:#0d9488"></i>Required pause before the next request to the host</span></div>
+<div class="legend" style="margin-top:6px"><span><i style="background:#d97706"></i>Parsing one 250-product page</span></div>
+
+<div class="bars">
+<div class="bar-row"><p class="lab">Python original <span class="v">1,000 + 10.3 ms</span></p>
+<div class="bar"><div class="pause" style="width:448px"></div><div class="parse" style="width:4.6px"></div></div></div>
+<div class="bar-row"><p class="lab">Rust port <span class="v">1,000 + 3.1 ms</span></p>
+<div class="bar"><div class="pause" style="width:448px"></div><div class="parse" style="width:1.4px"></div></div></div>
+</div>
+<p class="note">Rust parses the page 3.4 times faster and the whole cycle about 0.7% faster. Network time comes on top of both and isn't shown.</p>
+
+<p class="src">Pause: the crawler's floor of 1 s between requests to one host (<code>Pace::FLOOR</code> in the port; the original's default <code>min_interval</code> is also 1 s). Parse: mean compute over 20 passes on 250 synthetic Shopify products, Shopify's page maximum, from <code>bench/parity.py --n 250 --repeat 20</code> at sandbox <code>0e23358</code> against coffee-data-tracker <code>b8f85b4</code> on December 20, 2026 (Python 10.29 ms, Rust 3.05 ms). This is a local measurement, not a breakdown of the live pass: its 13.7 s for 12 requests was recorded only as a total.</p>
+</div></body></html>

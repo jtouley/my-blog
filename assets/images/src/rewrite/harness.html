@@ -1,0 +1,39 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/rewrite-harness.png. Render: node assets/images/src/render-rewrite.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">sandbox · parity harness</p>
+<h1>Same inputs, two processes, every output compared</h1>
+
+<div class="step"><span class="n">1</span>The same inputs go to both sides</div>
+<table class="inputs">
+<tr><td class="k">coffee</td><td>20,000 seeded synthetic products for each of 5 functions, plus 1,196 labeled classifier fixtures and 688 bag-weight fixtures</td></tr>
+<tr><td class="k">health</td><td>5,193 SQL queries, 6,975 statistics calls, 5,886 URLs and addresses</td></tr>
+</table>
+
+<div class="step"><span class="n">2</span>Each side runs in its own process</div>
+<div class="two">
+<div class="proc"><b>Python original</b><span class="mono">its own checkout, uv run</span></div>
+<div class="proc"><b>Rust port</b><span class="mono">release binary</span></div>
+</div>
+
+<div class="step"><span class="n">3</span>Every output is compared</div>
+<div class="card">
+<table class="rows res">
+<tr><th>check</th><th>inputs</th><th>differ</th></tr>
+<tr><td>coffee, 8 input sets</td><td>103,080</td><td class="z">0</td></tr>
+<tr><td>statistics</td><td>6,975</td><td class="z">0</td></tr>
+<tr><td>fetch rules</td><td>5,886</td><td class="z">0</td></tr>
+<tr><td>SQL guard</td><td>5,193</td><td class="d">18 run by Python,<br>refused by Rust</td></tr>
+</table>
+</div>
+
+<div class="step"><span class="n">4</span>One of the 18, as the harness prints it</div>
+<div class="term"><span class="q">#3832: WITH x AS (SELECT * FROM vax
+         WHERE stat = 994) SELECT * FROM x</span>
+python = {"accepted": true,
+          "code": null}
+<span class="err">rust   = {"accepted": false,
+          "code": "unknown_column"}</span></div>
+
+<p class="src">Real output: <code>bench/parity.py --fixtures</code> and <code>bench/compare.py</code> in the sandbox's day07 and day08 labs, run on December 20, 2026 against coffee-data-tracker <code>b8f85b4</code> and health-data-registry <code>925fbe2e</code>. The diff line shows its first two fields.</p>
+</div></body></html>
