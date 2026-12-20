@@ -58,10 +58,17 @@ The speed numbers are real, and they show the limits of a faster language as cle
 | Classify the 1,196 labeled fixtures | 0.066 s | 0.044 s |
 | SQL guard, one GROUP BY query | 770 µs | 22 µs |
 | 6,975 statistics calls, whole process | 12.1 s | 3.1 s |
-| MCP server start to first answer | 3.78 s | 0.10 s |
+| MCP server start to first answer, same 4-dataset catalog | 1.73 s | 0.016 s |
 | Clean release build | none | 3 to 4 minutes |
 
-On the synthetic sets, the coffee functions ran 3 to 6 times faster in my re-run. On the smaller, real labeled fixtures the gap shrank to between 1.5 and 3 times, because Rust's time includes compiling its regular expressions, which weighs more on a short run. The SQL guard ran 30 to 40 times faster per query. Start-up is where Rust is most dramatic: the coffee CLI starts in a few milliseconds, where importing the Python modules alone takes 150 to 170, and the health server answers its first MCP request in a tenth of a second instead of nearly four.
+<video autoplay loop muted playsinline width="100%" style="display:block;max-width:760px;margin:0 auto;border-radius:10px" poster="https://jtouley.github.io/my-blog/assets/images/rewrite-mcp-startup.png" aria-label="Both MCP servers started at the same instant on the same four-dataset catalog. The Go server on the Rust port prints 0.017 s, first answer, 6 tools almost at once, while the Python original's line keeps counting up, starting, until it prints 1.745 s, first answer, 19 tools.">
+  <source src="https://jtouley.github.io/my-blog/assets/images/rewrite-mcp-startup.mp4" type="video/mp4">
+  <img src="https://jtouley.github.io/my-blog/assets/images/rewrite-mcp-startup.gif" alt="Both MCP servers started at the same instant on the same four-dataset catalog. The Go server on the Rust port answers in 0.017 s with 6 tools; the Python original answers in 1.745 s with 19 tools.">
+</video>
+
+*A local run on December 20, 2026: both servers started at once, each timed from launch to its answers to initialize and tools/list, on the sandbox lab's four-dataset fixture catalog. Python original at health-data-registry `925fbe2e` (19 tools); Go server on the Rust core at sandbox `0e23358` (6 tools). The table gives the median of 11 runs of each, one at a time.*
+
+On the synthetic sets, the coffee functions ran 3 to 6 times faster in my re-run. On the smaller, real labeled fixtures the gap shrank to between 1.5 and 3 times, because Rust's time includes compiling its regular expressions, which weighs more on a short run. The SQL guard ran 30 to 40 times faster per query. Start-up is where Rust is most dramatic: the coffee CLI starts in a few milliseconds, where importing the Python modules alone takes 150 to 170, and on the same four-dataset catalog the health server answers its first MCP requests in 16 milliseconds instead of 1.7 seconds.
 
 None of that changes how long the real jobs take. The coffee crawler waits at least one second between requests to any host and sends no more than 1.5 requests a second across Shopify. The live pass tried five roasters in 12 requests and took 13.7 seconds. That total wasn't broken down, so the chart below measures one page locally instead: parsing a full 250-product Shopify page next to the pause the crawler must take before asking that host again.
 

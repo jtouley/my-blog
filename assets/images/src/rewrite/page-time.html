@@ -15,5 +15,5 @@
 </div>
 <p class="note">Rust parses the page 3.4 times faster and the whole cycle about 0.7% faster. Network time comes on top of both and isn't shown.</p>
 
-<p class="src">Pause: the crawler's floor of 1 s between requests to one host (<code>Pace::FLOOR</code> in the port; the original's default <code>min_interval</code> is also 1 s). Parse: mean compute over 20 passes on 250 synthetic Shopify products, Shopify's page maximum, from <code>bench/parity.py --n 250 --repeat 20</code> on December 20, 2026 (Python 10.29 ms, Rust 3.05 ms). This is a local measurement, not a breakdown of the live pass: its 13.7 s for 12 requests was recorded only as a total.</p>
+<p class="src">Pause: the crawler's floor of 1 s between requests to one host (<code>Pace::FLOOR</code> in the port; the original's default <code>min_interval</code> is also 1 s). Parse: mean compute over 20 passes on 250 synthetic Shopify products, Shopify's page maximum, from <code>bench/parity.py --n 250 --repeat 20</code> at sandbox <code>0e23358</code> against coffee-data-tracker <code>b8f85b4</code> on December 20, 2026 (Python 10.29 ms, Rust 3.05 ms). This is a local measurement, not a breakdown of the live pass: its 13.7 s for 12 requests was recorded only as a total.</p>
 </div></body></html>
