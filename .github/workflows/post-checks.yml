@@ -1,0 +1,57 @@
+# Checks every post a pull request adds or changes: markdownlint, then the prose checks content-engine runs on
+# drafts (scripts/prose_check.py). Prose errors fail the check; punchline warnings are annotations for a line edit.
+name: Post checks
+
+on:
+  pull_request:
+    paths:
+      - "_posts/**"
+      - ".markdownlint-cli2.yaml"
+      - "scripts/prose_check.py"
+      - ".github/workflows/post-checks.yml"
+
+permissions: {}
+
+concurrency:
+  group: post-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  posts:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Changed posts
+        id: posts
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          files=$(git diff --name-only --diff-filter=AMR "$BASE" HEAD -- '_posts/*.md' | tr '\n' ' ')
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "Changed posts: ${files:-none}"
+
+      - name: Set up Python
+        if: steps.posts.outputs.files != ''
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Prose checks
+        if: steps.posts.outputs.files != ''
+        env:
+          FILES: ${{ steps.posts.outputs.files }}
+        run: python -I scripts/prose_check.py $FILES
+
+      - name: Markdown lint
+        if: steps.posts.outputs.files != '' && always()
+        env:
+          FILES: ${{ steps.posts.outputs.files }}
+        run: npx --yes markdownlint-cli2@0.17.2 $FILES
