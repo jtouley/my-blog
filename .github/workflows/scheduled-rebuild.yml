@@ -1,0 +1,44 @@
+# Publishes posts dated in the future on their day. Jekyll leaves a future-dated
+# post out of the build and Pages only builds on a push, so each morning this
+# checks for a post whose date has come but whose URL still 404s, and only then
+# asks Pages for one build. Live posts aren't changed or republished, and the
+# Substack sync it triggers (page_build) finds nothing new for them. See
+# scripts/due_posts.py.
+name: Scheduled posts
+
+on:
+  schedule:
+    - cron: "17 10 * * *" # 10:17 UTC, early morning in the US
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scheduled-rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write # request a Pages build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Find posts whose day has come
+        id: due
+        run: |
+          python -m pip install --disable-pip-version-check --quiet pyyaml
+          python scripts/due_posts.py
+
+      - name: Ask Pages for a build
+        if: steps.due.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --jq '"build requested: \(.status)"'
