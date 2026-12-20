@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">health-data-registry · one answer, traced back</p>
+<h1>One Michigan <i>C. auris</i> count, traced from CDC's server to the chat window</h1>
+<p class="step"><span class="n">1</span>CDC publishes the weekly table</p>
+<div class="term">data.cdc.gov/d/x9gk-5huc   NNDSS Weekly Data
+<span class="ctx">retrieved 2026-11-25 01:12:34 UTC
+42 pages of up to 50,000 rows</span></div>
+<p class="step"><span class="n">2</span>The registry keeps the bytes it received, by hash</p>
+<div class="term"><span class="q">snapshot 20261125T011234Z-37ea683a9a1f</span>
+sha256 76ee051d2662fd7a28d41a147395c7e9…9c95
+sha256 350a6a779d287e4a628b9addc6858abe…88fc
+<span class="ctx">+ 40 more files, 2,058,840 rows in all</span></div>
+<p class="step"><span class="n">3</span>The build ships as a versioned release</p>
+<div class="term"><span class="q">hub release release-2026-11-25</span>
+cdc_nndss_weekly.parquet
+sha256 0f8bb3c321c17d26889e7c8fb9f1b3a0…eece</div>
+<p class="step"><span class="n">4</span>The answer carries that trail with it</p>
+<div class="term"><span class="q">&gt; compare_publications("Candida auris, clinical", 2025, ["Michigan"], week=45)</span>
+later_value 217   <span class="ctx">2026 table row 20264501067</span>
+<span class="ctx">provenance: data.cdc.gov/d/x9gk-5huc,
+snapshot 20261125T011234Z-37ea683a9a1f,
+release-2026-11-25</span></div>
+<p class="src">Real output of <code>get_provenance</code> and <code>compare_publications</code> from the hosted health-data-registry server, run December 20, 2026: source <code>cdc_nndss_weekly</code>, snapshot <code>20261125T011234Z-37ea683a9a1f</code>, hub release <code>release-2026-11-25</code>. Hashes are cut to fit; <code>get_provenance</code> lists every file in full.</p>
+</div></body></html>
