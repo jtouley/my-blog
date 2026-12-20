@@ -24,7 +24,7 @@ const dir = path.join(__dirname, 'control-plane');
     await page.locator('dialog').screenshot({ path: path.join(dir, 'publish-sheet.png') });
     await page.close();
   }
-  for (const name of ['append-only', 'write-path', 'publish-confirm']) {
+  for (const name of ['append-only', 'write-path', 'publish-confirm', 'plan-guard']) {
     const page = await browser.newPage({ viewport: { width: 540, height: 1000 }, deviceScaleFactor: 2 });
     await page.goto('file://' + path.join(dir, name + '.html'), { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);

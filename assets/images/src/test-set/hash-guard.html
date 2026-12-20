@@ -1,0 +1,21 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/test-set-hash-guard.png. Render: node assets/images/src/render-test-set.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">md_data_explorer · eval-token guard</p>
+<h1>What the repo holds, what a branch adds, what CI prints</h1>
+<p class="step"><span class="n">1</span>What anyone, or any agent, can read</p>
+<p class="cap">config/eval_token_hashes.txt · 244 hashes, first three (cut to 40 of 64 characters)</p>
+<div class="code"># sha256(salt + lowercase identifier); salt=md-eval-v1. …
+024fd3ec341ee114576363ccf2cec6ee96fbd9d2…
+028a7652d9aa85e02789910204f2c306f6c45689…
+06d21ebbdf9138fc6038671f4ea5eb06cf7e6b17…
+…</div>
+<p class="step"><span class="n">2</span>A branch adds a line holding a protected token</p>
+<div class="code"><span style="color:#0f766e">+</span>SPECIAL = "zebra_cohort"</div>
+<p class="step"><span class="n">3</span>What CI prints</p>
+<div class="term"><span class="q">$ python scripts/check_eval_tokens.py --base main</span>
+<span class="err">src/contracts/keys.py:2: matched a protected evaluation token</span>
+1 added line(s) name an evaluation token. Remove them: evaluation identifiers never go into source, prompts, tests or docs.
+<span class="ctx">exit 1</span></div>
+<p class="src">Real output at md_data_explorer <code>8779d81</code>, December 20, 2026; synthetic token <code>zebra_cohort</code>.</p>
+</div></body></html>

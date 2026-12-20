@@ -6,31 +6,29 @@
 
 <div class="step"><span class="n">1</span>Try to change or erase a recorded decision</div>
 <div class="term"><span class="q">=&gt; update control.decisions set action = 'include'
-   where decision_id = 'd-20261220043209-c0f579';</span>
+   where decision_id = 'd-20261220210854-7ab5ab';</span>
 <span class="err">ERROR:  control.decisions is append-only</span>
 <span class="ctx">CONTEXT:  PL/pgSQL function control.append_only() line 3 at RAISE</span>
 
 <span class="q">=&gt; delete from control.decisions
-   where decision_id = 'd-20261220043209-c0f579';</span>
+   where decision_id = 'd-20261220210854-7ab5ab';</span>
 <span class="err">ERROR:  control.decisions is append-only</span>
 
 <span class="q">=&gt; truncate control.audit;</span>
 <span class="err">ERROR:  control.audit is append-only</span></div>
 
 <div class="step"><span class="n">2</span>Undo instead, which adds a row</div>
-<pre class="code">POST /api/decisions/d-20261220043209-c0f579/undo
+<pre class="code">POST /api/decisions/d-20261220210854-7ab5ab/undo
 {"reason": "changed my mind"}</pre>
 
 <div class="step"><span class="n">3</span>control.decisions afterwards</div>
 <div class="card">
-<p class="cap">decision_id d-20261220043209-c0f579</p>
+<p class="cap">decision_id d-20261220210854-7ab5ab</p>
 <table class="rows">
 <tr><th>seq</th><th>event</th><th>subject</th><th>action</th><th>reason</th></tr>
 <tr><td>1</td><td>approved</td><td>c1</td><td>exclude</td><td>a drink mix</td></tr>
 <tr class="new"><td>2</td><td>reverted</td><td>c1</td><td>exclude</td><td>changed my mind</td></tr>
 </table>
 </div>
-<p class="note">Both rows stay. The latest event per product is the effective one, so <code>c1</code> goes back to the classifier, and the mistake keeps its history.</p>
-
-<p class="src">Real output: migration <code>admin/migrations/0001_control_plane.sql</code> on Postgres 16, and the undo route run by the repo's tests (sample product <code>c1</code>).</p>
+<p class="src">Real output, December 20, 2026, at coffee-data-tracker <code>b8f85b4</code>: psql on Postgres 16 against a control plane migrated by <code>admin/migrations/</code>, after the repo's decide and undo flow from <code>tests/test_admin_actions.py</code> (sample product <code>c1</code>).</p>
 </div></body></html>
