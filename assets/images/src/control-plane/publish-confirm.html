@@ -1,0 +1,31 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/control-plane-publish-confirm.png. Render: node assets/images/src/render-control-plane.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">coffee-data-tracker · release page</p>
+<h1>Publish asks for the count, in the browser and on the route</h1>
+
+<div class="step"><span class="n">1</span>The confirm sheet, with the wrong number typed</div>
+<div class="shotwrap"><img class="shot" src="publish-sheet.png" alt=""></div>
+
+<div class="step"><span class="n">2</span>A script posting the same route with the same mistake</div>
+<pre class="code" style="font-size:13px">POST /api/drafts/draft-20261220043209-91de54/publish
+{"key": "k3", "reason": "go ahead", "typed": "2"}</pre>
+<div class="arrow">↓</div>
+<div class="case w">
+  <p class="when"><span class="pill p409">409</span><span class="t">Refused, and nothing starts</span></p>
+  <pre class="body">{"detail": "Refused.",
+ "reasons": [
+   "1 public rows leave: type that number
+    to publish"
+ ],
+ "overridable": false}</pre>
+</div>
+
+<div class="step"><span class="n">3</span>The refusal is in the log too</div>
+<table class="rows card" style="display:table">
+<tr><th>action</th><th>subject</th><th>outcome</th></tr>
+<tr><td>publish</td><td>draft-20261220043209-91de54</td><td style="color:#b42318;font-weight:600">refused</td></tr>
+</table>
+
+<p class="src">Real output of the repo's publish test, which lowers <code>TYPE_OVER</code> from 50 to 0 so that one leaving row asks for the count. The sheet is the admin's own markup and CSS (<code>admin/templates/base.html</code>, <code>admin/static</code>).</p>
+</div></body></html>

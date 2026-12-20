@@ -1,0 +1,24 @@
+---
+# Only the main Sass file needs front matter (the dashes are enough)
+---
+
+@import "minima";
+
+// Long code lines wrap inside their block instead of scrolling sideways, so a
+// snippet reads whole on a phone. Indentation is kept; a token longer than the
+// line (a URL, a hash) breaks only where it has to.
+pre,
+pre code {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+// Diagrams drawn at 500 px (assets/images/src/control-plane) show at that
+// size on a desktop, centred, and shrink to the column on a phone.
+.post-content img[src*="/control-plane-"] {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  margin: 0 auto;
+}
