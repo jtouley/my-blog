@@ -24,7 +24,6 @@ Candidate bindings: "state", "rate", "year"</div>
 <p class="when"><span class="verdict v-ref">refused</span><span class="t">unknown_column</span></p>
 <p class="sub" style="margin-top:0;font-size:15px;color:#111827">There is no column named stat in the tables this query reads. Columns with a close name: state.</p>
 </div>
-<p class="note">No data is read either way: DuckDB refuses the query. What changes is the message, and the original guard gives this same plain-words answer when the typo sits outside the WITH clause. Filed as #1075.</p>
 
 <p class="src">Real output, December 20, 2026: <code>guard_sql</code> from health-data-registry <code>925fbe2e</code> with the parity harness's tables; DuckDB 2.0.1 from its lockfile on an empty <code>vax</code> table; the port's <code>hdr_sqlguard::guard_sql</code> at sandbox <code>0e23358</code>.</p>
 </div></body></html>
