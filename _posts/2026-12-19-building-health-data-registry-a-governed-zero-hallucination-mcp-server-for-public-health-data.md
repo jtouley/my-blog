@@ -82,4 +82,4 @@ The whole project is Apache-2.0 licensed, contains zero data in git, and is free
 
 If you want to connect it to Claude, you don't need a terminal—just use the one-click connector link in the [README](https://github.com/jtouley/health-data-registry). If you're a data engineer who wants to poke at the ODCS contracts, the dbt-duckdb code generator, or the sqlglot sandbox, clone the repo and run `make check`.
 
-Turns out, you don't need a massive AI orchestration framework to make LLMs useful for healthcare research. You just need solid data contracts, deterministic math, and the discipline to tell the model when to stay in its lane.
+You don't need a massive AI orchestration framework to make LLMs useful for healthcare research. You just need solid data contracts, deterministic math, and the discipline to tell the model when to stay in its lane.
