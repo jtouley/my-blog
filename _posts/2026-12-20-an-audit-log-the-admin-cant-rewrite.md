@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "An audit log the admin can't rewrite: the control plane behind coffee-data-tracker"
-date: 2027-01-19
+date: 2026-12-20
 description: "How an append-only Postgres trigger, a same-route rule for scripts and people, fail-closed writes and one shared Terraform guard keep my switches auditable and reversible."
 categories: data ai engineering
 ---
@@ -31,7 +31,7 @@ The rule I care most about is a short one in `CLAUDE.md`, the file coding agents
 
 Editing a CSV, a dbt seed, the control-plane database, or the lake directly is off limits. A pull request that removes or reclassifies a roaster or coffee that way is wrong, regardless of the evidence behind it. If no route exists for a change I need, the contract is to build one: a service function with its guards, one audit row per change, a way to reverse it, and the API route on top. One-off cleanup scripts get no side door. The audit log stays complete because there is nowhere else to make the change. That applies to agents too: if an agent spots a mislabeled roaster, it records what should change and hands it to me instead of working around a missing route.
 
-The admin UI follows the same constraint—eight pages, one way to do each task. A job starts only through the route and confirm step the Jobs page uses, a decision is the same write whether it's made in the Catalog or the Queue, and a release changes only on the Release page. Other pages link into those, prefilled, instead of growing duplicate buttons. Pick one way to do a thing and commit to it, even when five other ways exist.
+The admin UI follows the same constraint across all eight pages: one write path per task. Decisions from the Catalog or Queue hit the same write, jobs go through the same route and confirm step, and releases only change on the Release page. Other pages link into those, prefilled, instead of growing duplicate buttons.
 
 ## A write that can't be recorded doesn't happen
 
