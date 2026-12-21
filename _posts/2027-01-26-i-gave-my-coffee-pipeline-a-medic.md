@@ -2,13 +2,13 @@
 layout: post
 title: "I Gave My Coffee Pipeline a Medic, Then Tried to Make It Cheat"
 date: 2027-01-26
-description: "I rebuilt the self-healing pipeline from MotherDuck's talk on a git worktree and a local Parquet lake. It fixed a planted bug in 49 seconds, and its gate caught a fixer that cheats."
+description: "I rebuilt the self-healing pipeline from MotherDuck's explainer video on a git worktree and a local Parquet lake. It fixed a planted bug in 49 seconds, and its gate caught a fixer that cheats."
 categories: data ai engineering
 ---
 
-If you run data pipelines, you know where the week goes: a test that broke overnight, a dashboard that went blank, a job that fails every thirty seconds and fills your inbox. My friend Alex at MotherDuck just published a talk, [How to Build an AI Agent That Fixes Your Broken Data Pipelines](https://www.youtube.com/watch?v=O5c4CDHKSnQ), that takes on the obvious fear head-on: nobody wants an agent loose in a production warehouse. His answer is architecture. Give the agent an isolated sandbox with a full copy of production data, sort the errors before spending any tokens on them, and put layered reviews between its fix and anything real.
+If you run data pipelines, you know where the week goes: a test that broke overnight, a dashboard that went blank, a job that fails every thirty seconds and fills your inbox. My friend Alex at MotherDuck just published his first YouTube explainer video, [How to Build an AI Agent That Fixes Your Broken Data Pipelines](https://www.youtube.com/watch?v=O5c4CDHKSnQ), that takes on the obvious fear head-on: nobody wants an agent loose in a production warehouse. His answer is architecture. Give the agent an isolated sandbox with a full copy of production data, sort the errors before spending any tokens on them, and put layered reviews between its fix and anything real.
 
-I liked it enough to build it. The talk uses MotherDuck's pieces (serverless compute, zero-copy clones, scheduled jobs and a context layer for memory), but the design underneath travels. I rebuilt it on my coffee catalog with nothing fancier than a git worktree, a copy of a local Parquet lake and DuckDB, and then I gave it a real bug and a fake fix to see what it would do with each.
+I liked it enough to build it. The video uses MotherDuck's pieces (serverless compute, zero-copy clones, scheduled jobs and a context layer for memory), but the design underneath travels. I rebuilt it on my coffee catalog with nothing fancier than a git worktree, a copy of a local Parquet lake and DuckDB, and then I gave it a real bug and a fake fix to see what it would do with each.
 
 ![Social card titled "A planted bug, healed in the sandbox". Four tiles read: 57 failing tests, 1 incident, 1 value changed, 49 s from failed run to branch. Below them, the fix: "o": 28.0 becomes "o": 28.3495. Footer: coffee-data-tracker, coffeedata heal, 2026-12-21, base ece243a plus a planted bug.](https://jtouley.github.io/my-blog/assets/images/heal-card.png)
 
@@ -18,7 +18,7 @@ I liked it enough to build it. The talk uses MotherDuck's pieces (serverless com
 
 Every step in Alex's design has a counterpart that runs on a laptop:
 
-| In the talk | In my version |
+| In the video | In my version |
 |---|---|
 | Isolated compute | A git worktree of the base commit, on its own branch |
 | Zero-copy clone of production | A private copy of a local lake; a remote lake is never read |
@@ -30,7 +30,7 @@ The sandbox is where the safety comes from, so I made it strict. Every command t
 
 ## Fifty-seven failures are one problem
 
-The talk's first move is the one I'd have skipped, and it's the one that saves the most money. Before any agent sees an error, the healer strips out what changes from run to run (ids, hashes, numbers, timestamps, paths) and fingerprints what's left. The same error joins the incident that already exists. A close match joins too, and a model only gets asked when the fast matcher can't decide.
+The video's first move is the one I'd have skipped, and it's the one that saves the most money. Before any agent sees an error, the healer strips out what changes from run to run (ids, hashes, numbers, timestamps, paths) and fingerprints what's left. The same error joins the incident that already exists. A close match joins too, and a model only gets asked when the fast matcher can't decide.
 
 Then there's what Alex calls an error storm: hundreds of failures that are really one cause, like an expired credential. My version folds many distinct errors from one source into a single incident. A storm made of one test file's failures is investigated once, by running that file. Any other storm goes to a person first.
 
@@ -42,7 +42,7 @@ Fifty-seven tests failed in one file. They became 57 events and one incident. Th
 
 ## Gates the agent can't talk its way past
 
-A fix that makes the tests pass is the easy part. The harder question is whether it should ship, and Alex's talk is sharp on this: agents are very good at convincing other agents that they're right. So my healer checks a fix four ways, and the first one involves no model at all.
+A fix that makes the tests pass is the easy part. The harder question is whether it should ship, and Alex's video is sharp on this: agents are very good at convincing other agents that they're right. So my healer checks a fix four ways, and the first one involves no model at all.
 
 The deterministic gate is a list of rules in a config file. A fix may not touch my admin control plane, the infrastructure, the CI workflows, the crawler's politeness settings, the accuracy floors or the healer's own config. It may not add a skipped test, an upload to the Hub, a GRANT, a new user agent or anything shaped like a secret. It can't delete a test, it can't run past five files or two hundred lines, and every file it changes has to relate to the failure.
 
