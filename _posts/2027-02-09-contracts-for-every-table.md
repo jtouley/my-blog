@@ -17,7 +17,9 @@ The idea underneath all of it is to treat an AI tool's internal state as a data 
 
 ## A contract for every table, including the boring ones
 
-The store is the part nobody would think to contract. Its tables record who is calling the engine, which revision was approved for which destination, each observation of a post's results, and the full-text index over the evidence. As of December 2026 there are 38 of them, and each has a contract in `contracts/store/` with its columns, types, keys and relationships taken from the migrations. Every one of those files opens with the same instruction: change the migration first, then the contract.
+The store is the part nobody would think to contract. Its tables record who is calling the engine, which revision was approved for which destination, each observation of a post's results, and the full-text index over the evidence. As of December 2026 there are 38 of them, and each has a contract in `contracts/store/` with its columns, types, keys and relationships taken from the migrations. Every one of those files opens with the same instruction: change the migration first, then the contract. Here is one of them, the table that holds each observation of a post's results, beside the two other files that describe it.
+
+![Three-step card titled "The measurement table, as three files describe it". Step 1, its ODCS contract in contracts/store/measurement.odcs.yaml: the table's id, a one-line purpose saying each row is one observation of a post's results with missing counts left null, and the impressions column, an optional integer whose description says it is the provider's count of views and stays null when the provider gave none. Step 2, its ODPS port in contracts/content-engine.odps.yaml: the port store-measurement, of type internal, at version 1.0.0, pointing at that contract by its id. Step 3, its semantic model in semantic/post_metrics.yaml: the four store tables it reads, measurement first; impressions declared as a count measure; and a completeness rule that leaves out any snapshot carrying engagement counts without impressions. Footer: excerpts from content-engine at 05ad96a, December 21, 2026, long lines wrapped and keys between them cut; tests/test_contract_coverage.py checks that the three agree with each other and with the migrations.](https://jtouley.github.io/my-blog/assets/images/every-table-three-files.png)
 
 The lake was contracted before the store. Every raw file it reads has a contract in `contracts/raw/`, every dbt model has one in `contracts/models/`, and the dbt SQL is generated from those contracts. I wrote about that generator in [Contracts That Write the Pipeline]({% post_url 2027-01-12-contracts-that-write-the-pipeline %}), so I won't repeat it here.
 
@@ -28,8 +30,6 @@ I used [ODCS](https://bitol-io.github.io/open-data-contract-standard/latest/), t
 ODCS describes a table. Its sibling from the same Bitol project, the [Open Data Product Standard](https://bitol-io.github.io/open-data-product-standard/latest/), describes the product a set of tables makes up: what comes in, what goes out, and under which contract.
 
 content-engine's product file, `contracts/content-engine.odps.yaml`, has an input port for each source the engine reads, from AI-tool transcripts to Buffer's metrics API, and an output port for each mart, each naming its contract by `contractId`. The store's tables are in the same file as ports of type `internal`, served through the engine's tools only and never read around them. One file now lists every table the engine keeps, and one word on each port tells a reader whether it's meant to be consumed.
-
-![Three-step card titled "The measurement table, as three files describe it". Step 1, its ODCS contract in contracts/store/measurement.odcs.yaml: the table's id, a one-line purpose saying each row is one observation of a post's results with missing counts left null, and the impressions column, an optional integer whose description says it is the provider's count of views and stays null when the provider gave none. Step 2, its ODPS port in contracts/content-engine.odps.yaml: the port store-measurement, of type internal, at version 1.0.0, pointing at that contract by its id. Step 3, its semantic model in semantic/post_metrics.yaml: the four store tables it reads, measurement first; impressions declared as a count measure; and a completeness rule that leaves out any snapshot carrying engagement counts without impressions. Footer: excerpts from content-engine at 05ad96a, December 21, 2026, long lines wrapped and keys between them cut; tests/test_contract_coverage.py checks that the three agree with each other and with the migrations.](https://jtouley.github.io/my-blog/assets/images/every-table-three-files.png)
 
 The port is the only link between product and contract, and it runs one way. ODCS used to carry a `dataProduct` field pointing back at the product, and v3.1.0 deprecated it, so the port's `contractId` and `version` carry the whole relationship.
 
@@ -64,7 +64,17 @@ The top layer is already partly built. Each clinical topic has its own ODPS file
 
 The next step is accepted in ADR 0022 but not built yet. Each output port will carry its frequency and latency as ODPS `sla` items generated from the contract, the release manifest will carry the observed values, and the data product will never state a date of its own.
 
-[coffee-data-tracker](https://github.com/jtouley/coffee-data-tracker), my weekly record of US specialty coffee roasters' catalogs, checks its files against the standards themselves. Its `tests/test_contracts.py` validates the ODCS contract and the ODPS file against Bitol's published JSON schemas, copied into the repository byte for byte with the upstream commit and sha256 recorded, so the test runs offline. It also feeds the validator a document with a bogus `apiVersion` to prove it catches one. And it asserts that the output port is the only link between product and contract, citing the v3.1.0 deprecation, and that the port's version matches the contract's, so a breaking change bumps both. CI runs it on every pull request. content-engine's schemas are copies of coffee-data-tracker's, and its lake tests check its contracts and product file against them the same way.
+[coffee-data-tracker](https://github.com/jtouley/coffee-data-tracker), my weekly record of US specialty coffee roasters' catalogs, checks its files against the standards themselves. Its `tests/test_contracts.py` validates the ODCS contract and the ODPS file against Bitol's published JSON schemas, copied into the repository byte for byte with the upstream commit and sha256 recorded, so the test runs offline. It also feeds the validator a document with a bogus `apiVersion` to prove it catches one. And it pins the link between product and contract in three lines:
+
+```python
+def test_the_product_serves_this_contract():
+    # The ODPS output port is the only link between product and contract: ODCS deprecated dataProduct in v3.1.0.
+    assert [p["contractId"] for p in ODPS["outputPorts"]] == [ODCS["id"]]
+    assert [p["version"] for p in ODPS["outputPorts"]] == [ODCS["version"]]  # a breaking change bumps both
+    assert "dataProduct" not in ODCS
+```
+
+CI runs it on every pull request. content-engine's schemas are copies of coffee-data-tracker's, and its lake tests check its contracts and product file against them the same way.
 
 ## What it doesn't prove
 
