@@ -1,0 +1,35 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/every-table-layers.png. Render: node assets/images/src/render-every-table.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">health-data-registry · ADR 0020, proposed</p>
+<h1>A contract at every layer, from the publisher's bytes to the data product</h1>
+<div class="out">
+<div class="case"><p class="when"><span class="t">Raw</span></p>
+<p class="sub" style="margin-top:0">The publisher's bytes and records exactly as sent</p>
+<pre class="body" style="margin-top:6px;color:#4b5563">contract  the loose raw contract,
+          _raw_sources.yml
+checks    each sha256 matches its object</pre></div>
+<div class="arrow">↓</div>
+<div class="case"><p class="when"><span class="t">Silver</span></p>
+<p class="sub" style="margin-top:0">Typed, keyed, total rows flagged, labels mapped</p>
+<pre class="body" style="margin-top:6px;color:#4b5563">contract  each stg_* and int_* model's
+          ODCS contract
+checks    ODCS quality rules, key uniqueness,
+          fill rates, reconciliation with raw</pre></div>
+<div class="arrow">↓</div>
+<div class="case"><p class="when"><span class="t">Marts</span></p>
+<p class="sub" style="margin-top:0">Conformed dims and one fact per published dataset</p>
+<pre class="body" style="margin-top:6px;color:#4b5563">contract  each dim_* and fct_* model's
+          ODCS contract
+checks    everything silver has, plus
+          product tests</pre></div>
+<div class="arrow">↓</div>
+<div class="case w"><p class="when"><span class="t">Data products</span></p>
+<p class="sub" style="margin-top:0">Curated views over the facts, one per ODPS output port</p>
+<pre class="body" style="margin-top:6px;color:#4b5563">contract  the port's ODPS entry and the
+          view's ODCS contract
+checks    the mart's checks, plus the
+          port's own product tests</pre></div>
+</div>
+<p class="src">From <code>docs/adr/0020-contracted-layers-ontology-router.md</code> in health-data-registry at <code>925fbe2</code> (status: Proposed), shortened. Topic products already in <code>contracts/products/</code>, checked by <code>tests/test_product_views.py</code>.</p>
+</div></body></html>
