@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const dir = path.join(__dirname, 'every-table');
 (async () => {
   const browser = await chromium.launch();
-  for (const name of ['gate', 'three-files', 'layers']) {
+  for (const name of ['gate', 'three-files']) {
     const page = await browser.newPage({ viewport: { width: 540, height: 1000 }, deviceScaleFactor: 2 });
     await page.goto('file://' + path.join(dir, name + '.html'), { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);

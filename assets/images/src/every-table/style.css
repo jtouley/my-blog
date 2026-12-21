@@ -67,4 +67,4 @@ table.rows tr.new td { background: #ecfdf5; }
 .zoom { font: 13.5px/1.5 "JetBrains Mono", monospace; color: #374151; margin: 6px 0 0; }
 .verdict { font: 600 13px "Inter", sans-serif; display: inline-block; border-radius: 6px; padding: 2px 8px; color: #fff; }
 .v-pass { background: #b45309; } .v-ref { background: #0f766e; }
-* { font-feature-settings: "calt" 0, "liga" 0; }
+* { font-feature-settings: "calt" 0, "liga" 0 !important; font-variant-ligatures: none !important; }

@@ -9,7 +9,8 @@
     logicalType: integer
     physicalType: integer
     required: false
-<span style="color:#b42318">-   description: Times the post was shown, as the provider reported; null when missing.</span>
+<span style="color:#b42318">-   description: Times the post was shown,
+-     as the provider reported; null when missing.</span>
 <span style="color:#0f766e">+   description: ""</span></pre>
 <p class="note" style="margin-top:6px">In <code>contracts/store/measurement.odcs.yaml</code>, a table of the MCP server's own store.</p>
 
@@ -29,5 +30,5 @@ AssertionError: Lists differ:
 <span class="ctx">Ran 7 tests in 0.879s</span>
 <span class="ok">OK</span></div>
 
-<p class="src">Real output, December 21, 2026, in a scratch clone of content-engine at <code>05ad96a</code>: one edit to the contract, <code>python -m unittest tests.test_contract_coverage</code>, then the edit reverted and the test run again. Nothing was committed.</p>
+<p class="src">Real output, December 21, 2026, in a scratch clone of content-engine at <code>05ad96a</code>: one edit to the contract, <code>python -m unittest tests.test_contract_coverage</code>, then the edit reverted and the test run again. Nothing was committed. On main, <code>.github/workflows/ci.yml</code> runs this test with the unit suite on every push and pull request (green at <code>74d0eeb</code>).</p>
 </div></body></html>
