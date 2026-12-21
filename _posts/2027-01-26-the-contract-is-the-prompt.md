@@ -37,7 +37,7 @@ So the server ran the model's sum and changed what came back. The SQL that ran g
 
 ## Why this doesn't live in a prompt
 
-A system prompt can tell a model to be careful with running totals. It says so once, for every table, and leaves the model to decide when it applies. The rules I need are specific to a column: the dash in this CDC table, the clinical and screening series in the same one, a share published as a proportion in another. My decision record for the tools names the source of the damage plainly: summed rates, total rows counted twice and bad joins all come from SQL a model wrote freely.
+A system prompt can tell a model to be careful with running totals. It says so once, for every table, and leaves the model to decide when it applies. The rules I need are specific to a column: the dash in this CDC table, the clinical and screening series in the same one, a share published as a proportion in another. The damage the tools are built to prevent has one source: summed rates, total rows counted twice and bad joins all come from SQL a model wrote freely.
 
 I used to hand-roll my contracts. I stopped because there was no reason to reinvent the wheel, and a universal standard gets more mileage. The Open Data Contract Standard comes from Bitol, whose technical steering committee is chaired by my friend Jean-Georges Perrin. Version 3.2.0 added a context section, which brings the best parts of a semantic layer into the contract itself. What a table means and how an agent may use it end up in one reviewed file.
 
@@ -53,7 +53,7 @@ Most of what the registry once refused, it now answers with a note. That rule ch
 
 ![Refusal card titled "A join the contracts don't declare". The question, as SQL sent to query_sql: SELECT w.states, w.m2, a.* FROM cdc_nndss_weekly w JOIN cdc_arln_cauris a ON a.year = w.year WHERE w.states = 'Michigan' LIMIT 5. The answer, refused: "That query can't run: The tables cdc_arln_cauris and cdc_nndss_weekly can't be combined: their contracts don't declare a join between them, so rows may not line up. Query each one on its own." Next step: "Use get_series, get_rate or describe_dataset, which answer most questions without SQL." Footer: real output of query_sql from the hosted health-data-registry server, run December 21, 2026; the refusal is raised by _check_pairs in src/health_data_registry/sql_guard.py at health-data-registry 925fbe2.](https://jtouley.github.io/my-blog/assets/images/contract-prompt-refusal.png)
 
-The reason comes from the contracts, and so does the fix. When a legitimate question is refused, the decision record says the fix is a new metric or a declared relationship in the contract. When an agent gets something wrong, the fix is a change to a reviewed YAML file, and every tool and every model that reads that table picks it up from the same place.
+The reason comes from the contracts, and so does the fix. A legitimate question that gets refused is fixed with a new metric or a declared relationship in the contract. An agent that gets something wrong is fixed the same way, with a change to a reviewed YAML file that every tool and every model reading that table picks up from the same place.
 
 ## Caveats travel with the number
 
