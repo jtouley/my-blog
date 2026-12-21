@@ -80,3 +80,6 @@ table.rows tr.new td { background: #ecfdf5; }
 .line { border-top: 1px solid #e5e7eb; padding: 9px 0; }
 .line:first-of-type { border-top: 0; }
 .line .q { font: 13.5px/1.45 "JetBrains Mono", monospace; color: #111827; margin: 0; }
+
+.v-block { background: #b42318; }
+.term .ctx { color: #9ca3af; }

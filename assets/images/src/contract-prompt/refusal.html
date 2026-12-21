@@ -12,8 +12,8 @@ WHERE w.states = 'Michigan' LIMIT 5</pre>
 <p class="note" style="margin-top:6px">CDC's weekly case counts, joined to its lab network's <i>C. auris</i> resistance figures.</p>
 
 <div class="step"><span class="n">2</span>The answer</div>
-<div class="case">
-<p class="when"><span class="verdict v-ref">refused</span><span class="t">undeclared_join</span></p>
+<div class="case e">
+<p class="when"><span class="verdict v-block">refused</span><span class="t">undeclared_join</span></p>
 <p class="sub" style="margin-top:0;font-size:15px;color:#111827">That query can't run: The tables cdc_arln_cauris and cdc_nndss_weekly can't be combined: their contracts don't declare a join between them, so rows may not line up. Query each one on its own.</p>
 <p class="sub">What to do next: Use get_series, get_rate or describe_dataset, which answer most questions without SQL.</p>
 </div>
