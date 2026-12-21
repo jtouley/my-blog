@@ -1,0 +1,22 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/contract-prompt-refusal.png. Render: node assets/images/src/render-contract-prompt.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">health-data-registry · query_sql</p>
+<h1>A join the contracts don't declare</h1>
+
+<div class="step"><span class="n">1</span>The question, as SQL</div>
+<pre class="code">SELECT w.states, w.m2, a.*
+FROM cdc_nndss_weekly w
+JOIN cdc_arln_cauris a ON a.year = w.year
+WHERE w.states = 'Michigan' LIMIT 5</pre>
+<p class="note" style="margin-top:6px">CDC's weekly case counts, joined to its lab network's <i>C. auris</i> resistance figures.</p>
+
+<div class="step"><span class="n">2</span>The answer</div>
+<div class="case">
+<p class="when"><span class="verdict v-ref">refused</span><span class="t">undeclared_join</span></p>
+<p class="sub" style="margin-top:0;font-size:15px;color:#111827">That query can't run: The tables cdc_arln_cauris and cdc_nndss_weekly can't be combined: their contracts don't declare a join between them, so rows may not line up. Query each one on its own.</p>
+<p class="sub">What to do next: Use get_series, get_rate or describe_dataset, which answer most questions without SQL.</p>
+</div>
+
+<p class="src">Real output of <code>query_sql</code> from the hosted health-data-registry server, run December 21, 2026. The refusal is raised by <code>_check_pairs</code> in <code>src/health_data_registry/sql_guard.py</code> at health-data-registry <code>925fbe2</code>.</p>
+</div></body></html>

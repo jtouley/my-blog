@@ -1,0 +1,44 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/contract-prompt-three-layers.png. Render: node assets/images/src/render-contract-prompt.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">health-data-registry · query_sql</p>
+<h1>What the contract did to one model-written query</h1>
+
+<div class="step"><span class="n">1</span>The declarations, reviewed in a pull request</div>
+<div class="layer">
+<p class="cap">semantic/cdc_nndss_weekly.yaml</p>
+<pre class="code">- name: mmwr_week
+  non_additive: true
+  non_additive_reason: "late reports reach only
+    the year-to-date count, so a year's weekly
+    counts add up to less than the year's own count"</pre>
+<p class="cap" style="margin-top:10px">contracts/cdc_nndss_weekly.odcs.yaml, on each flag column</p>
+<pre class="code">- {property: noCasesCode, value: "-"}</pre>
+</div>
+
+<div class="step"><span class="n">2</span>The SQL: as written, then as run</div>
+<div class="term"><span class="q">-- as written</span>
+SELECT SUM(m1) AS cases FROM cdc_nndss_weekly
+WHERE label = 'Candida auris, clinical'
+  AND states = 'Michigan'
+  AND year = 2025 AND week &lt;= 45</div>
+<div class="term"><span class="q">-- as run</span>
+SELECT SUM(m1) AS cases,
+  <span class="add">COUNT(*) FILTER(WHERE m1 IS NULL)
+    AS "cases_values_with_no_number"</span>
+FROM cdc_nndss_weekly WHERE … ORDER BY ALL</div>
+
+<div class="step"><span class="n">3</span>The answer, with the note it carries</div>
+<div class="term"><span class="hl">cases,cases_values_with_no_number
+15,32</span>
+<span class="ctx"># Method:</span> This adds up weekly counts (m1)
+across weeks in cases. Weekly counts undercount
+the year: reports that arrive late are added to
+the year-to-date count, not to the week they
+belong to (semantic model for cdc_nndss_weekly:
+weeks are non-additive …). The figure without
+that problem is the year-to-date count (m3) at
+the year's last week.</div>
+
+<p class="src">Real output of <code>query_sql</code> from the hosted health-data-registry server, run December 21, 2026; source <code>cdc_nndss_weekly</code>, snapshot <code>20261125T011234Z-37ea683a9a1f</code>. Declarations as of health-data-registry <code>925fbe2</code>. Lines cut with … to fit.</p>
+</div></body></html>
