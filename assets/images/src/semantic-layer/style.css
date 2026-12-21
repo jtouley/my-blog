@@ -11,7 +11,7 @@ h1 { text-wrap: balance; font-size: 25px; line-height: 1.2; font-weight: 700; le
   white-space: pre-wrap; overflow-wrap: anywhere; }
 .term .q { color: #9ca3af; }
 .term .err { color: #fca5a5; font-weight: 600; }
-.term .ctx { color: #6b7280; }
+.term .ctx { color: #d1d5db; }
 .term .ok { color: #86efac; }
 .term + .term { margin-top: 8px; }
 .code { font: 14px/1.5 "JetBrains Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: #f3f4f6;
