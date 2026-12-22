@@ -1,0 +1,29 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/agent-gates-handoff.png. Render: node assets/images/src/render-agent-gates.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">cadence-core · handoff hook</p>
+<h1>What the router wrote, and what the peer gets</h1>
+
+<div class="step"><span class="n">1</span>The router's prompt on an Agent call</div>
+<div class="term">/plan-review plan.md
+<span class="warn">Focus on the retry logic in Phase 1;
+I think the backoff is wrong.</span></div>
+
+<div class="step"><span class="n">2</span>Sent by the orchestrator&nbsp;<span class="badge b-red">deny</span></div>
+<div class="term"><span class="err">BLOCKED: lean peer prompt rejected:</span>
+Task prompt must be a single line; found
+newline. Call the peer again with the lean
+slash command only: /plan-review &lt;arguments&gt;.</div>
+
+<div class="step"><span class="n">3</span>Sent from a subagent&nbsp;<span class="badge b-teal">rewritten</span></div>
+<div class="term"><span class="q"># updatedInput.prompt, what the peer receives</span>
+/plan-review .cursor/plans/feature.plan.md
+Block: P3
+Contract: commands/plan-review.md
+Input: .cursor/plans/feature.plan.md
+  sha256 f531b644…
+Packet sha256: e58e9a5d…</div>
+<p class="note">The sentence about the retry logic reaches the peer in neither case.</p>
+
+<p class="src">Real hook output, December 22, 2026 (UTC): cadence-core at <code>37fd94b</code>, <code>hooks/guard_subagent_handoff.py --host claude</code> in enforce mode, run through the repository's own pytest fixtures (<code>repo</code>, <code>call</code>, <code>make_root</code> in <code>tests/conftest.py</code>). Hashes shortened; the long input line wrapped.</p>
+</div></body></html>
