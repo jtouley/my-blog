@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Ratchets: Quality Budgets That Only Move One Way"
-date: 2027-01-29
+date: 2027-01-28
 description: "Quality floors that only tighten, checked by main's copy of the gate so a pull request can't loosen its own bar."
 categories: data ai engineering
 image: https://jtouley.github.io/my-blog/assets/images/ratchet-refusal.png
@@ -13,11 +13,11 @@ A ratchet compares each quality number a change touches with main's and fails th
 
 Once a coding agent opens your pull requests, what matters is where the ratchet runs from. If it runs from the pull request's own checkout, the change being judged can edit the judge. In my health-data-registry project it runs from main's copy, and that's the part worth stealing.
 
-*The last of three posts on gates a coding agent can't route around. [Rules in the Prompt Are Suggestions. Hooks Are Rules.](https://jtouley.github.io/my-blog/data/ai/engineering/2027/01/15/hooks-are-rules.html) (January 15) gated what the agent does, and [Your Coding Agent Writes Tests That Pass. Mutation Testing Checks They'd Fail.](https://jtouley.github.io/my-blog/data/ai/engineering/2027/01/22/mutation-testing-agent-tests.html) (January 22) tested its tests. This one locks the bar.*
+*The last of three posts on gates a coding agent can't route around. [Rules in the Prompt Are Suggestions. Hooks Are Rules.]({% post_url 2027-01-14-hooks-are-rules %}) (Thursday, January 14) gated what the agent does, and [Your Coding Agent Writes Tests That Pass. Mutation Testing Checks They'd Fail.]({% post_url 2027-01-21-mutation-testing-agent-tests %}) (Thursday, January 21) tested its tests. This one locks the bar.*
 
 ## What the ratchet refuses
 
-[health-data-registry](https://github.com/jtouley/health-data-registry) is my open-source MCP server that answers clinicians' questions from CDC, WHO and other public data. I [introduced it in December](https://jtouley.github.io/my-blog/data/ai/engineering/2026/12/19/building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data.html), where its ratchet got a single bullet. The ratchet is `src/health_data_registry/ratchet.py`, run by a workflow called the Trusted gate on every pull request into main. It's advisory rather than required: a red gate is a finding the merge has to answer, and in a one-person repository the merge is mine.
+[health-data-registry](https://github.com/jtouley/health-data-registry) is my open-source MCP server that answers clinicians' questions from CDC, WHO and other public data. I [introduced it in December]({% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %}), where its ratchet got a single bullet. The ratchet is `src/health_data_registry/ratchet.py`, run by a workflow called the Trusted gate on every pull request into main. It's advisory rather than required: a red gate is a finding the merge has to answer, and in a one-person repository the merge is mine.
 
 Compared with the merge base, the ratchet fails a change that lowers a coverage or mutation floor anywhere one is set, or sets the coverage floor under 85 or the mutation floor under 70 in any file. It fails a new skip or xfail mark, a no-cover pragma, a `type: ignore` or `noqa` comment, a ruff or mypy relaxation, or a command whose failure is ignored, unless that exact line is in an allowlist. It also guards the checks the branch ruleset requires, the sealed evaluation sets and the git hooks.
 
