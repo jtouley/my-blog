@@ -1,0 +1,68 @@
+{
+  "generated": "Generated from content-engine (engine/domain/checks.py, catalog/prose_rubric.yaml, catalog/visuals_rubric.yaml, catalog/calendar_rubric.yaml, skills/write-with-engine/SKILL.md) by engine blog-guides; edit there, not here.",
+  "author_note": {
+    "pattern": "<!--.*?-->|\\[\\?[^\\]]*\\]?|\\[NEED\\b[^\\]]*\\]?|\\b(TODO|FIXME|TK|XXX)\\b",
+    "flags": [
+      "S"
+    ]
+  },
+  "stock_moves": {
+    "copula_dodge": {
+      "pattern": "\\b(?:serves?|served|serving|stands?|stood) as (?:a|an|the)\\b",
+      "flags": [
+        "I"
+      ],
+      "fix": "Copula avoidance (\"serves as\", \"stands as\"): say what it is with is, are or has."
+    },
+    "trailing_clause": {
+      "pattern": "(?:\\S+\\s+){4,}\\S+, (?:highlighting|underscoring|emphasizing|showcasing|reflecting|signaling|cementing|reinforcing|illustrating|demonstrating|paving the way|solidifying|fostering)\\b",
+      "flags": [
+        "I"
+      ],
+      "fix": "A trailing -ing clause that comments on the sentence: cut it, or give its point a sentence of its own with a doer and a fact."
+    },
+    "staged_candor": {
+      "pattern": "\\b(?:let['\\u2019]s be (?:honest|real)|here['\\u2019]s the (?:uncomfortable|hard|ugly|simple|honest|brutal) truth|the (?:uncomfortable|hard|ugly|brutal) truth is|truth be told)\\b",
+      "flags": [
+        "I"
+      ],
+      "fix": "Narrated candor: cut the announcement and say the thing."
+    },
+    "hedge": {
+      "pattern": "\\bit(?:['\\u2019]s| is) (?:important|worth|crucial) (?:to note|noting|mentioning|pointing out)\\b|\\bneedless to say\\b|\\bit goes without saying\\b",
+      "flags": [
+        "I"
+      ],
+      "fix": "Hedging filler: cut it and start with the point."
+    },
+    "vague_authority": {
+      "pattern": "\\b(?:studies|research|experts|surveys) (?:show|shows|suggest|suggests|agree|say)\\b|\\bindustry leaders\\b|\\bit is (?:widely|generally|commonly) (?:known|accepted|believed)\\b|\\bmany (?:experts|developers|engineers|leaders) (?:say|agree|believe)\\b",
+      "flags": [
+        "I"
+      ],
+      "fix": "An unattributed generality: name the source from the context, or cut the claim. Never invent one."
+    }
+  },
+  "antithesis": {
+    "pattern": "(?:, not|\\brather than) (?!only\\b|yet\\b|just\\b|even\\b|always\\b|because\\b|necessarily\\b)[^,;:!?]{1,40}[.!?][\\\"'\\u201d\\u2019*_)]*$",
+    "flags": [
+      "I"
+    ]
+  },
+  "agentless_passive": {
+    "pattern": "\\b(?:was|were)\\s+(?:\\w+ly\\s+)?(?:asked|run|rerun|re-run|tried|tested|prompted|told|merged|pushed|committed|reverted|deployed|shipped|switched|rolled back|turned (?:on|off))\\b(?!\\s+by\\b)|\\bthe fix went in\\b",
+    "flags": [
+      "I"
+    ]
+  },
+  "thresholds": {
+    "paragraph_words": 130,
+    "sentence_words": 45,
+    "antithesis_words": 16,
+    "uniform_run": 3,
+    "title_chars": 60,
+    "text_wall_words": 450
+  },
+  "caveat_heading": "(?i)^what (?:this|it|they|an? [\\w-]+|the [\\w-]+)(?: still)? (?:doesn|can|won|isn|didn|cannot)['’]?t?\\b|^where (?:it|this) falls short\\b|^(?:the )?(?:limits|limitations|caveats)\\b",
+  "card_width": 500
+}

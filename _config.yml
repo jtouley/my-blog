@@ -57,3 +57,6 @@ exclude:
   # The Substack sync (docs/substack-sync.md): tooling, not pages.
   - docs/
   - scripts/
+  # Agent and editorial guides, generated from content-engine: not pages.
+  - AGENTS.md
+  - STYLE.md
