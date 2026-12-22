@@ -1,19 +1,19 @@
 ---
 layout: post
-title: "The Contract Decides What Ships: Quality Gates, Immutable Releases and a Hugging Face Lake"
+title: "The Contract Decides What Ships: A Lake With No Warehouse"
 date: 2027-02-11
 description: "A lake with no warehouse: DuckDB and dbt over Parquet on a Hugging Face dataset, quality rules written in the ODCS contract, and a build that can only publish if it passes them."
 categories: data ai engineering
 image: https://jtouley.github.io/my-blog/assets/images/dq-refused.png
 ---
 
-The worst failure a weekly data build can have is the quiet one. Nothing crashes. Two stores redesign their product pages, the classifier stops reading their titles as coffee, and forty listings out of a hundred disappear. Every model builds, every row is valid, and a pipeline that only checks whether its SQL ran publishes the smaller catalog as a normal week.
+The worst failure a weekly data pipeline can have is the quiet one. Nothing crashes. Two stores redesign their product pages, the classifier stops reading their titles as coffee, and forty listings out of a hundred disappear. Every dbt model succeeds, every row is valid, and a pipeline that only checks whether its SQL ran publishes the smaller catalog as a normal week.
 
-I gave exactly that week to [coffee-data-tracker](https://github.com/jtouley/coffee-data-tracker), my weekly catalog of US specialty coffee roasters, on a scratch copy of the code with five fixture stores. The build refused to ship it, and the served release stayed the previous week's:
+[coffee-data-tracker](https://github.com/jtouley/coffee-data-tracker), my weekly catalog of US specialty coffee roasters, works in three steps. A run is the weekly crawl of every store, and it lands raw files. A build is dbt rebuilding every table from those raw files and then running the contract's tests. A release is the set of tables a build writes for readers and tools, and only a passing build's release is served. Here is that quiet week as a demonstration, on a scratch copy of the code with five fixture stores. The build refused to ship it, and the served release stayed the previous week's:
 
 ![Card titled "A collapsed week, refused at the build", labeled as a demonstration on a scratch fixture lake. Step 1, the input: week one has five stores with 20 coffees each; in week two, two of the stores return 20 products each whose titles no longer read as coffee. Step 2, catalog_volume_vs_last_build compares the build with the last one that passed, with a tolerance of 20 percent: listed coffees go from 100 to 60, in-stock coffees from 100 to 60, and roasters with coffee from 5 to 3, each a 40 percent drop, shown in red. Step 3, the build's own output: release notes say public_coffee removed 40 and public_roaster removed 2; then "build 20261222T042700-681897 failed its checks: its release is recorded, the served release is unchanged". The served release is still build 20261222T042623-f64b12 for the run of 2026-10-19, and asking to serve the failed build returns "failed its checks; only a passing release can be served". Footer: coffee-data-tracker at eaa0b6d, December 22, 2026, a scratch pytest built from the repository's own test helpers, not committed.](https://jtouley.github.io/my-blog/assets/images/dq-refused.png)
 
-That is a demonstration, not an incident. My production lake holds nine builds of seven weekly runs since November 2, and all nine passed. What the demonstration shows is the shape of the design, and the shape is small enough to copy: DuckDB and dbt over Parquet files, a contract that says what passing means, a build that writes everything down and serves only what passed, and a Hugging Face dataset underneath that keeps every version. There is no warehouse anywhere in it.
+That is a demonstration, not an incident: every weekly build since early November has passed, and none has been refused for real. What the demonstration shows is the shape of the design, and the shape is small enough to copy: DuckDB and dbt over Parquet files, a contract that says what passing means, a build that writes everything down and serves only what passed, and a Hugging Face dataset underneath that keeps every version. There is no warehouse anywhere in it.
 
 On Tuesday I wrote about [putting a contract on every table]({% post_url 2027-02-09-contracts-for-every-table %}) and failing a test when one falls behind. This is the next step: the contract decides whether the build ships.
 
@@ -27,9 +27,9 @@ The files don't live on a server. The lake's URL is `hf://datasets/<owner>/<name
 
 ![Four-step card titled "From raw files to a served release, on one Hugging Face dataset". Step 1, raw lands untouched: every ingest adds Parquet files under snapshots/, fetches/ and run_manifests/, partitioned by run date and batch, never rewritten. Step 2, dbt on DuckDB builds every model, then runs every test; the public contract's quality block names the tests, 21 rules, 18 of them errors. Step 3, every build is written down, passing or not: a build record under builds/run_date=/build=/ with each node's checksum and test status, and a release under releases/run_date=/build=/ with the nine tables customers read. Step 4 splits in two. Pass, in teal: serve copies the release to marts/, records it in marts/release.parquet and appends a serving_log row. Fail, in red: nothing moves, the last good release stays served, and build-diff shows what the held-back build would have changed. Footer: coffee-data-tracker at eaa0b6d (December 21, 2026), src/coffeedata/lake.py, src/coffeedata/quality.py and contracts/public-catalog.odcs.yaml.](https://jtouley.github.io/my-blog/assets/images/dq-flow.png)
 
-## The rule lives in the contract, the test lives in dbt
+## Passing is written in the contract and enforced by dbt
 
-Passing is defined in the contract for the four public tables, in its `quality:` blocks. There are 21 rules, each with the dbt test that enforces it, the dimension it measures and its severity. This is the first one, on `public_coffee`:
+The contract for the four public tables defines passing in its `quality:` blocks. There are 21 rules, each with the dbt test that enforces it, the dimension it measures and its severity. This is the first one, on `public_coffee`:
 
 ```yaml
 quality:
@@ -58,7 +58,7 @@ The practical effect is that nobody, me or a coding agent, can loosen the gate i
 
 ## Compared with the last build that passed
 
-The rules that do the most work compare this build with history rather than with fixed numbers. The volume check counts listed coffees, in-stock coffees and roasters with coffee, and fails if any of them moves more than 20% from the release customers are getting now, or, before anything has been served, from the newest build whose tests all passed. A failed build is never the baseline. After a rollback, the comparison is with the release that's actually served, so a rollback isn't undone by measuring against the build it rolled back from. This is the test, without its comments:
+The rules that do the most work compare this build with history rather than with fixed numbers. The volume check counts listed coffees, in-stock coffees and roasters with coffee, and fails if any of them moves more than 20% from the release being served now, or, before anything has been served, from the newest build whose tests all passed. A failed build is never the baseline. After a rollback, the comparison is with the release that's actually served, so a rollback isn't undone by measuring against the build it rolled back from. This is the test, without its comments:
 
 {% raw %}
 
@@ -91,7 +91,7 @@ Freshness gets two error rules: the newest counted run must be at most 8 days ol
 
 A real change gets through on purpose. `coffeedata build --accept-volume-change` lets one reviewed build past the volume check and the bands, and that build becomes the new baseline, so the next week compares with the new level and passes.
 
-There's a second guard below this one, at the level of a single store. My first attempt at the demonstration had one store return 12 of its 40 coffees. The volume check never saw it: a store whose product count falls below half its four-week median is held out of history until someone accepts it, and `build-diff` showed zero coffees delisted. (That one-store build failed a freshness rule instead, since its only store had nothing current.) The collapse in the card above had to break products for two whole stores to reach the gate.
+There's a second guard below this one, at the level of a single store. In a smaller version of the demonstration, where one store returned 12 of its 40 coffees, the volume check never saw the drop: a store whose product count falls below half its four-week median is held out of history until someone accepts it, and `build-diff` showed zero coffees delisted. That build still failed, on a freshness rule, because its only store had nothing current. The collapse in the card above had to break products for two whole stores to reach the volume gate.
 
 ## Every build is kept, and only a passing one is served
 
@@ -118,7 +118,7 @@ Serving is a pointer move. `serve` copies a passing release into `marts/`, which
 
 ## A Hugging Face dataset as the floor
 
-Underneath all of this is a Hugging Face dataset, used as storage rather than as a place to share a model. It behaves like a git repository for files: every write is a commit, commits can be tagged, a repository can be private, and DuckDB reads `hf://` paths directly. coffee-data-tracker's main lake is a private dataset. A remote lake stages files locally and publishes them in one commit per checkpoint, each ingest chunk and each weekly step, and a publish retries with backoff so a dropped connection doesn't lose a step's fetches. Bag photos, accounts, importers' offer lists and anonymous usage events each go to a private dataset of their own, and dbt never reads the accounts.
+Underneath all of this is a Hugging Face dataset, used as storage rather than as a place to share a model. I chose it because Claude recommended it and it was free, and it's far less to deal with than the Terraform on GCP that a few of my other projects need. It behaves like a git repository for files: every write is a commit, commits can be tagged, a repository can be private, and DuckDB reads `hf://` paths directly. coffee-data-tracker's main lake is a private dataset. A remote lake stages files locally and publishes them in one commit per checkpoint, each ingest chunk and each weekly step, and a publish retries with backoff so a dropped connection doesn't lose a step's fetches. Bag photos, accounts, importers' offer lists and anonymous usage events each go to a private dataset of their own, and dbt never reads the accounts.
 
 [health-data-registry](https://github.com/jtouley/health-data-registry), the MCP server for public infectious disease data I wrote about in [December]({% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %}), publishes its open data release to a public dataset. Here is its root and its tags, read with the Hugging Face API on December 22, 2026:
 
@@ -134,11 +134,11 @@ Underneath all of this is a Hugging Face dataset, used as storage rather than as
 
 Each release is one commit with a `manifest.json` that lists every file's sha256 and row count, tagged `release-<run date>`. A tag is never moved or deleted; a correction for the same run date is a new release under `release-<run date>.2`, so a study can pin the week it used and trust that the pin still means what it meant. Sources whose terms forbid redistribution get one private dataset each, so each can be deleted on its own. Before any upload to one, a guard checks that Hugging Face reports the repository private and refuses otherwise, because `hf upload --private` is ignored for a repository that already exists.
 
-The private MCP server I draft these posts with, content-engine, keeps its own durable state the same way. Its repository snapshots and the snapshots of how my LinkedIn posts performed go to a private dataset add-only: a backup only ever adds a file, the manifest keeps every entry it already listed, and a commit holds additions alone, so no earlier backup can be overwritten or removed. The publish step refuses a dataset that isn't private and scans every file for anything that looks like a secret before it sends it. A new session starts from an empty store and restores from the dataset.
+content-engine, a private MCP server of mine that turns the work in my repositories into drafts for this blog and LinkedIn, backs up its own state the same way. Its repository snapshots and the history of how my LinkedIn posts performed go to a private dataset, add-only, because LinkedIn's numbers come back as today's totals and the dataset is the one place their history survives: a backup only ever adds a file, the manifest keeps every entry it already listed, and a commit holds additions alone, so no earlier backup can be overwritten or removed. The publish step refuses a dataset that isn't private and scans every file for anything that looks like a secret before it sends it. A new session starts from an empty store and restores from the dataset.
 
 ## What this doesn't give you
 
-DuckDB is a library writing one file in one process, so there is one writer at a time. coffee-data-tracker's weekly workflow runs in a concurrency group named `lake` with `cancel-in-progress` off, so two runs never write at once:
+DuckDB is a library writing one file in one process, so there is one writer at a time. coffee-data-tracker's weekly workflow runs in a concurrency group named `lake` with `cancel-in-progress` off, so two copies of the workflow never write to the lake at once:
 
 ```yaml
 concurrency:
@@ -150,6 +150,6 @@ That's the right size for one person's weekly batch and the wrong size for a tea
 
 A Hugging Face dataset isn't a database. There are no transactions across datasets, so deleting one person's data on request is one commit per dataset, and the main and photo datasets' version history still holds the old commits, and the privacy policy says so. DuckDB fails on a glob over a folder the dataset doesn't have yet, so the dbt macro reads only the folders the remote has. Every read and write crosses the network and can be rate limited, which is why publishes retry and ingest checkpoints every 200 roasters. A private dataset is still on someone else's infrastructure, and access to it comes down to a token.
 
-The contract check also runs in one direction. Every rule must name a test that exists, but the contract test doesn't flag a dbt test that no rule names, and nothing compares a rule's severity with its test's configured severity. They agree today. And all of it guards one-person projects: the gate has refused my demonstrations, not a real week.
+The contract check also runs in one direction. Every rule must name a test that exists, but the contract test doesn't flag a dbt test that no rule names, and nothing compares a rule's severity with its test's configured severity. They agree today. And all of it guards one-person projects: the gate has refused demonstrations, not a real week.
 
 What carries over is the order of operations. Write the thresholds in the contract and test that dbt uses the same numbers. Compare each build with the last one that passed, not with a constant. Write every build's output somewhere that never forgets, and make serving a pointer that only a passing build can move. In the demonstration, after the refused build, the served release was still build `f64b12`, the week before's, and nobody had to touch it.
