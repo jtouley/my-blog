@@ -1,0 +1,23 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/dq-flow.png. Render: node assets/images/src/render-dq.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">coffee-data-tracker · one Hugging Face dataset</p>
+<h1>From raw files to a served release</h1>
+
+<div class="step"><span class="n">1</span>Raw lands untouched</div>
+<div class="box">Every ingest adds Parquet files under <code>snapshots/</code>, <code>fetches/</code> and <code>run_manifests/</code>, partitioned by run date and batch. Nothing is rewritten.</div>
+
+<div class="step"><span class="n">2</span>dbt on DuckDB builds every model, then runs every test</div>
+<div class="box">The public contract's <code>quality:</code> blocks name the tests: 21&nbsp;rules, 18 of them errors.</div>
+
+<div class="step"><span class="n">3</span>Every build is written down, passing or not</div>
+<div class="box"><code>builds/run_date=…/build=…</code>: each node's checksum and test status, the metrics, the&nbsp;manifest.<br><code>releases/run_date=…/build=…/</code>: the nine tables customers&nbsp;read.</div>
+
+<div class="step"><span class="n">4</span>Only a passing release moves the pointer</div>
+<div class="fork">
+<div class="case"><p class="when"><span class="badge b-pass">pass</span></p><p class="body">serve: copy to <code>marts/</code>, record it in <code>marts/release.parquet</code>, append to <code>serving_log</code></p></div>
+<div class="case e"><p class="when"><span class="badge b-fail">fail</span></p><p class="body">nothing moves: the last good release stays served; <code>build-diff</code> shows what was held back</p></div>
+</div>
+
+<p class="src">coffee-data-tracker at <code>eaa0b6d</code> (December 21, 2026): <code>src/coffeedata/lake.py</code> (layout), <code>src/coffeedata/quality.py</code> (record, serve, rollback, build-diff) and <code style="white-space:nowrap">contracts/public-catalog.odcs.yaml</code> (21 rules counted from its <code>quality:</code> blocks).</p>
+</div></body></html>
