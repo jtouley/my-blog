@@ -14,7 +14,7 @@ pre code {
 }
 
 // Diagrams drawn at 500 px (assets/images/src/control-plane, src/hdr, src/test-set, src/rewrite,
-// src/contract-prompt, src/semantic-layer, src/every-table, src/agent-gates, src/mutation)
+// src/contract-prompt, src/semantic-layer, src/every-table, src/agent-gates, src/mutation, src/ratchet)
 // show at that size on a desktop, centred, and shrink to the column on a phone.
 .post-content img[src*="/control-plane-"],
 .post-content img[src*="/hdr-"],
@@ -24,7 +24,8 @@ pre code {
 .post-content img[src*="/semantic-layer-"],
 .post-content img[src*="/every-table-"],
 .post-content img[src*="/agent-gates-"],
-.post-content img[src*="/mutation-"] {
+.post-content img[src*="/mutation-"],
+.post-content img[src*="/ratchet-"] {
   display: block;
   width: 100%;
   max-width: 500px;
