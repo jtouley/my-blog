@@ -72,7 +72,7 @@ If a tool can't answer a question—say, a clinician asks for county-level data 
 
 Running a data platform with 60+ public sources as a solo maintainer means you can't rely on manual QA. To keep regressions from slipping in, the repo relies on three automated layers:
 
-* **The Trusted Gate (`ratchet.py`):** A GitHub Actions workflow that runs main's copy of the ratchet script against every PR. It blocks any change that lowers the 85% test coverage floor, adds an unapproved `noqa` or `type: ignore`, loosens CI time budgets, or touches the sealed evaluation sets.
+* **The Trusted Gate (`ratchet.py`):** A GitHub Actions workflow that runs main's copy of the ratchet script against every PR. It flags any change that lowers the 85% test coverage floor, adds an unapproved `noqa` or `type: ignore`, or touches the sealed evaluation sets.
 * **Fuzzing & Property Tests:** ClusterFuzzLite harnesses continuously fuzz the SQL guard (`fuzz_sql_guard.py`), CSV/JSON adapters, and sitemap parsers, alongside Hypothesis property tests and dbt unit tests verifying that totals and rates are never summed.
 * **Automated Go-Live Evals:** Human review of every dataset contract doesn't scale. Instead, every new or changed contract triggers a 3-set automated evaluation loop: a Claude Sonnet writer generates fresh clinical questions from a metadata context pack, a Sonnet answerer queries the real MCP server, an Opus judge grades the responses against a fixed rubric, and a deterministic Python script (`eval/score.py`) computes the final score.
 

@@ -1,0 +1,13 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/ratchet-budgets.png. Render: node assets/images/src/render-ratchet.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">health-data-registry · main at b8db5d9</p>
+<h1>Three numbers a pull request can only hold or tighten</h1>
+<table class="budget">
+<tr><th>Budget</th><th>At HEAD</th><th>Enforced by</th></tr>
+<tr><td><b>Coverage floor</b><code>COV_FLOOR</code></td><td class="v">85%</td><td>The required <code>CI result</code> check, on every pull request<span class="r">Lowering it, or setting it under 85 in any file, fails the Trusted gate.</span></td></tr>
+<tr><td><b>Mutation floor</b><code>MUTATION_FLOOR</code></td><td class="v">70%</td><td>The mutation run and <code>make mutate</code><br><span class="opt">optional, run by hand</span><span class="r">Lowering it, or setting it under 70 in any file, fails the Trusted gate.</span></td></tr>
+<tr><td><b>Escape hatches</b><code>noqa</code>, skips,<br><code>|| true</code></td><td class="v">4 lines</td><td>The Trusted gate, on every pull request<span class="r">A new one fails unless its exact line is in the allowlist.</span></td></tr>
+</table>
+<p class="src">From health-data-registry at <code>b8db5d9</code>, December 22, 2026: <code>Makefile</code> lines 6 and 7, <code>MINIMUM_COVERAGE</code> and <code>MINIMUM_MUTATION</code> in <code>src/health_data_registry/ratchet.py</code>, the entries in <code>.github/ratchet-allowlist.txt</code>, and the triggers in <code>.github/workflows/ci.yml</code>, <code>mutation.yml</code> and <code>trusted-gate.yml</code>.</p>
+</div></body></html>
