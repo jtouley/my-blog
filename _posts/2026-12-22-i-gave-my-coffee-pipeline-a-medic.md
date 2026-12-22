@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "I Gave My Coffee Pipeline a Medic, Then Tried to Make It Cheat"
-date: 2027-01-26
+date: 2026-12-22
 description: "I rebuilt the self-healing pipeline from MotherDuck's explainer video on a git worktree and a local Parquet lake. It fixed a planted bug in 49 seconds, and its gate caught a fixer that cheats."
 categories: data ai engineering
 ---
@@ -66,7 +66,7 @@ All three are fixed and tested now. I'd rather find that in a trial with a plant
 
 There are also limits I haven't exercised. The trial ran without an API key, so the approver never ran and the fix could only ship as a local branch. The reviewer approved from reading the code; its tools are read-only, so it couldn't run the tests itself. Opening a draft pull request and cloning a lake into the sandbox both exist in the code and haven't had a real run yet.
 
-## Why I want this on every repo
+## Why I'd want this on every repo
 
 My public repositories already carry their rules in places a machine can read. The coffee catalog has a file of standing rules for agents: never write the lake, never fetch a roaster's site outside the crawler, and change my own settings only through the admin API. Those rules became the gate almost line for line, which is why I'm comfortable letting an agent near this repo at all.
 
@@ -74,9 +74,11 @@ It also fills a gap my alerts leave. The catalog already opens a GitHub issue wh
 
 ## Set it up yourself
 
-You need a git repository, a command that fails when something is wrong, and [Claude Code](https://claude.com/claude-code) on your path for real fixes. To see the whole loop without an API key:
+The healer lives on a branch of my catalog, not on main. It's an experiment, and I haven't decided it earns a place in the pipeline it was built for. You need a git repository, a command that fails when something is wrong, and [Claude Code](https://claude.com/claude-code) on your path for real fixes. To see the whole loop without an API key:
 
 ```sh
+git clone --branch feat/self-healing-pipelines https://github.com/jtouley/coffee-data-tracker
+cd coffee-data-tracker
 uv run coffeedata heal demo
 ```
 
@@ -89,6 +91,6 @@ uv run coffeedata heal investigate inc-0001
 uv run coffeedata heal guides
 ```
 
-The part worth copying into your own stack is `config/heal.toml`. Its policy rules decide which errors a person sees first, and its gate lists the paths and lines a fix may never touch. Mine encode my catalog's rules; yours should encode yours, like the database nobody may change or the tests nobody may skip. The code is in [the pull request](https://github.com/jtouley/coffee-data-tracker/pull/334), and the [docs](https://github.com/jtouley/coffee-data-tracker/blob/88c4ca43559b1ba1f946935da28a532e075ba874/docs/HEAL.md) walk through each step.
+The part worth copying into your own stack is `config/heal.toml`. Its policy rules decide which errors a person sees first, and its gate lists the paths and lines a fix may never touch. Mine encode my catalog's rules; yours should encode yours, like the database nobody may change or the tests nobody may skip. The code is on [the branch](https://github.com/jtouley/coffee-data-tracker/tree/feat/self-healing-pipelines), and the [docs](https://github.com/jtouley/coffee-data-tracker/blob/88c4ca43559b1ba1f946935da28a532e075ba874/docs/HEAL.md) walk through each step.
 
 If your data already lives in MotherDuck, start with Alex's cookbook, which gives you real compute isolation and zero-copy clones. If it lives in a folder of Parquet files like mine, a worktree and a copy get you most of the way there, and the gates are the part to get right.
