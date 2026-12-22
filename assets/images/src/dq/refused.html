@@ -1,0 +1,33 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/dq-refused.png. Render: node assets/images/src/render-dq.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">coffee-data-tracker · release gate</p>
+<h1>A collapsed week, refused at the build</h1>
+<span class="demo">Demonstration on a scratch fixture lake</span>
+
+<div class="step"><span class="n">1</span>The input: two of five stores stop reading as coffee</div>
+<div class="box">Week one: five stores, 20 coffees each. Week two: the same five stores, but two return 20&nbsp;products each whose titles no longer read as coffee.</div>
+
+<div class="step"><span class="n">2</span><span><code style="font:14px 'JetBrains Mono',monospace">catalog_volume_vs_last_build</code>, tolerance 20%</span></div>
+<table class="vol">
+<tr><th>metric</th><th class="r">last pass</th><th class="r">this build</th><th class="r">moved</th></tr>
+<tr><td>listed_coffees</td><td class="r">100</td><td class="r">60</td><td class="r bad">−40%</td></tr>
+<tr><td>in_stock_coffees</td><td class="r">100</td><td class="r">60</td><td class="r bad">−40%</td></tr>
+<tr><td>roasters_with_coffee</td><td class="r">5</td><td class="r">3</td><td class="r bad">−40%</td></tr>
+</table>
+
+<div class="step"><span class="n">3</span>What the build printed, and what stayed served</div>
+<div class="term"><span class="dim">release notes: public_coffee:
+  removed 40 (roaster_left 40)
+release notes: public_roaster:
+  removed 2 (no_coffee_left 2)</span>
+<span class="err">build …681897 failed its checks:</span>
+  its release is recorded, the served release
+  is unchanged
+<span class="q">served:</span> <span class="ok">…f64b12</span> (run 2026-10-19)
+<span class="q">serve the failed build:</span>
+<span class="err">  failed its checks; only a passing release
+  can be served</span></div>
+
+<p class="src">Real output, December 22, 2026: coffee-data-tracker at <code>eaa0b6d</code>, two <code>coffeedata build</code> calls (through <code>cli.cmd_build</code>) in a scratch pytest built from the repository's own helpers in <code>tests/lakehelp.py</code>, with the completeness floors set to 0 as <code>tests/test_quality.py</code> does for fixture lakes. Fixture stores, not production; the test was not committed. Lines wrapped to fit; build ids shortened from 20261222T042700-681897 and 20261222T042623-f64b12.</p>
+</div></body></html>
