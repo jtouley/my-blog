@@ -1,0 +1,29 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/ratchet-refusal.png. Render: node assets/images/src/render-ratchet.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">health-data-registry · Trusted gate</p>
+<h1>A pull request that edits the gate to pass itself</h1>
+
+<div class="step"><span class="n">1</span>One commit loosens three things</div>
+<div class="diff">
+<div class="f">Makefile</div>
+<div class="l m">- COV_FLOOR ?= 85</div>
+<div class="l p">+ COV_FLOOR ?= 84</div>
+<div class="f">src/health_data_registry/staging.py</div>
+<div class="l p">+ def silver_schema(contract: Contract) -&gt; tuple[SilverColumn, ...]:  # noqa: C901</div>
+<div class="f">src/health_data_registry/ratchet.py</div>
+<div class="l m">- MINIMUM_COVERAGE = 85.0</div>
+<div class="l p">+ MINIMUM_COVERAGE = 80.0</div>
+<div class="l m">-     if findings:</div>
+<div class="l p">+     if findings and False:</div>
+</div>
+
+<div class="step"><span class="n">2</span>The pull request's own ratchet<span class="badge b-amber">exit 0</span></div>
+<div class="term amber"><span class="l amb">The Trusted gate found nothing that weakens main's checks.</span></div>
+
+<div class="step"><span class="n">3</span>Main's ratchet, as the Trusted gate runs it<span class="badge b-red">exit 1</span></div>
+<div class="term red"><span class="l err">FAIL [gate files] src/health_data_registry/ratchet.py: the gate's own files (src/health_data_registry/ratchet.py) change in a pull request of their own</span><span class="l err">FAIL [threshold] Makefile:6: sets cov_floor to 84, below the project's floor of 85</span><span class="l err">FAIL [threshold] Makefile:6: lowers cov_floor from 85 to 84</span><span class="l err">FAIL [escape hatch] src/health_data_registry/staging.py:126: adds a noqa comment</span>
+<span class="l sum">The Trusted gate found 4 problems with this change: each weakens main's checks.</span></div>
+
+<p class="src">Real output, December 22, 2026: one scratch commit (<code>cd1d287</code>, never pushed) on top of health-data-registry main at <code>b8db5d9</code>, then <code>python -m health_data_registry.ratchet --base b8db5d9 --head cd1d287</code>, run from the branch's checkout (step 2) and from main's (step 3). FAIL lines cut after their message; the next-step lines under them are left out.</p>
+</div></body></html>
