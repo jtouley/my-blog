@@ -1,0 +1,27 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/mutation-survivor.png. Render: node assets/images/src/render-mutation.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">md_data_explorer · mutmut · scratch-branch demo</p>
+<h1>Flip one comparison, and the suite still passes</h1>
+
+<div class="step"><span class="n">1</span>mutmut changes one character in date_expr</div>
+<div class="term"><span class="q">readings.py, line 127 · mutant 54</span>
+<span class="del">- pl.when(in_2000s & (year % 100 >= pivot))</span>
+<span class="add">+ pl.when(in_2000s & (year % 100 > pivot))</span></div>
+
+<div class="step"><span class="n">2</span>With one test case dropped&nbsp;<span class="badge b-amber">survived</span></div>
+<div class="case w"><p class="body">x_date_expr__mutmut_54: survived
+54 of 67 mutants killed, 13 survived</p></div>
+
+<div class="step"><span class="n">3</span>The case that kills it&nbsp;<span class="badge b-teal">killed</span></div>
+<p class="code">pytest.param("pivot",
+    [2050, 2069, 1970, 1999,
+     2000, 2069, 1970, 1985],
+    id="stated_default")</p>
+<div class="term" style="margin-top:8px"><span class="err">FAILED</span> …CenturyOnFourDigitYears…[stated_default]
+<span class="dim">At index 6 diff:</span>
+<span class="dim">  datetime.date(2070, 6, 15)</span>
+<span class="dim">  != datetime.date(1970, 6, 15)</span></div>
+
+<p class="src">Real runs, December 22, 2026 (UTC), md_data_explorer at <code>4626dc7</code>, mutmut 3.8.1. Step 2: a scratch branch that drops the <code>stated_default</code> case from <code>tests/contracts/test_readings_edges.py</code>, then <code>mutmut run</code> on <code>x_date_expr</code>. Step 3: <code>main</code> with mutant 54 applied by hand, <code>pytest -k centuryOnFourDigitYears</code>. On <code>main</code> all 67 mutants are killed.</p>
+</div></body></html>
