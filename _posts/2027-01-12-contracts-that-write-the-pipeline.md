@@ -75,7 +75,7 @@ I should be exact about what isn't generated. The dbt unit tests are written by 
 
 The semantic model sits next to the contract and carries the part that decides whether a number can be added. Each dimension can be declared non-additive, with a reason. For the *Candida auris* table, the drug dimension says: one isolate is tested against every drug, and the combined rows repeat the single-drug rows.
 
-When someone asks the server for a total across drugs, the query layer reads that declaration and refuses. The message it returns says the counts would be added up across groups that overlap or count different things, and that the user should pick one value or ask to see each on its own row. Instead of relying on a system prompt to tell the LLM to be careful, the query layer enforces the same YAML that sets the test severities. Without explicit grain and aggregation rules in the repo, a model will happily average rates across unequal states.
+When someone asks the server for a total across drugs, the query layer reads that declaration and refuses. The message it returns says the counts would be added up across groups that overlap or count different things, and that the user should pick one value or ask to see each on its own row. The query layer enforces the same YAML that sets the test severities.
 
 ## The contract against the publisher
 
