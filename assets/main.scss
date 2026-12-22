@@ -14,14 +14,15 @@ pre code {
 }
 
 // Diagrams drawn at 500 px (assets/images/src/control-plane, src/hdr, src/test-set, src/rewrite,
-// src/contract-prompt, src/semantic-layer)
+// src/contract-prompt, src/semantic-layer, src/every-table)
 // show at that size on a desktop, centred, and shrink to the column on a phone.
 .post-content img[src*="/control-plane-"],
 .post-content img[src*="/hdr-"],
 .post-content img[src*="/test-set-"],
 .post-content img[src*="/rewrite-"],
 .post-content img[src*="/contract-prompt-"],
-.post-content img[src*="/semantic-layer-"] {
+.post-content img[src*="/semantic-layer-"],
+.post-content img[src*="/every-table-"] {
   display: block;
   width: 100%;
   max-width: 500px;

@@ -1,0 +1,34 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/every-table-gate.png. Render: node assets/images/src/render-every-table.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">content-engine · contract coverage</p>
+<h1>Blank one column's description, and the suite goes red</h1>
+
+<div class="step"><span class="n">1</span>Empty the description of <code style="font:14px 'JetBrains Mono',monospace">impressions</code></div>
+<pre class="code">  - name: impressions
+    logicalType: integer
+    physicalType: integer
+    required: false
+<span style="color:#b42318">-   description: Times the post was shown,
+-     as the provider reported; null when missing.</span>
+<span style="color:#0f766e">+   description: ""</span></pre>
+<p class="note" style="margin-top:6px">In <code>contracts/store/measurement.odcs.yaml</code>, a table of the MCP server's own store.</p>
+
+<div class="step"><span class="n">2</span>Run the coverage test</div>
+<div class="term"><span class="q">$ uv run python -m unittest tests.test_contract_coverage</span>
+..F....
+<span class="err">FAIL: test_every_property_says_what_it_means</span>
+AssertionError: Lists differ:
+<span class="err">['measurement.odcs.yaml: impressions']</span> != []
+<span class="ctx">Ran 7 tests in 0.955s</span>
+<span class="err">FAILED (failures=1)</span></div>
+
+<div class="step"><span class="n">3</span>Put the sentence back</div>
+<div class="term"><span class="q">$ git checkout contracts/store/measurement.odcs.yaml</span>
+<span class="q">$ uv run python -m unittest tests.test_contract_coverage</span>
+.......
+<span class="ctx">Ran 7 tests in 0.879s</span>
+<span class="ok">OK</span></div>
+
+<p class="src">Real output, December 21, 2026, in a scratch clone of content-engine at <code>05ad96a</code>: one edit to the contract, <code>python -m unittest tests.test_contract_coverage</code>, then the edit reverted and the test run again. Nothing was committed. On main, <code>.github/workflows/ci.yml</code> runs this test with the unit suite on every push and pull request (green at <code>74d0eeb</code>).</p>
+</div></body></html>

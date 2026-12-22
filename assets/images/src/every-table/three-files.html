@@ -1,0 +1,42 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/every-table-three-files.png. Render: node assets/images/src/render-every-table.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">content-engine · one store table</p>
+<h1>The measurement table, as three files describe it</h1>
+
+<div class="step"><span class="n">1</span>Its ODCS contract: what each column means</div>
+<p class="cap">contracts/store/measurement.odcs.yaml</p>
+<pre class="code">id: content-engine-store-measurement
+description:
+  purpose: One provider observation of a post's
+    results; missing counts stay null.
+schema:
+- name: measurement
+  properties:
+  - name: impressions
+    logicalType: integer
+    required: false
+    description: Times the post was shown, as the
+      provider reported; null when missing.</pre>
+
+<div class="step"><span class="n">2</span>Its ODPS port: how it is served</div>
+<p class="cap">contracts/content-engine.odps.yaml</p>
+<pre class="code">- name: store-measurement
+  type: internal
+  version: 1.0.0
+  contractId: content-engine-store-measurement
+  tags: [internal, store]</pre>
+
+<div class="step"><span class="n">3</span>Its semantic model: how a tool reads it</div>
+<p class="cap">semantic/post_metrics.yaml</p>
+<pre class="code">source_tables: [measurement, delivery,
+  source_version, theme_assignment]
+measures:
+  - {name: impressions, column: impressions,
+     kind: count}
+completeness:
+  rule: "A snapshot with counts but no impressions
+    is never measured: …"</pre>
+
+<p class="src">Excerpts from content-engine at <code>05ad96a</code>, December 21, 2026; long lines wrapped, keys between them cut. <code>tests/test_contract_coverage.py</code> checks that the three agree with each other and with the migrations.</p>
+</div></body></html>
