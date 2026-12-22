@@ -1,13 +1,13 @@
 ---
 layout: post
 title: "Your Coding Agent Writes Tests That Pass. Mutation Testing Checks They'd Fail."
-date: 2027-02-23
+date: 2027-01-22
 description: "Mutation testing scoped to the functions a branch changed, run as part of the definition of done, so the tests a coding agent writes have to fail when the code is wrong."
 categories: data ai engineering
 image: https://jtouley.github.io/my-blog/assets/images/mutation-survivor.png
 ---
 
-A spreadsheet that says `03/04/69` could mean 1969 or 2069, and the libraries that read it don't agree. Polars reads 69 as 2069; DuckDB reads it as 1969. That matters in [md_data_explorer](https://github.com/jtouley/md_data_explorer), my app for asking plain-English questions of your own clinical dataset on your own computer, because a date in the wrong century changes every answer built on it. In November a coding agent working in the repository gave every reader one stated rule, 00 through 69 in the 2000s and 70 through 99 in the 1900s, and wrote tests for it. The tests passed.
+A spreadsheet that says `03/04/69` could mean 1969 or 2069, and the libraries that read it don't agree. Polars reads 69 as 2069; DuckDB reads it as 1969. That matters in [md_data_explorer](https://github.com/jtouley/md_data_explorer), my desktop app that answers questions about a spreadsheet of patients, because a date in the wrong century changes every answer built on it. In November a coding agent working in the repository gave every reader one stated rule, 00 through 69 in the 2000s and 70 through 99 in the 1900s, and wrote tests for it. The tests passed.
 
 They would have passed without the rule, too. Polars' own pivot for two-digit years happens to match the stated default, so no test with a two-digit year ever depended on the new branch. Coverage had no way to see that, because the lines ran. The mutation pass on that branch saw it, and the next commit is titled "kill the century mutants." It added a test with years written in full, so that only the century rule could move them, and all 159 mutants of the three functions involved died.
 
@@ -17,9 +17,9 @@ Here is that gap rebuilt on a scratch branch for this post, on December 22: the 
 
 Mutant 54 turns `>=` into `>`, so a year like 2070 stays in the 2000s instead of moving back to the 1900s. With that one case gone, nothing in a suite of more than 7,000 tests notices. Twelve more mutants survive with it, all in or feeding that branch, including one that sets the pivot to `None`. Put the case back and the mutant fails on the seventh date, June 15, 2070, which the rule reads as 1970.
 
-Coverage reports which lines a test executed. Mutation testing edits those lines one at a time, a `>=` to a `>`, a constant to `None`, a date shift to nothing, and asks whether any test fails. That question gets sharper when a coding agent writes the tests. An agent asked to make a change pass will produce tests that pass, and a test that passes against a wrong line still reports that line as tested. So in md_data_explorer, before anyone reviews a branch, the builder runs a local check that the suite kills the mutants of whatever the branch changed.
+Coverage reports which lines a test executed. Mutation testing edits those lines one at a time, a `>=` to a `>`, a constant to `None`, a date shift to nothing, and asks whether any test fails. A coding agent asked to make a change pass will produce tests that pass, and a test that passes against a wrong line still reports that line as tested. The Rust ports in [The Rewrite You Don't Ship](https://jtouley.github.io/my-blog/data/ai/engineering/2027/01/19/the-rewrite-you-dont-ship.html) turned up bugs the original suites had passed, by asking questions no test asked. Mutation testing asks whether the tests a suite already has would notice a wrong answer. So in md_data_explorer, before anyone reviews a branch, the builder runs a local check that the suite kills the mutants of whatever the branch changed.
 
-*This is the second of three posts on gates a coding agent can't route around. [Rules in the Prompt Are Suggestions. Hooks Are Rules.](https://jtouley.github.io/my-blog/data/ai/engineering/2027/02/16/hooks-are-rules.html) (February 16) gated what the agent does, after [the January post on keeping your test set away from it](https://jtouley.github.io/my-blog/data/ai/engineering/2027/01/05/your-coding-agent-has-read-your-test-set.html); this one tests its tests, and [Ratchets: Quality Budgets That Only Move One Way](https://jtouley.github.io/my-blog/data/ai/engineering/2027/03/02/ratchets-only-tighten.html) (March 2) locks the bar.*
+*This is the second of three posts on gates a coding agent can't route around. [Rules in the Prompt Are Suggestions. Hooks Are Rules.](https://jtouley.github.io/my-blog/data/ai/engineering/2027/01/15/hooks-are-rules.html) (January 15) gated what the agent does; this one tests its tests, and "Ratchets: Quality Budgets That Only Move One Way" (January 29) locks the bar.*
 
 ## Mutate only the functions the branch changed
 
@@ -84,7 +84,7 @@ The two setups answer different questions. md_data_explorer's gate asks whether 
 
 ## The review gate holds an agent to it too
 
-I also benchmark seven ways to run Claude Code on a coding task in [harness-benchmark](https://github.com/jtouley/harness-benchmark), including Cadence, the workflow harness I wrote. In one run on October 21, Cadence on Sonnet built a recurring-expenses feature for a small budget CLI. Its test review scores the tests from 1 to 10 on six dimensions, mutation resilience among them, against a floor of 7, and fails on a score below it. The reviewing agent wrote 13 mutants by hand, among them "day 28 never accepted" and "// 100 in list and totals," and 8 survived. Mutation resilience scored 4.
+[harness-benchmark](https://github.com/jtouley/harness-benchmark), the repo behind last week's stop gate, compares seven ways to run Claude Code on a coding task, Cadence, the workflow harness I wrote, among them. In one run on October 21, Cadence on Sonnet built a recurring-expenses feature for a small budget CLI. Its test review scores the tests from 1 to 10 on six dimensions, mutation resilience among them, against a floor of 7, and fails on a score below it. The reviewing agent wrote 13 mutants by hand, among them "day 28 never accepted" and "// 100 in list and totals," and 8 survived. Mutation resilience scored 4.
 
 The orchestrator had two review-and-fix rounds to bring that up. When they ran out, it stopped and wrote down why.
 
