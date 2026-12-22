@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Rules in the Prompt Are Suggestions. Hooks Are Rules."
-date: 2027-02-16
+date: 2027-01-15
 description: "Past the branch-check warm-up: hooks that give an orchestrating agent read-only tools, rebuild its reviewers' prompts from pinned inputs, and refuse \"done\" without evidence, plus the exit codes that make a hook fail open."
 categories: data ai engineering
 image: https://jtouley.github.io/my-blog/assets/images/agent-gates-blocked.png
@@ -29,7 +29,7 @@ And here is what a real Claude Code session gets back when it tries to change on
 
 That's the warm-up. A branch check guards a single action, and a single action is the easy case. The harder question is what to gate once one agent becomes several: an orchestrator that hands work to subagents, the prompts it hands them, and the moment any of them says it's finished. Each of those is a place where an agent can talk its way to a green checkmark, and in my repositories each one has a hook that decides instead of the model.
 
-This is the first of three posts about gates a coding agent can't route around. In January I wrote about [keeping your test set away from your coding agent](https://jtouley.github.io/my-blog/data/ai/engineering/2027/01/05/your-coding-agent-has-read-your-test-set.html). The thread running through all three is that an agent optimizes for whatever check it's held to, so the check has to be one it can't edit, skip or argue with. Next come "Your coding agent writes tests that pass. Mutation testing checks they'd fail." on February 23 and "Ratchets: quality budgets that only move one way" on March 2.
+This is the first of three posts about gates a coding agent can't route around. Earlier this month I wrote about [keeping your test set away from your coding agent](https://jtouley.github.io/my-blog/data/ai/engineering/2027/01/05/your-coding-agent-has-read-your-test-set.html), and in December about [a gate in front of a pipeline-fixing agent's patches](https://jtouley.github.io/my-blog/data/ai/engineering/2026/12/22/i-gave-my-coffee-pipeline-a-medic.html). This series moves the gates onto the coding agent itself. The thread running through all three is that an agent optimizes for whatever check it's held to, so the check has to be one it can't edit, skip or argue with. Next come "Your Coding Agent Writes Tests That Pass. Mutation Testing Checks They'd Fail." on January 22 and "Ratchets: Quality Budgets That Only Move One Way" on January 29.
 
 Here is one refusal from each of the four gates, run on fixture inputs, before I walk through them.
 
@@ -77,7 +77,7 @@ The eval's number belongs to the prompt rule. The hook has no measured number of
 
 ## Done needs evidence, and a hook checks it
 
-The last place an agent can talk its way past a check is the end. A model says "done" the way it says anything else, with the same confidence whether or not it ran a thing. That's the bet behind Cadence: a gate script reading evidence on disk decides when the work is finished, because a supervisor model asked to judge it is one more agent that can declare done without proof.
+The last place an agent can slip past a check is the end. A model says "done" the way it says anything else, with the same confidence whether or not it ran a thing. That's the bet behind Cadence: a gate script reading evidence on disk decides when the work is finished, because a supervisor model asked to judge it is one more agent that can declare done without proof.
 
 The simplest version is a stop gate. In the verifyloop harness in my [harness-benchmark](https://github.com/jtouley/harness-benchmark) repo, `hooks/stop_gate.sh` (33 lines) runs on Claude Code's `Stop` event. It runs every check in `CONTRACT.md`, and while one fails it prints `{"decision": "block"}` with the failures as the reason, which sends the agent back to work. After ten blocks it lets the session end, and it logs the contract's state at every decision.
 
