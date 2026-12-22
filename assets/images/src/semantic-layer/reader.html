@@ -1,0 +1,35 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/semantic-layer-reader.png. Render: node assets/images/src/render-semantic-layer.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">content-engine · one reader, one test</p>
+<h1>Saying nothing gets you the default, and a test pins the default</h1>
+
+<div class="step"><span class="n">1</span>Every post-metric read goes through one function</div>
+<div class="def sm"><span class="c"># engine/application/semantic.py</span>
+<span class="k">def</span> <span class="f">post_basis</span>(basis=None, age_hours=None):
+    declared = bases()
+    basis = basis <span class="k">or</span> declared[<span class="s">"default"</span>]
+    <span class="k">if</span> (basis <span class="k">not in</span> domain.BASES
+            <span class="k">or</span> basis <span class="k">not in</span> declared):
+        <span class="k">raise</span> AppError(<span class="s">"INVALID_ARGUMENT"</span>, …)
+    <span class="k">return</span> (basis,
+            age_hours <span class="k">or</span> declared[basis][<span class="s">"age_hours"</span>])</div>
+
+<div class="step"><span class="n">2</span>The YAML has to agree with the code's constants</div>
+<div class="def sm"><span class="c"># tests/test_contract_coverage.py</span>
+<span class="k">def</span> <span class="f">test_one_definition_of_the_bases</span>(self):
+    declared = semantic.bases()
+    self.assertEqual(declared[<span class="s">"at_age"</span>][<span class="s">"age_hours"</span>],
+                     domain.DEFAULT_AGE_HOURS)
+    self.assertAlmostEqual(
+        declared[<span class="s">"at_age"</span>][<span class="s">"window_ratio"</span>],
+        domain.WINDOW_RATIO)
+    self.assertEqual(declared[<span class="s">"settled"</span>][<span class="s">"age_hours"</span>],
+                     domain.SETTLED_AGE_HOURS)
+    self.assertIn(declared[<span class="s">"default"</span>], domain.BASES)</div>
+<div class="ran">test_one_definition_of_the_bases ... <span class="ok">ok</span>
+test_semantic_models_name_real_tables_and_columns ... <span class="ok">ok</span>
+test_the_ontology_links_what_the_models_hold ... <span class="ok">ok</span></div>
+
+<p class="src">Code at content-engine <code>05ad96a</code> (docstrings and the error message trimmed, lines reflowed to fit). Test lines from <code>uv run python -m unittest tests.test_contract_coverage -v</code>, December 21, 2026; the file's other four tests are not shown.</p>
+</div></body></html>

@@ -1,0 +1,33 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/semantic-layer-ontology.png. Render: node assets/images/src/render-semantic-layer.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">content-engine · semantic/_ontology.yaml</p>
+<h1>The map an agent reads before it joins anything</h1>
+
+<div class="step"><span class="n">1</span>Eight entities</div>
+<div class="ent">
+<div class="n">repo</div><div>a public repository, newest snapshot</div>
+<div class="n">practice</div><div>an engineering practice in the reviewed catalog</div>
+<div class="n">evidence</div><div>one row showing a repo applies a practice</div>
+<div class="n">decision</div><div>a decision record</div>
+<div class="n">measurement</div><div>a stated measured result</div>
+<div class="n">control</div><div>enforcement in CI or code</div>
+<div class="n">post</div><div>a published LinkedIn post</div>
+<div class="n">theme</div><div>a label given to a post</div>
+</div>
+
+<div class="step"><span class="n">2</span>Eleven relationships; four of them</div>
+<ul class="rel">
+<li>practice → evidence <span class="card1">one_to_many</span><span class="via">via practice_id</span></li>
+<li>repo → evidence <span class="card1">one_to_many</span><span class="via">via repo</span></li>
+<li>post → evidence <span class="card1">many_to_many</span><span class="via">via a piece's claims cite excerpts; an excerpt of a repository file is the evidence row's path and lines</span></li>
+<li>post → theme <span class="card1">many_to_many</span><span class="via">via theme_assignment</span></li>
+</ul>
+
+<div class="path">
+<p class="lbl">Which posts used which practice?</p>
+<p>post → evidence → practice</p>
+</div>
+
+<p class="src">From <code>semantic/_ontology.yaml</code> 1.0.0 at content-engine <code>05ad96a</code>, December 21, 2026; descriptions shortened, keys and <code>via</code> lines as written. <code>test_the_ontology_links_what_the_models_hold</code> passed on that day.</p>
+</div></body></html>

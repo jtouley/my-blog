@@ -1,0 +1,37 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/semantic-layer-split.png. Render: node assets/images/src/render-semantic-layer.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">content-engine · one question, two bases</p>
+<h1>Same 50 posts, same database, two answers</h1>
+
+<p class="q">How did my LinkedIn posts do?</p>
+
+<div class="step"><span class="n">1</span>Before: each tool brought its own default</div>
+<div class="tool">
+<div class="hd"><span class="name">get_theme_review</span><span class="big">0</span></div>
+<p class="basis">basis at_age · 168 h · window 168–204 h</p>
+<p class="unit">measured posts</p>
+</div>
+<div class="term" style="margin-top:8px"><span class="err">No post has a snapshot at this basis and age
+(at_age, 168 hours).</span> <span class="ctx">Older history was first
+measured long after posting: compare it with
+basis 'settled'.</span></div>
+<div class="tool ok">
+<div class="hd"><span class="name">get_context</span><span class="big">35</span></div>
+<p class="basis">basis settled · latest snapshot ≥ 720 h</p>
+<p class="unit">measured posts</p>
+</div>
+
+<div class="step"><span class="n">2</span>After: one definition every tool reads</div>
+<div class="def"><span class="c"># semantic/post_metrics.yaml</span>
+<span class="k">bases:</span>
+  <span class="k">default:</span> settled
+  <span class="k">at_age:</span>  {age_hours: 168, window_ratio: 1.214…}
+  <span class="k">settled:</span> {age_hours: 720}</div>
+<div class="tool ok">
+<div class="hd"><span class="name">get_theme_review, no basis</span><span class="big">35</span></div>
+<p class="basis">reads default → basis settled · 720 h</p>
+</div>
+
+<p class="src">Real output, December 21, 2026: <code>get_theme_review</code> over the same 50 posts with <code>basis</code> at_age, then settled, then none given, content-engine <code>05ad96a</code>. The old defaults are the record in the spec addendum, C.6.3; the YAML is trimmed from the file at that commit.</p>
+</div></body></html>
