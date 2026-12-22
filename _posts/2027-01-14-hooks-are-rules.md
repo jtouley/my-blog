@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Rules in the Prompt Are Suggestions. Hooks Are Rules."
-date: 2027-01-15
+date: 2027-01-14
 description: "Past the branch-check warm-up: hooks that give an orchestrating agent read-only tools, rebuild its reviewers' prompts from pinned inputs, and refuse \"done\" without evidence, plus the exit codes that make a hook fail open."
 categories: data ai engineering
 image: https://jtouley.github.io/my-blog/assets/images/agent-gates-blocked.png
@@ -29,7 +29,7 @@ And here is what a real Claude Code session gets back when it tries to change on
 
 That's the warm-up. A branch check guards a single action, and a single action is the easy case. The harder question is what to gate once one agent becomes several: an orchestrator that hands work to subagents, the prompts it hands them, and the moment any of them says it's finished. Each of those is a place where an agent can talk its way to a green checkmark, and in my repositories each one has a hook that decides instead of the model.
 
-This is the first of three posts about gates a coding agent can't route around. Earlier this month I wrote about [keeping your test set away from your coding agent](https://jtouley.github.io/my-blog/data/ai/engineering/2027/01/05/your-coding-agent-has-read-your-test-set.html), and in December about [a gate in front of a pipeline-fixing agent's patches](https://jtouley.github.io/my-blog/data/ai/engineering/2026/12/22/i-gave-my-coffee-pipeline-a-medic.html). This series moves the gates onto the coding agent itself. The thread running through all three is that an agent optimizes for whatever check it's held to, so the check has to be one it can't edit, skip or argue with. Next come "Your Coding Agent Writes Tests That Pass. Mutation Testing Checks They'd Fail." on January 22 and "Ratchets: Quality Budgets That Only Move One Way" on January 29.
+This is the first of three posts about gates a coding agent can't route around. Earlier this month I wrote about [keeping your test set away from your coding agent]({% post_url 2027-01-05-your-coding-agent-has-read-your-test-set %}), and in December about [a gate in front of a pipeline-fixing agent's patches]({% post_url 2026-12-22-i-gave-my-coffee-pipeline-a-medic %}). This series moves the gates onto the coding agent itself. The thread running through all three is that an agent optimizes for whatever check it's held to, so the check has to be one it can't edit, skip or argue with. Next come "Your Coding Agent Writes Tests That Pass. Mutation Testing Checks They'd Fail." on Thursday, January 21 and "Ratchets: Quality Budgets That Only Move One Way" on January 28.
 
 Here is one refusal from each of the four gates, run on fixture inputs, before I walk through them.
 
