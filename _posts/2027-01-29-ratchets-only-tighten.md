@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Ratchets: Quality Budgets That Only Move One Way"
-date: 2027-03-02
+date: 2027-01-29
 description: "Quality floors that only tighten, checked by main's copy of the gate so a pull request can't loosen its own bar."
 categories: data ai engineering
 image: https://jtouley.github.io/my-blog/assets/images/ratchet-refusal.png
@@ -11,9 +11,9 @@ Nobody opens a pull request titled "lower the test bar," because the bar comes d
 
 A ratchet compares each quality number a change touches with main's and fails the change if one comes out worse. The reviewer stops asking whether an exception is reasonable and asks whether the change is weaker than what main has, and loosening anything takes a named exception someone can see in the diff.
 
-Once a coding agent opens your pull requests, what matters is where the ratchet runs from: an agent optimizes for green checks, and if the ratchet runs from the pull request's own checkout, the change being judged can edit the judge. In my health-data-registry project it runs from main's copy, and that's the part worth stealing.
+Once a coding agent opens your pull requests, what matters is where the ratchet runs from. If it runs from the pull request's own checkout, the change being judged can edit the judge. In my health-data-registry project it runs from main's copy, and that's the part worth stealing.
 
-*The last of three posts on gates a coding agent can't talk its way past. [Rules in the Prompt Are Suggestions. Hooks Are Rules.](https://jtouley.github.io/my-blog/data/ai/engineering/2027/02/16/hooks-are-rules.html) (February 16) gated what the agent does, and [Your Coding Agent Writes Tests That Pass. Mutation Testing Checks They'd Fail.](https://jtouley.github.io/my-blog/data/ai/engineering/2027/02/23/mutation-testing-agent-tests.html) (February 23) tested its tests. This one locks the bar.*
+*The last of three posts on gates a coding agent can't route around. [Rules in the Prompt Are Suggestions. Hooks Are Rules.](https://jtouley.github.io/my-blog/data/ai/engineering/2027/01/15/hooks-are-rules.html) (January 15) gated what the agent does, and [Your Coding Agent Writes Tests That Pass. Mutation Testing Checks They'd Fail.](https://jtouley.github.io/my-blog/data/ai/engineering/2027/01/22/mutation-testing-agent-tests.html) (January 22) tested its tests. This one locks the bar.*
 
 ## What the ratchet refuses
 
@@ -84,7 +84,7 @@ The first failure is the one that keeps the gate honest over time. A change to t
 
 ## The numbers it holds
 
-Three numbers in the registry only move one way. The coverage floor lives in the Makefile as `COV_FLOOR ?= 85`, and the required "CI result" check reads it with `make -s cov-floor` and fails the combined test shards under it. The mutation floor, `MUTATION_FLOOR ?= 70`, applies to a mutation run I start by hand and to `make mutate`; mutation testing gates no pull request in this repository. Both minimums are also constants inside `ratchet.py`, so a new file can't set a floor of its own below them. The third number is the count of allowed escape hatches, four lines at HEAD.
+Three numbers in the registry only move one way. The coverage floor lives in the Makefile as `COV_FLOOR ?= 85`, and the required "CI result" check reads it with `make -s cov-floor` and fails the combined test shards under it. The mutation floor, `MUTATION_FLOOR ?= 70`, applies to the hand-started mutation sweep from last week's post and to `make mutate`, and gates no pull request. Both minimums are also constants inside `ratchet.py`, so a new file can't set a floor of its own below them. The third number is the count of allowed escape hatches, four lines at HEAD.
 
 ![Table card titled "Three numbers a pull request can only hold or tighten", from health-data-registry main at b8db5d9. Row 1: coverage floor, COV_FLOOR, 85%, enforced by the required CI result check on every pull request; lowering it, or setting it under 85 in any file, fails the Trusted gate. Row 2: mutation floor, MUTATION_FLOOR, 70%, enforced by the mutation run and make mutate, marked optional and run by hand; lowering it, or setting it under 70 in any file, fails the Trusted gate. Row 3: escape hatches such as noqa, skips and "|| true", 4 lines, enforced by the Trusted gate on every pull request; a new one fails unless its exact line is in the allowlist. Footer: from health-data-registry at b8db5d9, December 22, 2026: Makefile lines 6 and 7, MINIMUM_COVERAGE and MINIMUM_MUTATION in src/health_data_registry/ratchet.py, the entries in .github/ratchet-allowlist.txt, and the triggers in ci.yml, mutation.yml and trusted-gate.yml.](https://jtouley.github.io/my-blog/assets/images/ratchet-budgets.png)
 
@@ -110,14 +110,14 @@ The Trusted gate found nothing that weakens main's checks.
 
 The exit code is 0, and the exception sits at the top of the summary where the review round reads it. The registry's tests check that every entry parses and has a comment above it. Two kinds of entry are stricter: one that lets a required check become conditional, or one that removes a pre-commit hook, counts only from main's copy of the allowlist, so it has to merge first in a pull request that changes nothing else.
 
-## Why it matters more with an agent
+## What agents' pull requests tried
 
-An agent working toward a green run makes exactly the exceptions a ratchet refuses, because each one is the shortest path to finishing. In the gate's December runs, agent-written pull requests drew a refusal for an `|| true` on a refresh step ([#1091](https://github.com/jtouley/health-data-registry/pull/1091)), for making a Python 3.13 test job that a required check waits on conditional ([#1085](https://github.com/jtouley/health-data-registry/pull/1085)), and for the SQL `noqa` above. Each looks reasonable inside its own diff, and the ratchet doesn't need to decide whether it is. It hands each one back as a line a person has to approve, with the approval already written out.
+In the gate's December runs, agent-written pull requests drew a refusal for an `|| true` on a refresh step ([#1091](https://github.com/jtouley/health-data-registry/pull/1091)), for making a Python 3.13 test job that a required check waits on conditional ([#1085](https://github.com/jtouley/health-data-registry/pull/1085)), and for the SQL `noqa` above. Each is a short path to a green run that looks reasonable inside its own diff, and the ratchet doesn't need to decide whether it is. It hands each one back as a line a person has to approve, with the approval already written out.
 
 ## What it can't do
 
 A ratchet locks in today's number, good or bad. Eighty-five percent is where the registry's floor sits, and the gate defends it without any opinion on whether it's the right number.
 
-It reads text, so it doesn't see a check weakened by logic: a test that asserts nothing, a step whose command becomes `true`, a comparison flipped inside a script. Mutation testing is the tool for the first of those. And main's copy only protects the gate until a change to the gate merges. After that, the next pull request is judged by the new gate, so the stand-alone rule makes such a change visible without making it impossible. An entry, once merged, also allows its line any number of times in that file until someone removes it.
+It reads text, so it doesn't see a check weakened by logic: a test that asserts nothing, a step whose command becomes `true`, a comparison flipped inside a script. Mutation testing, last week's subject, is the tool for the first of those. And main's copy only protects the gate until a change to the gate merges. After that, the next pull request is judged by the new gate, so the stand-alone rule makes such a change visible without making it impossible. An entry, once merged, also allows its line any number of times in that file until someone removes it.
 
 Main's copy at HEAD still says 85 and 70, and four lines in the allowlist are the only exceptions it knows about.
