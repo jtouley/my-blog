@@ -11,7 +11,7 @@ A spreadsheet that says `03/04/69` could mean 1969 or 2069, and the libraries th
 
 They would have passed without the rule, too. Polars' own pivot for two-digit years happens to match the stated default, so no test with a two-digit year ever depended on the new branch. Coverage had no way to see that, because the lines ran. The mutation pass on that branch saw it, and the next commit is titled "kill the century mutants." It added a test with years written in full, so that only the century rule could move them, and all 159 mutants of the three functions involved died.
 
-Here is that gap rebuilt on a scratch branch for this post, on December 22: the one test case that covers the stated default is dropped, and mutmut runs on the function again.
+Here is that gap rebuilt on a scratch branch for this post, on December 22: I dropped the one test case that covers the stated default and ran mutmut on the function again.
 
 ![Output card titled "Flip one comparison, and the suite still passes". Step 1: mutmut changes one character in date_expr, readings.py line 127, mutant 54: "pl.when(in_2000s & (year % 100 >= pivot))" becomes "pl.when(in_2000s & (year % 100 > pivot))". Step 2, with one test case dropped, an amber "survived" badge: "x_date_expr__mutmut_54: survived" and "54 of 67 mutants killed, 13 survived". Step 3, the case that kills it, a teal "killed" badge: pytest.param with century "pivot", expected years 2050, 2069, 1970, 1999, 2000, 2069, 1970, 1985, and id "stated_default", and the failure it produces against the mutant: "FAILED ...CenturyOnFourDigitYears... stated_default. At index 6 diff: datetime.date(2070, 6, 15) != datetime.date(1970, 6, 15)". Footer: real runs on December 22, 2026 (UTC), md_data_explorer at 4626dc7, mutmut 3.8.1; step 2 on a scratch branch that drops the stated_default case from tests/contracts/test_readings_edges.py, step 3 on main with mutant 54 applied by hand; on main all 67 mutants are killed.](https://jtouley.github.io/my-blog/assets/images/mutation-survivor.png)
 
@@ -23,11 +23,11 @@ Coverage reports which lines a test executed. Mutation testing edits those lines
 
 ## Mutate only the functions the branch changed
 
-Mutation testing has a reputation for being too slow to run on every change, and over a whole codebase it is. In md_data_explorer a whole-module run can take days, which is why mutation testing usually ends up in a nightly job. The per-change gate is `make mutation-changed`, and it never mutates more than the branch touched.
+Run over a whole codebase, mutation testing is too slow for every change, which is why it usually ends up in a nightly job. In md_data_explorer the per-change gate is `make mutation-changed`, and it never mutates more than the branch touched.
 
 `scripts/mutation_changed.py` reads `git diff -U0` against `origin/main` and finds every function or method whose span a hunk touches, counting from its first decorator and including lines the branch deleted from the base's copy. Each one becomes a mutmut pattern such as `clinical_analytics.contracts.readings.x_date_expr__mutmut_*`. A renamed module counts as entirely changed, since every mutant's name carries the module path. The script also hands mutmut a glob per function so its clean run picks only that function's tests; without one, mutmut runs the whole suite.
 
-To see what that costs, here it is run on December 22 against the latest merged pull request, #174, which added a sprawl ratchet, deleted dead code it found across eleven files and edited one function, `open_store_connection`. The script scoped the run to that function:
+To see what that costs, I ran it on December 22 against the latest merged pull request, #174, which added a sprawl ratchet, deleted dead code it found across eleven files and edited one function, `open_store_connection`. The script scoped the run to that function:
 
 ```text
 mutation-changed: PASS: 25/25 killed, 0 unkilled
@@ -90,10 +90,12 @@ The orchestrator had two review-and-fix rounds to bring that up. When they ran o
 
 ![Output card titled "The test review fails, and the orchestrator stops". Step 1, the R2 test review, an amber "finding" badge: "mutation_resilience 4, floor 7: 8 of 13 hand-made mutants survive", among them "day 28 never accepted" and "// 100 in list and totals". Step 2, two fix rounds later, a red "hard stop" badge: "review_fix_rounds (2) used; R2 test-benchmark still FAIL with open must-fix F06 (mutation resilience 4/7) and F01 (plan-stage DRY, likely addressed by conftest). Deferral needs a real ticket; none provided." Footer: run 20261021-k5-run1-cadence-core-sonnet, October 21, 2026, rows E-30 and E-35 of docs/evidence/2026-10-25-cadence-learnings/20261021-k5-run1-cadence-core-sonnet.md, harness-benchmark at d36df79; one run, and 4 is a score on a 1 to 10 scale.](https://jtouley.github.io/my-blog/assets/images/mutation-hard-stop.png)
 
-The "4/7" is a score of 4 against a floor of 7, not four of seven mutants, and it comes from one run, so it's evidence that the gate holds rather than a rate. With its tests below the floor, the agent couldn't declare the work done, and it couldn't defer the finding without a real ticket.
+The "4/7" is a score of 4 against a floor of 7, not four of seven mutants, and it comes from one run, so it shows the gate holding once and says nothing about how often it would. With its tests below the floor, the agent couldn't declare the work done, and it couldn't defer the finding without a real ticket.
 
 ## Where it falls short
 
-The first run on a fresh checkout costs minutes, and a pull request that touches many functions costs more than one that touches one; the runs here checked between 1.2 and 1.7 mutants a second on four workers. Equivalent mutants take judgment, and `# pragma: no mutate` is an escape hatch an agent could reach for too easily, which is why the reason has to be written on the line. A lot of what mutmut generates is noise on its own: two of the thirteen survivors in the demo only changed the string `"pivot"` in a comparison to `"XXpivotXX"` or `"PIVOT"`. They died with the same test as the rest, because all thirteen only mattered inside the one branch no test reached, and a cluster like that usually points at one missing test rather than thirteen. The gate in md_data_explorer depends on the builder running `done-check`, and the harness result is a single run.
+The first run on a fresh checkout costs minutes, and a pull request that touches many functions costs more than one that touches one; the runs here checked between 1.2 and 1.7 mutants a second on four workers.
 
-The test that kills mutant 54 is a list of eight dates, and the one doing the work is the seventh.
+Equivalent mutants take judgment, and `# pragma: no mutate` is an escape hatch an agent could reach for too easily, which is why the reason has to be written on the line. A lot of what mutmut generates is noise on its own: two of the thirteen survivors in the demo only changed the string `"pivot"` in a comparison to `"XXpivotXX"` or `"PIVOT"`. They died with the same test as the rest, because all thirteen only mattered inside the one branch no test reached, and a cluster like that usually points at one missing test rather than thirteen.
+
+The gate in md_data_explorer depends on the builder running `done-check`, and the harness result is a single run.
