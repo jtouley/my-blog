@@ -37,23 +37,27 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           files=$(git diff --name-only --diff-filter=AMR "$BASE" HEAD -- '_posts/*.md' | tr '\n' ' ')
-          # A change to the checks themselves runs them on every post, so a new error can't land on a published one.
+          # A change to the prose checks runs them on every post, so a new error can't land on a published one.
+          # Markdown lint stays on the changed posts: older posts were never lint-clean.
+          prose="$files"
           if ! git diff --quiet "$BASE" HEAD -- scripts/prose_check.py scripts/rules.json; then
-            files=$(ls _posts/*.md | tr '\n' ' ')
+            prose=$(ls _posts/*.md | tr '\n' ' ')
           fi
           echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "prose=$prose" >> "$GITHUB_OUTPUT"
           echo "Changed posts: ${files:-none}"
+          echo "Prose-checked posts: ${prose:-none}"
 
       - name: Set up Python
-        if: steps.posts.outputs.files != ''
+        if: steps.posts.outputs.prose != ''
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Prose checks
-        if: steps.posts.outputs.files != ''
+        if: steps.posts.outputs.prose != ''
         env:
-          FILES: ${{ steps.posts.outputs.files }}
+          FILES: ${{ steps.posts.outputs.prose }}
         run: python -I scripts/prose_check.py $FILES
 
       - name: Markdown lint
