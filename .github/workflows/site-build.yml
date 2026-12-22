@@ -1,0 +1,33 @@
+# Builds the site the way GitHub Pages does, on every pull request: the same action and github-pages gem the
+# "pages build and deployment" run uses, with future-dated posts left out (Pages' default). So a {% post_url %} to a
+# post that isn't merged, or to one dated after the post that links it, fails here instead of failing the deploy.
+# Two future-dated posts may link each other: neither is built until its day.
+name: Site build
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: site-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build with Jekyll, as Pages does
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./
+          destination: ./_site
+          future: false

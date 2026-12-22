@@ -2,6 +2,11 @@
 punchline finding in engine/domain/checks.py; keep the two in step).
 
 Errors (fail the build):
+    author_note      a note to the author left in the post: an HTML comment, "[?]", "[NEED: ...]", TODO, FIXME, TK
+                     or XXX (content-engine's buffer.check pattern, from scripts/rules.json)
+    image            an image the post references that isn't in the repository, an image with empty alt text, or a
+                     500px card (assets/images/<prefix>-*, with assets/images/src/<prefix>/) whose prefix is missing
+                     from the 500px selector list in assets/main.scss
     aphorism_closer  a tidy wrap-up line opening "Turns out", "The takeaway", "Sometimes the best X is" or
                      "At the end of the day"
     hashtag          any #Tag in the text
@@ -21,6 +26,10 @@ Warnings (shown on the pull request for a line edit):
     long_passage     a prose paragraph over 130 words (split it by topic, never into one-liners) or a sentence over
                      45 words (a comma chain)
     uniform_paragraphs  3 or more paragraphs in a row with the same sentence count (advice)
+    text_wall        more than 450 words of prose (headings included) with no image, video, code block or table
+    front_matter     a title over 60 characters, or no description
+    closing_shape    the post and the post before or after it by date both end on a caveat H2 ("What it doesn't
+                     do", "Where it falls short")
 Never fails:
     numbers          the volatile-number audit: every hardcoded count or threshold in the post's prose, inline code
                      included (`TYPE_OVER = 50`), dates, years, times and versions skipped, printed as a checklist to
@@ -28,12 +37,14 @@ Never fails:
 
 The narrator, owner_pronoun and numbers rules are the repo-backed post checks (Jason's addition, 2026-12-20, from an
 outside review of the control-plane post). The antithesis, stock_move, long_passage and uniform_paragraphs warnings
-mirror content-engine's line-edit flags (2026-12-22); their thresholds are catalog/prose_rubric.yaml's there, copied
-here because this script runs with no dependencies: change them there first.
+mirror content-engine's line-edit flags (2026-12-22). Their patterns and thresholds, and those of author_note,
+text_wall, front_matter and closing_shape, are read from scripts/rules.json, which content-engine's `engine
+blog-guides` generates: change them there, not here.
 
 Usage: python scripts/prose_check.py FILE.md [...]   Prints GitHub annotations; exits 1 on any error.
 """
 
+import json
 import os
 import re
 import sys
@@ -63,32 +74,32 @@ SENTENCE = re.compile(r"[^.!?]+(?:[.!?]+[\"')\]\u201d]*|$)")
 BLANK = [re.compile(p, re.S) for p in (r"`[^`\n]*`", r"\{%.*?%\}", r"\{\{.*?\}\}", r"https?://[^\s)>\]]+",
                                        r"\]\([^)]*\)", r"<[^>]+>")]
 PUNCH_WORDS, CLIPPED_WORDS, DENIAL_WORDS = 14, 8, 8
-# content-engine catalog/prose_rubric.yaml (keep in step)
-PARAGRAPH_WORDS, SENTENCE_WORDS, ANTITHESIS_WORDS, UNIFORM_RUN = 130, 45, 16, 3
-STOCK_MOVES = dict(   # content-engine engine/domain/checks.py STOCK_MOVES (keep in step)
-    copula_dodge=(re.compile(r"\b(?:serves?|served|serving|stands?|stood) as (?:a|an|the)\b", re.I),
-                  'Copula avoidance ("serves as", "stands as"): say what it is with is, are or has.'),
-    trailing_clause=(re.compile(r"(?:\S+\s+){4,}\S+, (?:highlighting|underscoring|emphasizing|showcasing|reflecting|"
-                                r"signaling|cementing|reinforcing|illustrating|demonstrating|paving the way|solidifying|"
-                                r"fostering)\b", re.I),
-                     "A trailing -ing clause that comments on the sentence: cut it, or give its point a sentence of its "
-                     "own with a doer and a fact."),
-    staged_candor=(re.compile(r"\b(?:let['\u2019]s be (?:honest|real)|here['\u2019]s the (?:uncomfortable|hard|ugly|simple|"
-                              r"honest|brutal) truth|the (?:uncomfortable|hard|ugly|brutal) truth is|truth be told)\b", re.I),
-                   "Narrated candor: cut the announcement and say the thing."),
-    hedge=(re.compile(r"\bit(?:['\u2019]s| is) (?:important|worth|crucial) (?:to note|noting|mentioning|pointing out)\b|"
-                      r"\bneedless to say\b|\bit goes without saying\b", re.I),
-           "Hedging filler: cut it and start with the point."),
-    vague_authority=(re.compile(r"\b(?:studies|research|experts|surveys) (?:show|shows|suggest|suggests|agree|say)\b|"
-                                r"\bindustry leaders\b|\bit is (?:widely|generally|commonly) (?:known|accepted|believed)\b|"
-                                r"\bmany (?:experts|developers|engineers|leaders) (?:say|agree|believe)\b", re.I),
-                     "An unattributed generality: name the source, or cut the claim. Never invent one."),
-)
-ANTITHESIS = re.compile(r"(?:, not|\brather than) (?!only\b|yet\b|just\b|even\b|always\b|because\b|necessarily\b)"
-                        r"[^,;:!?]{1,40}[.!?][\"'\u201d\u2019*_)]*$", re.I)
-AGENTLESS = re.compile(r"\b(?:was|were)\s+(?:\w+ly\s+)?(?:asked|run|rerun|re-run|tried|tested|prompted|told|merged|pushed|"
-                       r"committed|reverted|deployed|shipped|switched|rolled back|turned (?:on|off))\b(?!\s+by\b)|"
-                       r"\bthe fix went in\b", re.I)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _rules():
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules.json"), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def _compiled(entry):
+    flags = 0
+    for name in entry["flags"]:
+        flags |= getattr(re, name)
+    return re.compile(entry["pattern"], flags)
+
+
+RULES = _rules()     # generated by content-engine (engine blog-guides); edit there
+LIMITS = RULES["thresholds"]
+PARAGRAPH_WORDS, SENTENCE_WORDS = LIMITS["paragraph_words"], LIMITS["sentence_words"]
+ANTITHESIS_WORDS, UNIFORM_RUN = LIMITS["antithesis_words"], LIMITS["uniform_run"]
+STOCK_MOVES = {rule: (_compiled(entry), entry["fix"]) for rule, entry in RULES["stock_moves"].items()}
+ANTITHESIS, AGENTLESS = _compiled(RULES["antithesis"]), _compiled(RULES["agentless_passive"])
+AUTHOR_NOTE = _compiled(RULES["author_note"])
+CAVEAT = re.compile(RULES["caveat_heading"])
+IMAGE_MD = re.compile(r"!\[([^\]]*)\]\(\s*<?([^)\s>]+)")
+IMAGE_TAG = re.compile(r"<(img|video|source)\b([^>]*)>", re.I)
+ATTR = re.compile(r"""\b(src|alt|poster)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
 
 
 def paragraphs(text):
@@ -238,6 +249,164 @@ def _adjacent(lines, a, b):
     return bool(gaps) and all(not line.strip() for line in between[gaps[0]:])
 
 
+# --- file-level checks: author notes, images, front matter, text walls, the closing section ------------------------
+
+def front_matter(text):
+    """({key: value} of the front matter's top-level scalar lines, the body, the body's first line number)."""
+    lines = text.split("\n")
+    if not lines or lines[0].strip() != "---":
+        return {}, text, 1
+    end = next((i for i, line in enumerate(lines[1:], 1) if line.strip() == "---"), None)
+    if end is None:
+        return {}, text, 1
+    meta = {}
+    for line in lines[1:end]:
+        m = re.match(r"^([A-Za-z_][\w-]*):\s*(.*)$", line)
+        if m:
+            meta[m.group(1)] = m.group(2).strip().strip("\"'")
+    return meta, "\n".join(lines[end + 1:]), end + 2
+
+
+def line_of(text, at):
+    return text.count("\n", 0, at) + 1
+
+
+def author_notes(text):
+    return [(line_of(text, m.start()), "author_note", " ".join(m.group(0).split())[:120],
+             "A note to the author is still in the post: resolve it, or move the question to the pull request.")
+            for m in AUTHOR_NOTE.finditer(text)]
+
+
+def local_asset(src):
+    """The repository path of an image URL that points into this site's assets/, or None (an outside image)."""
+    src = re.sub(r"\{\{[^}]*\}\}", "", src).split("?")[0].split("#")[0]
+    if "/assets/" not in "/" + src.lstrip("/"):
+        return None
+    if src.startswith("http") and "jtouley.github.io" not in src:
+        return None
+    return "assets/" + ("/" + src.lstrip("/")).split("/assets/", 1)[1]
+
+
+def images(text):
+    """[(line, src, alt or None)] for every Markdown image and <img>/<video>/<source> tag. alt is None for video."""
+    out = [(line_of(text, m.start()), m.group(2), m.group(1)) for m in IMAGE_MD.finditer(text)]
+    for m in IMAGE_TAG.finditer(text):
+        attrs = {a.group(1).lower(): a.group(2) if a.group(2) is not None else a.group(3) for a in ATTR.finditer(m.group(2))}
+        for key in ("src", "poster"):
+            if attrs.get(key):
+                alt = attrs.get("alt", "") if m.group(1).lower() == "img" and key == "src" else None
+                out.append((line_of(text, m.start()), attrs[key], alt))
+    return out
+
+
+def card_prefixes(root):
+    src = os.path.join(root, "assets", "images", "src")
+    return sorted(d for d in os.listdir(src) if os.path.isdir(os.path.join(src, d))) if os.path.isdir(src) else []
+
+
+def image_errors(text, root=ROOT):
+    errors, prefixes = [], card_prefixes(root)
+    try:
+        with open(os.path.join(root, "assets", "main.scss"), encoding="utf-8") as handle:
+            scss = handle.read()
+    except OSError:
+        scss = ""
+    for line, src, alt in images(text):
+        if alt is not None and not alt.strip():
+            errors.append((line, "image", src, "Give the image alt text that says what it shows."))
+        path = local_asset(src)
+        if path is None:
+            continue
+        if not os.path.isfile(os.path.join(root, path)):
+            errors.append((line, "image", src, f"The image isn't in the repository: add {path}, or fix the path."))
+        name = os.path.basename(path)
+        for prefix in prefixes:
+            if name.startswith(prefix + "-") and f'img[src*="/{prefix}-"]' not in scss:
+                errors.append((line, "image", src, f"A {RULES['card_width']}px card: add .post-content "
+                               f'img[src*="/{prefix}-"] to the {RULES["card_width"]}px selector list in assets/main.scss.'))
+    return errors
+
+
+def text_walls(body, first_line):
+    """Warnings for each stretch of prose (headings included) over the text-wall ceiling with no image, video, code
+    block or table in it: content-engine's rate_visuals ceiling."""
+    most, out, words, start, fenced = LIMITS["text_wall_words"], [], 0, None, False
+    for number, line in enumerate(body.split("\n"), first_line):
+        stripped = line.strip()
+        anchor = stripped.startswith(("```", "~~~", "|", "![", "<img", "<video", "<figure", "<picture"))
+        if stripped.startswith(("```", "~~~")):
+            fenced = not fenced
+        if anchor or fenced:
+            if words > most:
+                out.append((start, "text_wall", f"{words} words from line {start}", f"{words} words of prose with no "
+                            f"figure, code block or table (the ceiling is {most}): add a visual that proves a point, "
+                            "if one fits, or tighten."))
+            words, start = 0, None
+            continue
+        count = len(plain(stripped).split())
+        if count:
+            words += count
+            start = start or number
+    if words > most:
+        out.append((start, "text_wall", f"{words} words from line {start}", f"{words} words of prose with no figure, "
+                    f"code block or table (the ceiling is {most}): add a visual that proves a point, if one fits, or "
+                    "tighten."))
+    return out
+
+
+def front_matter_warnings(meta):
+    out, most = [], LIMITS["title_chars"]
+    title = meta.get("title", "")
+    if len(title) > most:
+        out.append((1, "front_matter", title, f"The title runs {len(title)} characters; keep it to {most} or fewer."))
+    if not meta.get("description"):
+        out.append((1, "front_matter", "description", "Add a description: it's the preview text on the blog, "
+                    "Substack and LinkedIn."))
+    return out
+
+
+def last_h2(text):
+    found = re.findall(r"(?m)^##\s+(.+?)\s*#*\s*$", re.sub(r"(?ms)^```.*?^```", "", text))
+    return found[-1] if found else None
+
+
+def neighbours(path):
+    """The posts just before and after path in its folder, by date (front matter date, else the file name's)."""
+    folder = os.path.dirname(os.path.abspath(path))
+
+    def when(name):
+        with open(os.path.join(folder, name), encoding="utf-8") as handle:
+            meta = front_matter(handle.read())[0]
+        return (meta.get("date") or name)[:10], name
+    posts = sorted(when(n) for n in os.listdir(folder) if n.endswith((".md", ".markdown")))
+    names = [n for _, n in posts]
+    at = names.index(os.path.basename(path)) if os.path.basename(path) in names else -1
+    return [os.path.join(folder, names[i]) for i in (at - 1, at + 1) if at >= 0 and 0 <= i < len(names)]
+
+
+def closing_shape(path, text):
+    mine = last_h2(text)
+    if not mine or not CAVEAT.search(mine):
+        return []
+    out = []
+    for other in neighbours(path):
+        with open(other, encoding="utf-8") as handle:
+            theirs = last_h2(handle.read())
+        if theirs and CAVEAT.search(theirs):
+            out.append((1, "closing_shape", f"{mine} | {os.path.basename(other)}: {theirs}", "This post and its "
+                        "neighbour both end on a caveat H2. Say what it doesn't do where it matters, but vary where and "
+                        "how across the series."))
+    return out
+
+
+def file_checks(path, text):
+    """(errors, warnings) of the file-level checks."""
+    meta, body, first = front_matter(text)
+    errors = author_notes(text) + image_errors(text)
+    warnings = text_walls(body, first) + front_matter_warnings(meta) + closing_shape(path, text)
+    return errors, warnings
+
+
 def escape(text):
     return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
@@ -255,6 +424,8 @@ def main(paths):
     for path in paths:
         text = open(path, encoding="utf-8").read()
         errors, warnings = check(text)
+        more_errors, more_warnings = file_checks(path, text)
+        errors, warnings = more_errors + errors, warnings + more_warnings
         for level, found in (("error", errors), ("warning", warnings)):
             for number, rule, passage, fix in found:
                 print(f"::{level} file={path},line={number},title={rule}::{escape(fix + ' ' + repr(passage[:160]))}")

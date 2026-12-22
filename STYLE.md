@@ -1,4 +1,4 @@
-<!-- Generated from content-engine (skills/write-with-engine/SKILL.md, craft.md, style.md, catalog/brand.yaml, catalog/prose_rubric.yaml, catalog/blog/); edit there, not here. -->
+<!-- Generated from content-engine (skills/write-with-engine/SKILL.md, craft.md, style.md, catalog/brand.yaml, catalog/prose_rubric.yaml, catalog/visuals_rubric.yaml, catalog/blog/); edit there, not here. -->
 # Style
 
 How posts on this blog are written. A positive spec: what a post does, not a list of words it may not use.
