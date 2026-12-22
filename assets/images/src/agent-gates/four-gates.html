@@ -1,0 +1,35 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/agent-gates-four-gates.png. Render: node assets/images/src/render-agent-gates.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">Gates a coding agent can't talk past</p>
+<h1>Four gates, four refusals</h1>
+
+<div class="gate"><p class="hd"><span class="k">1 · Action</span>block-main-edits.sh <span class="badge b-red">exit 2</span></p>
+<p class="where">md_data_explorer @ 4626dc7</p>
+<p class="in">A <code>PreToolUse</code> Edit while on <code>main</code></p>
+<div class="term"><span class="err">🚫 Cannot edit files on 'main' branch.</span></div></div>
+
+<div class="gate"><p class="hd"><span class="k">2 · Orchestrator</span>guard.py <span class="badge b-red">deny</span></p>
+<p class="where">cadence-orchestrator @ e2002ec</p>
+<p class="in">The main thread runs <code>git status &amp;&amp; pytest -q</code></p>
+<div class="term"><span class="err">the main thread doesn't do core work</span>
+(Bash: `pytest` is not on the read-only list).
+Delegate it to a subagent …</div></div>
+
+<div class="gate"><p class="hd"><span class="k">3 · Handoff</span>guard_subagent_handoff.py <span class="badge b-red">deny</span></p>
+<p class="where">cadence-core @ 37fd94b</p>
+<p class="in">A <code>/plan-review</code> call before any plan exists</p>
+<div class="term"><span class="err">BLOCKED: unsafe peer handoff.</span>
+P3 needs plan … Block P1 (plan-create)
+writes it.</div></div>
+
+<div class="gate"><p class="hd"><span class="k">4 · Exit</span>tasks_check.py via the shim <span class="badge b-red">exit 2</span></p>
+<p class="where">cadence-orchestrator @ e2002ec</p>
+<p class="in">A subagent writes a <code>done</code> task with nothing else</p>
+<div class="term"><span class="err">done without evidence</span>
+<span class="err">done without a left_out list</span>
+<span class="err">done without left_out_accepted_by</span>
+<span class="err">done without doc_sha</span></div></div>
+
+<p class="src">Real outputs, December 22, 2026 (UTC), on fixture inputs in scratch copies of each repository at the commit shown. Gate 2: <code>guard.py</code> on normalized input. Gate 3: the hook with <code>--host claude</code>, enforce mode, through cadence-core's own pytest fixtures. Gate 4: <code>adapters/claude/shim.py</code> on a PreToolUse Write with <code>agent_id</code> set. Messages trimmed with “…”.</p>
+</div></body></html>

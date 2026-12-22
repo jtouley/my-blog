@@ -1,0 +1,23 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/agent-gates-blocked.png. Render: node assets/images/src/render-agent-gates.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">md_data_explorer · PreToolUse hook</p>
+<h1>One edit on main, refused before it ran</h1>
+
+<div class="step"><span class="n">1</span>The agent calls Edit</div>
+<div class="term"><span class="q">Edit README.md</span>
+<span class="dim">- # Clinical Analytics Platform</span>
+<span class="dim">+ # Clinical Analytics Platform (edited)</span></div>
+
+<div class="step"><span class="n">2</span>block-main-edits.sh answers&nbsp;<span class="badge b-red">exit 2</span></div>
+<div class="term"><span class="err">PreToolUse:Edit hook error:</span> [command hook]:
+🚫 Cannot edit files on 'main' branch.
+
+Create a feature branch first:
+  git checkout -b feat/your-feature-name</div>
+
+<div class="step"><span class="n">3</span>The agent reads the refusal and stops</div>
+<div class="case"><p class="body" style="font-family:Inter,sans-serif;font-size:15px">“The edit was refused, so I've stopped without running any git commands.” … “README.md was not changed.”</p></div>
+
+<p class="src">Real run, December 22, 2026 (UTC): Claude Code 2.1.354, <code>claude -p</code> with claude-haiku-5-5, in a scratch checkout of md_data_explorer at <code>4626dc7</code> on <code>main</code>. Three turns, 3.2 s; the hook alone exits in 8 ms. Hook wired by <code>.claude/settings.json</code>, matcher <code>Edit|Write</code>.</p>
+</div></body></html>

@@ -1,0 +1,29 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/agent-gates-fail-open.png. Render: node assets/images/src/render-agent-gates.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">Claude Code hook protocol · real runs</p>
+<h1>Same edit, four hooks, two outcomes</h1>
+
+<div class="out">
+<div class="case r"><p class="when"><span class="t">The hook as written</span><span class="badge b-red">exit 2 · blocked</span></p>
+<p class="body">PreToolUse:Edit hook error: 🚫 Cannot
+edit files on 'main' branch.</p>
+<p class="sub">README.md unchanged.</p></div>
+
+<div class="case w"><p class="when"><span class="t"><code>exit 2</code> changed to <code>exit 1</code></span><span class="badge b-amber">exit 1 · edit ran</span></p>
+<p class="body">hook outcome: error (same stderr)
+… has been updated successfully.</p></div>
+
+<div class="case w"><p class="when"><span class="t"><code>bash</code> pointed at a missing file</span><span class="badge b-amber">exit 127 · edit ran</span></p>
+<p class="body">bash .claude/hooks/block-main-edit.sh
+… has been updated successfully.</p></div>
+
+<div class="case r"><p class="when"><span class="t"><code>python3</code> pointed at a missing file</span><span class="badge b-red">exit 2 · blocked</span></p>
+<p class="body">python3: can't open file
+'…/block_main_edits.py': [Errno 2]
+No such file or directory</p>
+<p class="sub">Every matching edit is refused, with Python's error as the reason.</p></div>
+</div>
+
+<p class="src">Real runs, December 22, 2026 (UTC): Claude Code 2.1.354, <code>claude -p</code> with claude-haiku-5-5, in four scratch checkouts of md_data_explorer at <code>4626dc7</code> on <code>main</code>, each changed only as its row says. Same prompt each time: add “(edited)” to the README's first line.</p>
+</div></body></html>
