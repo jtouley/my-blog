@@ -1,5 +1,5 @@
 {
-  "generated": "Generated from content-engine (engine/domain/checks.py, engine/repos.py, catalog/prose_rubric.yaml, catalog/visuals_rubric.yaml, catalog/calendar_rubric.yaml, skills/write-with-engine/SKILL.md) by engine blog-guides; edit there, not here.",
+  "generated": "Generated from content-engine (engine/domain/checks.py, engine/repos.py, config.json, catalog/prose_rubric.yaml, catalog/visuals_rubric.yaml, catalog/calendar_rubric.yaml, skills/write-with-engine/SKILL.md) by engine blog-guides; edit there, not here.",
   "author_note": {
     "pattern": "<!--.*?-->|\\[\\?[^\\]]*\\]?|\\[NEED\\b[^\\]]*\\]?|\\b(TODO|FIXME|TK|XXX)\\b",
     "flags": [
@@ -88,7 +88,58 @@
       "pattern": "[0-9a-f]{7,40}\\^?",
       "flags": []
     },
+    "fence": {
+      "pattern": "(?ms)^[ \\t]*(```|~~~).*?^[ \\t]*\\1[^\\n]*$",
+      "flags": [
+        "S",
+        "M"
+      ]
+    },
+    "sentence": {
+      "pattern": "(?<=[.!?])\\s+|\\n\\s*\\n",
+      "flags": []
+    },
+    "quoted": {
+      "pattern": "\\\"[^\\\"\\n]{0,200}\\\"|“[^”\\n]{0,200}”|'[^'\\n]{0,60}'",
+      "flags": []
+    },
+    "call_args": {
+      "pattern": "\\([^()]*\\)",
+      "flags": []
+    },
+    "placeholder": {
+      "pattern": "<[^<>]*>|…|\\.\\.\\.|\\*|XX\\w*XX",
+      "flags": []
+    },
+    "name_shape": {
+      "pattern": "[\\w.@/:=+-]+(?: [\\w.@/:=+-]+){0,2}",
+      "flags": []
+    },
+    "nonexistent": {
+      "pattern": "\\b(?:doesn['’]t|does not|didn['’]t|isn['’]t|is not|no longer) (?:exist|there)\\b",
+      "flags": [
+        "I"
+      ]
+    },
+    "hypothetical": {
+      "pattern": "\\b(?:a single|a hypothetical|something like|imagine an?)\\s*$",
+      "flags": [
+        "I"
+      ]
+    },
     "ticked_words": 3,
-    "adr_file": "(?im)(^|/)(adr[-_ ]?0*{n}\\b[^/\\n]*\\.md$|(adr|adrs|decisions)/0*{n}-[^/\\n]*\\.md$)"
+    "adr_file": "(?im)(^|/)(adr[-_ ]?0*{n}\\b[^/\\n]*\\.md$|(adr|adrs|decisions)/0*{n}-[^/\\n]*\\.md$)",
+    "public_repos": [
+      "jtouley/QuantFlux",
+      "jtouley/cadence-core",
+      "jtouley/cadence-orchestrator",
+      "jtouley/coffee-data-tracker",
+      "jtouley/harness-benchmark",
+      "jtouley/health-data-registry",
+      "jtouley/md_data_explorer"
+    ],
+    "private_repos": [
+      "content-engine"
+    ]
   }
 }
