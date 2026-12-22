@@ -27,7 +27,7 @@ Mutation testing has a reputation for being too slow to run on every change, and
 
 `scripts/mutation_changed.py` reads `git diff -U0` against `origin/main` and finds every function or method whose span a hunk touches, counting from its first decorator and including lines the branch deleted from the base's copy. Each one becomes a mutmut pattern such as `clinical_analytics.contracts.readings.x_date_expr__mutmut_*`. A renamed module counts as entirely changed, since every mutant's name carries the module path. The script also hands mutmut a glob per function so its clean run picks only that function's tests; without one, mutmut runs the whole suite.
 
-To see what that costs, here it is run on December 22 against the latest merged pull request, #174, which deleted dead code across eleven files and edited one function, `open_store_connection`. The script scoped the run to that function alone:
+To see what that costs, here it is run on December 22 against the latest merged pull request, #174, which added a sprawl ratchet, deleted dead code it found across eleven files and edited one function, `open_store_connection`. The script scoped the run to that function:
 
 ```text
 mutation-changed: PASS: 25/25 killed, 0 unkilled
@@ -50,7 +50,7 @@ That's deliberate. Only killed, timeout, suspicious and caught-by-type-check cou
 
 ## Done means the changed code's mutants are dead
 
-`make done-check` is md_data_explorer's definition of done before review. It runs `check-fast`, `test-fast`, `mutation-changed` and `pr-size` in that order, keeps going after a failure so the summary is complete, and prints a block for the pull request. Here is the block from the December 22 run on #174, which took 8 minutes 14 seconds on a fresh checkout:
+`make done-check` is md_data_explorer's definition of done before review. It runs `check-fast`, `test-fast`, `mutation-changed` and `pr-size` in that order, keeps going after a failure so the summary is complete, and prints a block for the pull request. Here is the block from the December 22 run on #174, which took 8 minutes 14 seconds on a fresh checkout. Most of the 1,001 added lines it counts are the sprawl checker and the baseline files it compares against, and #174 added no skip marks, so the 26 skips are ones the suite already had:
 
 ```text
 ### make done-check
