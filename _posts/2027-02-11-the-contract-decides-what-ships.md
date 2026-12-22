@@ -118,12 +118,14 @@ releases/run_date=2026-10-19/build=20261222T042623-f64b12/mart_new_arrivals.parq
 Serving is a pointer move. `serve` copies a passing release into `marts/`, which the app, the MCP server and dataset readers use, records which release that is in `marts/release.parquet`, and appends a row to `serving_log` with the reason, the actor and the release it replaced. It refuses a build that failed. A failed build never gets that far, so the previous release stays served without anyone doing anything, which is the automatic rollback. `coffeedata rollback --to <build>` serves an earlier passing release by hand, and `coffeedata build-diff` compares any two builds down to the coffee. For the refused build in the card, the diff named the failing test, the two stores that went from 20 coffees to 0, and the 40 coffees that would have left. Here is part of that diff, trimmed and with short entries joined onto one line:
 
 ```json
+{
  "old": "20261222T042623-f64b12",
  "new": "20261222T042700-681897",
  "new_passed": false,
  "failing": ["test.coffeedata.catalog_volume_vs_last_build"],
  "tests": {"test.coffeedata.catalog_volume_vs_last_build": "pass -> fail"},
  "coffees": {"coffees_new": 0, "coffees_gone": 40, "delisted": 0, "relisted": 0}
+}
 ```
 
 ## A Hugging Face dataset as the floor
@@ -158,7 +160,7 @@ concurrency:
 
 That's the right size for one person's weekly batch and the wrong size for a team writing all day.
 
-A Hugging Face dataset isn't a database. There are no transactions across datasets, so deleting one person's data on request is one commit per dataset, and the main and photo datasets' version history still holds the old commits, and the privacy policy says so. DuckDB fails on a glob over a folder the dataset doesn't have yet, so the dbt macro reads only the folders the remote has. Every read and write crosses the network and can be rate limited, which is why publishes retry and ingest checkpoints every 200 roasters. A private dataset is still on someone else's infrastructure, and access to it comes down to a token.
+A Hugging Face dataset isn't a database. There are no transactions across datasets, so deleting one person's data on request is one commit per dataset, and the main and photo datasets' version history still holds the old commits. The privacy policy says so. DuckDB fails on a glob over a folder the dataset doesn't have yet, so the dbt macro reads only the folders the remote has. Every read and write crosses the network and can be rate limited, which is why publishes retry and ingest checkpoints every 200 roasters. A private dataset is still on someone else's infrastructure, and access to it comes down to a token.
 
 The contract check also runs in one direction. Every rule must name a test that exists, but the contract test doesn't flag a dbt test that no rule names, and nothing compares a rule's severity with its test's configured severity. They agree today. And all of it guards one-person projects: the gate has refused demonstrations, not a real week.
 
