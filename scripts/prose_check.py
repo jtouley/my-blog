@@ -30,6 +30,11 @@ Warnings (shown on the pull request for a line edit):
     front_matter     a title over 60 characters, or no description
     closing_shape    the post and the post before or after it by date both end on a caveat H2 ("What it doesn't
                      do", "Where it falls short")
+    repo_drift       a code name the post uses (a backticked span, a snake_case name, a decision-record number) that
+                     no public jtouley repository the post links holds at HEAD now, as text or as a file or folder;
+                     commit ids pass. content-engine's repos.drift.
+                     It clones each linked repository (shallow, public only) and runs only when the post links one;
+                     PROSE_CHECK_REPOS=0 skips it
 Never fails:
     numbers          the volatile-number audit: every hardcoded count or threshold in the post's prose, inline code
                      included (`TYPE_OVER = 50`), dates, years, times and versions skipped, printed as a checklist to
@@ -47,7 +52,9 @@ Usage: python scripts/prose_check.py FILE.md [...]   Prints GitHub annotations; 
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 APHORISM = re.compile(r"^[*_>\s]*(turns out\b|the takeaway\b|sometimes the best \w+(?: \w+)? is\b|"
                       r"at the end of the day\b)", re.I)
@@ -97,6 +104,10 @@ STOCK_MOVES = {rule: (_compiled(entry), entry["fix"]) for rule, entry in RULES["
 ANTITHESIS, AGENTLESS = _compiled(RULES["antithesis"]), _compiled(RULES["agentless_passive"])
 AUTHOR_NOTE = _compiled(RULES["author_note"])
 CAVEAT = re.compile(RULES["caveat_heading"])
+DRIFT = RULES["repo_drift"]
+TICKED, SNAKE = _compiled(DRIFT["ticked"]), _compiled(DRIFT["snake"])
+ADR, DRIFT_LINK, COMMIT = _compiled(DRIFT["adr"]), _compiled(DRIFT["link"]), _compiled(DRIFT["commit"])
+GITHUB_REPO = re.compile(r"https://github\.com/jtouley/([A-Za-z0-9_.-]+?)(?:\.git)?(?=[/)#?\s\"'>\]]|$)")
 IMAGE_MD = re.compile(r"!\[([^\]]*)\]\(\s*<?([^)\s>]+)")
 IMAGE_TAG = re.compile(r"<(img|video|source)\b([^>]*)>", re.I)
 ATTR = re.compile(r"""\b(src|alt|poster)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
@@ -399,11 +410,76 @@ def closing_shape(path, text):
     return out
 
 
+_CLONES = {}
+
+
+def cited_repos(text):
+    """The public jtouley repositories the post links, this blog aside."""
+    return sorted({m.group(1) for m in GITHUB_REPO.finditer(text)} - {"my-blog"})
+
+
+def clone(name):
+    """A shallow clone of github.com/jtouley/<name> at HEAD, or None (private, missing, or no network)."""
+    if name not in _CLONES:
+        folder = os.path.join(tempfile.mkdtemp(prefix="prose-check-"), name)
+        done = subprocess.run(["git", "clone", "--quiet", "--depth", "1", f"https://github.com/jtouley/{name}", folder],
+                              capture_output=True, env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+        _CLONES[name] = folder if done.returncode == 0 else None
+    return _CLONES[name]
+
+
+def git(folder, *args):
+    return subprocess.run(["git", "-C", folder, *args], capture_output=True, text=True)
+
+
+def named(body):
+    """content-engine's repos.named: backticked spans, snake_case identifiers and decision-record numbers."""
+    text = DRIFT_LINK.sub("]", body)
+    found = {m.strip() for m in TICKED.findall(text) if len(m.split()) <= DRIFT["ticked_words"]}
+    found |= set(SNAKE.findall(TICKED.sub(" ", text)))
+    return sorted(found), sorted({int(n) for n in ADR.findall(text)})
+
+
+def is_path(name, paths):
+    """content-engine's repos.is_path: a file or folder in the repositories."""
+    name = name.strip().rstrip("/")
+    return bool(name) and any(p == name or p.endswith("/" + name) or p.startswith(name + "/") or
+                              f"/{name}/" in f"/{p}" for p in paths)
+
+
+def repo_drift(body, first_line):
+    """content-engine's repos.drift against the repositories the post links: each name must appear in one of their
+    files at HEAD, and each decision-record number must be a file there."""
+    repos = cited_repos(body)
+    if not repos or os.environ.get("PROSE_CHECK_REPOS") == "0":
+        return []
+    clones = [c for c in map(clone, repos) if c]
+    if not clones:
+        return []
+    names, numbers = named(body)
+    listed = "\n".join(git(c, "ls-files").stdout for c in clones)
+    paths = listed.split()
+    out, where = [], ", ".join(os.path.basename(c) for c in clones)
+    for name in names:
+        if name in repos or COMMIT.fullmatch(name) or is_path(name, paths) or \
+                any(git(c, "grep", "-qF", "--", name).returncode == 0 for c in clones):
+            continue
+        at = body.find(name)
+        out.append((first_line + body.count("\n", 0, max(at, 0)), "repo_drift", name, f"`{name}` isn't in {where} at "
+                    "HEAD: check the current code, or say it in plain words."))
+    for n in numbers:
+        if not re.search(DRIFT["adr_file"].replace("{n}", str(n)), listed):
+            out.append((first_line, "repo_drift", f"decision record {n}", f"Cites decision record {n}, which {where} "
+                        "doesn't hold at HEAD."))
+    return out
+
+
 def file_checks(path, text):
     """(errors, warnings) of the file-level checks."""
     meta, body, first = front_matter(text)
     errors = author_notes(text) + image_errors(text)
-    warnings = text_walls(body, first) + front_matter_warnings(meta) + closing_shape(path, text)
+    warnings = text_walls(body, first) + front_matter_warnings(meta) + closing_shape(path, text) + \
+        repo_drift(body, first)
     return errors, warnings
 
 
