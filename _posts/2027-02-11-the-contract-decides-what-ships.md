@@ -25,11 +25,11 @@ The raw tables have contracts too. Each internal ODCS contract under `contracts/
 
 The files don't live on a server. The lake's URL is `hf://datasets/<owner>/<name>`, and a dbt macro turns each lake table into a `read_parquet` over globs on that URL, so DuckDB reads the dataset in place. A fresh runner needs a token and the code; it doesn't need a copy of anything.
 
-![Four-step card titled "From raw files to a served release, on one Hugging Face dataset". Step 1, raw lands untouched: every ingest adds Parquet files under snapshots/, fetches/ and run_manifests/, partitioned by run date and batch, never rewritten. Step 2, dbt on DuckDB builds every model, then runs every test; the public contract's quality block names the tests, 21 rules, 18 of them errors. Step 3, every build is written down, passing or not: a build record under builds/run_date=/build=/ with each node's checksum and test status, and a release under releases/run_date=/build=/ with the nine tables customers read. Step 4 splits in two. Pass, in teal: serve copies the release to marts/, records it in marts/release.parquet and appends a serving_log row. Fail, in red: nothing moves, the last good release stays served, and build-diff shows what the held-back build would have changed. Footer: coffee-data-tracker at eaa0b6d (December 21, 2026), src/coffeedata/lake.py, src/coffeedata/quality.py and contracts/public-catalog.odcs.yaml.](https://jtouley.github.io/my-blog/assets/images/dq-flow.png)
+![Four-step card titled "From raw files to a served release, on one Hugging Face dataset". Step 1, raw lands untouched: every ingest adds Parquet files under snapshots/, fetches/ and run_manifests/, partitioned by run date and batch, never rewritten. Step 2, dbt on DuckDB builds every model, then runs every test; the public contract's quality block names the tests, 21 rules, 18 of them errors. Step 3, every build is written down, passing or not: a build record under builds/run_date=/build=/ with each node's checksum and test status, and a release under releases/run_date=/build=/ with the nine tables customers read, four of them public. Step 4 splits in two. Pass, in teal: serve copies the release to marts/, records it in marts/release.parquet and appends a serving_log row. Fail, in red: nothing moves, the last good release stays served, and build-diff shows what the held-back build would have changed. Footer: coffee-data-tracker at eaa0b6d (December 21, 2026), src/coffeedata/lake.py, src/coffeedata/quality.py and contracts/public-catalog.odcs.yaml.](https://jtouley.github.io/my-blog/assets/images/dq-flow.png)
 
 ## Passing is written in the contract and enforced by dbt
 
-The contract for the four public tables defines passing in its `quality:` blocks. There are 21 rules, each with the dbt test that enforces it, the dimension it measures and its severity. This is the first one, on `public_coffee`:
+Each release holds nine tables, and four of them are public. The contract for those four defines passing in its `quality:` blocks. There are 21 rules, each with the dbt test that enforces it, the dimension it measures and its severity. This is the first one, on `public_coffee`:
 
 ```yaml
 quality:
@@ -42,19 +42,29 @@ quality:
     release.
 ```
 
-Eighteen of the 21 rules are errors, and any failing error test fails the build. The other three warn. The thresholds those tests use live in the contract as well, as custom properties: `volume_tolerance` is 0.2, `max_run_age_days` is 8. A unit test in `tests/test_contracts.py` ties the contract to dbt in two ways: every rule's `implementation` must be a dbt test file that exists, and every threshold in the contract must equal the dbt variable of the same name.
+Eighteen of the 21 rules are errors, and any failing error test fails the build. The other three warn. The thresholds those tests use live in the contract as well, as custom properties: `volume_tolerance` is 0.2, `max_run_age_days` is 8. A unit test in `tests/test_contracts.py` ties the contract to dbt in two ways: every rule's `implementation` must be a dbt test file that exists, and every threshold in the contract must equal the dbt variable of the same name. Here is the second test, reformatted to fit a phone:
 
 ```python
 def test_thresholds_are_the_ones_dbt_uses():
-    custom = {p["property"]: p["value"] for p in ODCS["customProperties"]}
+    custom = {
+        p["property"]: p["value"]
+        for p in ODCS["customProperties"]
+    }
     for var in (
-        "volume_tolerance", "min_attempted_share", "min_ok_share", "max_run_age_days", "min_adapter_ok_share",
-        "min_adapter_roasters", "band_k", "band_min_builds", "min_verdict_share",
-    ):  # fmt: skip
+        "volume_tolerance",
+        "min_attempted_share",
+        "min_ok_share",
+        "max_run_age_days",
+        "min_adapter_ok_share",
+        "min_adapter_roasters",
+        "band_k",
+        "band_min_builds",
+        "min_verdict_share",
+    ):
         assert custom[var] == DBT_VARS[var], var
 ```
 
-The practical effect is that nobody, me or a coding agent, can loosen the gate in `dbt_project.yml` alone. The pull request that changes a tolerance has to change the published contract too, where anyone reading the contract can see it.
+The practical effect is that neither I nor a coding agent can loosen the gate in `dbt_project.yml` alone. The pull request that changes a tolerance has to change the published contract too, where anyone reading the contract can see it.
 
 ## Compared with the last build that passed
 
@@ -87,7 +97,7 @@ where p.metric in ('listed_coffees', 'in_stock_coffees', 'roasters_with_coffee')
 
 Any row it returns fails the build.
 
-Freshness gets two error rules: the newest counted run must be at most 8 days older than the day of the build, so a stopped crawl can't keep publishing an old catalog as current, and the public catalog's newest `last_seen` must be the run the build checked. Fill is watched against a band built from the recent passing builds, median plus or minus `band_k` times 1.4826 times the median absolute deviation, on the share of listed coffees with an origin, a process, a roast level and a price per 100 g. Those bands only warn, by design, because a capped enrichment backlog and partial fetches move those shares legitimately from week to week. The volume check is the hard floor.
+Freshness gets two error rules: the newest counted run must be at most 8 days older than the day of the build, so a stopped crawl can't keep publishing an old catalog as current, and the public catalog's newest `last_seen` must be the run the build checked. Fill is watched against a band built from the recent passing builds: the median, plus or minus `band_k` times 1.4826 times the median absolute deviation, with `band_k` set to 1.5 in the contract. The band covers four shares of listed coffees: those with an origin, a process, a roast level and a price per 100 g. Those bands only warn, by design, because a capped enrichment backlog and partial fetches move those shares legitimately from week to week. The volume check is the hard floor.
 
 A real change gets through on purpose. `coffeedata build --accept-volume-change` lets one reviewed build past the volume check and the bands, and that build becomes the new baseline, so the next week compares with the new level and passes.
 
