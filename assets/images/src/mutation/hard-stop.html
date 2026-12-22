@@ -1,0 +1,17 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/mutation-hard-stop.png. Render: node assets/images/src/render-mutation.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">harness-benchmark · Cadence on Sonnet</p>
+<h1>The test review fails, and the orchestrator stops</h1>
+
+<div class="step"><span class="n">1</span>R2 test review&nbsp;<span class="badge b-amber">finding</span></div>
+<div class="case w"><p class="body">mutation_resilience 4, floor 7:
+8 of 13 hand-made mutants survive</p>
+<p class="sub">among them “day 28 never accepted”<br>and “// 100 in list and totals”</p></div>
+
+<div class="step"><span class="n">2</span>Two fix rounds later&nbsp;<span class="badge b-red">hard stop</span></div>
+<div class="term"><span class="err">review_fix_rounds (2) used;</span> R2 test-benchmark still FAIL with open must-fix F06 (mutation resilience 4/7) and F01 (plan-stage DRY, likely addressed by conftest).
+<span class="warn">Deferral needs a real ticket; none provided.</span></div>
+
+<p class="src">Run <code>20261021-k5-run1-cadence-core-sonnet</code>, October 21, 2026: rows E-30 and E-35 of <code>docs/evidence/2026-10-25-cadence-learnings/20261021-k5-run1-cadence-core-sonnet.md</code>, harness-benchmark at <code>d36df79</code>. One run; 4 is a score on a 1–10 scale.</p>
+</div></body></html>
