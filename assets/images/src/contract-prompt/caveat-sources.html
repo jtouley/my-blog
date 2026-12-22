@@ -1,0 +1,23 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/contract-prompt-caveat-sources.png. Render: node assets/images/src/render-contract-prompt.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">health-data-registry · compare_publications</p>
+<h1>Where the lines under Michigan's answer come from</h1>
+
+<div class="term"><span class="q">compare_publications("Candida auris, clinical",
+  2025, ["Michigan"], week=45)</span>
+<span class="hl">2025 table, week 45: 147   2026 table: 217</span></div>
+
+<div class="card" style="margin-top:10px">
+<div class="line"><p class="q"># Year-to-date counts are cumulative: read the latest week of a year, never sum year-to-date values across weeks …</p>
+<p class="from">catalog/cdc_nndss_weekly.yaml · <code>caveats</code></p></div>
+<div class="line"><p class="q"># A flag of '-' with an empty count is CDC's 'no reported cases' … the count has no number and is never counted as 0 …</p>
+<p class="from">contracts/cdc_nndss_weekly.odcs.yaml · <code>noCasesCode</code> on each flag column</p></div>
+<div class="line"><p class="q"># Candida auris clinical cases and screening (colonisation) cases are separate series and are not added together into one count …</p>
+<p class="from">catalog · <code>condition_caveats</code>, reviewed 25 Nov 2026</p></div>
+<div class="line"><p class="q"># This source hasn't yet passed the registry's automated test questions for how its figures are read …</p>
+<p class="from">src/health_data_registry/golive.py · <code>CHECKS_PENDING</code></p></div>
+</div>
+
+<p class="src">Real output of <code>compare_publications</code> from the hosted health-data-registry server, run December 21, 2026; four of its note lines, cut with …. Files as of health-data-registry <code>925fbe2</code>.</p>
+</div></body></html>
