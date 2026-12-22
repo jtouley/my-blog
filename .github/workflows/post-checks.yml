@@ -58,6 +58,7 @@ jobs:
         if: steps.posts.outputs.prose != ''
         env:
           FILES: ${{ steps.posts.outputs.prose }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: python -I scripts/prose_check.py $FILES
 
       - name: Markdown lint

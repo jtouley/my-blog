@@ -30,6 +30,13 @@ Warnings (shown on the pull request for a line edit):
     front_matter     a title over 60 characters, or no description
     closing_shape    the post and the post before or after it by date both end on a caveat H2 ("What it doesn't
                      do", "Where it falls short")
+    repo_drift       a code name the post uses (a backticked span, a snake_case name, a decision-record number) that
+                     no public jtouley repository holds at HEAD now, as text or as a file or folder, nor any pushed
+                     branch of a repository the post links. content-engine's repos.drift: commit ids pass, and so do
+                     code samples, quoted strings, placeholders (<id>, ..., *), values that aren't names, a call
+                     form's parts (X.y() is X and y), a sentence saying the name doesn't exist, and "a single `x`".
+                     It runs only when the post links a public jtouley repository (shallow clones); PROSE_CHECK_REPOS=0
+                     skips it. A post naming a private repository gets one notice that its names can't be checked
 Never fails:
     numbers          the volatile-number audit: every hardcoded count or threshold in the post's prose, inline code
                      included (`TYPE_OVER = 50`), dates, years, times and versions skipped, printed as a checklist to
@@ -47,7 +54,9 @@ Usage: python scripts/prose_check.py FILE.md [...]   Prints GitHub annotations; 
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 APHORISM = re.compile(r"^[*_>\s]*(turns out\b|the takeaway\b|sometimes the best \w+(?: \w+)? is\b|"
                       r"at the end of the day\b)", re.I)
@@ -97,6 +106,12 @@ STOCK_MOVES = {rule: (_compiled(entry), entry["fix"]) for rule, entry in RULES["
 ANTITHESIS, AGENTLESS = _compiled(RULES["antithesis"]), _compiled(RULES["agentless_passive"])
 AUTHOR_NOTE = _compiled(RULES["author_note"])
 CAVEAT = re.compile(RULES["caveat_heading"])
+DRIFT = RULES["repo_drift"]
+(TICKED, SNAKE, ADR, DRIFT_LINK, COMMIT, FENCE, SENTENCE, QUOTED, CALL_ARGS, PLACEHOLDER, NAME_SHAPE, NONEXISTENT,
+ HYPOTHETICAL) = (_compiled(DRIFT[k]) for k in ("ticked", "snake", "adr", "link", "commit", "fence", "sentence",
+                                                 "quoted", "call_args", "placeholder", "name_shape", "nonexistent",
+                                                 "hypothetical"))
+GITHUB_REPO = re.compile(r"https://github\.com/jtouley/([A-Za-z0-9_.-]+?)(?:\.git)?(?=[/)#?\s\"'>\]]|$)")
 IMAGE_MD = re.compile(r"!\[([^\]]*)\]\(\s*<?([^)\s>]+)")
 IMAGE_TAG = re.compile(r"<(img|video|source)\b([^>]*)>", re.I)
 ATTR = re.compile(r"""\b(src|alt|poster)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
@@ -399,12 +414,151 @@ def closing_shape(path, text):
     return out
 
 
+_CLONES = {}
+
+
+def cited_repos(text):
+    """The public jtouley repositories the post links, this blog aside."""
+    return sorted({m.group(1) for m in GITHUB_REPO.finditer(text)} - {"my-blog"})
+
+
+def public_repos():
+    """Every public jtouley repository: GitHub's list (with GITHUB_TOKEN when set), else rules.json's."""
+    import urllib.request
+    names = {r.split("/")[-1] for r in DRIFT["public_repos"]}
+    request = urllib.request.Request("https://api.github.com/users/jtouley/repos?type=owner&per_page=100")
+    if os.environ.get("GITHUB_TOKEN"):
+        request.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
+    try:
+        with urllib.request.urlopen(request, timeout=20) as answer:
+            names |= {r["name"] for r in json.load(answer) if not r.get("private")}
+    except (OSError, ValueError):
+        pass
+    return sorted(names - {"my-blog"})
+
+
+def clone(name, all_branches=False):
+    """A shallow clone of github.com/jtouley/<name> at HEAD (every pushed branch's tip with all_branches), or None."""
+    key = (name, all_branches)
+    if key not in _CLONES:
+        folder = os.path.join(tempfile.mkdtemp(prefix="prose-check-"), name)
+        args = ["--no-single-branch"] if all_branches else []
+        done = subprocess.run(["git", "clone", "--quiet", "--depth", "1", *args, f"https://github.com/jtouley/{name}",
+                               folder], capture_output=True, env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+        _CLONES[key] = folder if done.returncode == 0 else None
+    return _CLONES[key]
+
+
+def git(folder, *args):
+    return subprocess.run(["git", "-C", folder, *args], capture_output=True, text=True)
+
+
+def span_names(span):
+    """content-engine's repos.span_names: a call form gives its parts, strings and placeholders give none."""
+    call = bool(CALL_ARGS.search(span))
+    span = QUOTED.sub(" ", CALL_ARGS.sub(" ", span) if call else span).strip().rstrip(":,;")
+    if not span or PLACEHOLDER.search(span) or len(span.split()) > DRIFT["ticked_words"] or \
+            not NAME_SHAPE.fullmatch(span):
+        return []
+    return span.replace(".", " ").split() if call else [span]
+
+
+def sentence_names(sentence):
+    """content-engine's repos.sentence_names."""
+    if NONEXISTENT.search(sentence):
+        return set()
+    spans = TICKED.findall(sentence)
+    masked = QUOTED.sub(" ", TICKED.sub(lambda m: f"\x00{spans.index(m.group(1))}\x00", sentence))
+    found = set()
+    for m in re.finditer(r"\x00(\d+)\x00", masked):
+        if not HYPOTHETICAL.search(masked[:m.start()]):
+            found.update(span_names(spans[int(m.group(1))]))
+    return found | set(SNAKE.findall(re.sub(r"\x00\d+\x00", " ", masked)))
+
+
+def named(body):
+    """content-engine's repos.named: backticked spans, snake_case identifiers and decision-record numbers."""
+    text = DRIFT_LINK.sub("]", FENCE.sub("\n", body))
+    found = set()
+    for sentence in SENTENCE.split(text):
+        found |= sentence_names(sentence)
+    return sorted(found), sorted({int(n) for n in ADR.findall(text)})
+
+
+def is_path(name, paths):
+    """content-engine's repos.is_path: a file or folder in the repositories."""
+    name = name.strip().rstrip("/")
+    return bool(name) and any(p == name or p.endswith("/" + name) or p.startswith(name + "/") or
+                              f"/{name}/" in f"/{p}" for p in paths)
+
+
+def at_head(names, clones):
+    """The names no clone holds at HEAD, as text or as a file or folder."""
+    paths = "\n".join(git(c, "ls-files").stdout for c in clones).split()
+    return [n for n in names if not is_path(n, paths) and
+            not any(git(c, "grep", "-qF", "--", n).returncode == 0 for c in clones)]
+
+
+_BRANCHES = {}
+
+
+def branches(c):
+    """(refs, paths) of a clone's pushed branches: content-engine's repos.branches and branch_paths."""
+    if c not in _BRANCHES:
+        refs = [r for r in git(c, "for-each-ref", "--format=%(refname)", "refs/remotes").stdout.split()
+                if not r.endswith("/HEAD")]
+        _BRANCHES[c] = refs, {p for r in refs for p in git(c, "ls-tree", "-r", "--name-only", r).stdout.split()}
+    return _BRANCHES[c]
+
+
+def on_branch(name, clones):
+    """content-engine's repos.on_branch: in a file, or a file, on some pushed branch."""
+    for c in clones:
+        refs, paths = branches(c)
+        if refs and (is_path(name, paths) or git(c, "grep", "-qF", "--", name, *refs).returncode == 0):
+            return True
+    return False
+
+
+def repo_drift(body, first_line):
+    """(warnings, notices): content-engine's repos.drift. A name must be in a public jtouley repository at HEAD, or on
+    a pushed branch of one the post links; a decision-record number must be a file in one the post links."""
+    linked = cited_repos(body)
+    if not linked or os.environ.get("PROSE_CHECK_REPOS") == "0":
+        return [], []
+    names, numbers = named(body)
+    everyone = public_repos()
+    left = [n for n in names if n not in everyone and n not in linked and not COMMIT.fullmatch(n)]
+    mine = [c for c in (clone(n, all_branches=True) for n in linked) if c]
+    left = at_head(left, mine)
+    left = at_head(left, [c for c in (clone(n) for n in everyone if n not in linked and left) if c])
+    private = [p for p in DRIFT["private_repos"] if re.search(rf"(?<![\w-]){re.escape(p)}(?![\w-])", body)]
+    if not private:
+        left = [n for n in left if not on_branch(n, mine)]
+    elif left:
+        return [], [(first_line, "repo_drift", ", ".join(private), f"Names {', '.join(private)}, a private repository: "
+                     f"{len(left)} code name(s) the public repositories don't hold can't be checked.")]
+    out = []
+    for name in left:
+        at = body.find(name)
+        out.append((first_line + body.count("\n", 0, max(at, 0)), "repo_drift", name, f"`{name}` isn't in any public "
+                    "jtouley repository at HEAD, or on a branch of one the post links: check the current code, or say "
+                    "it in plain words."))
+    listed = "\n".join(git(c, "ls-files").stdout for c in mine)
+    for n in numbers:
+        if not re.search(DRIFT["adr_file"].replace("{n}", str(n)), listed):
+            out.append((first_line, "repo_drift", f"decision record {n}", f"Cites decision record {n}, which the "
+                        "repositories the post links don't hold at HEAD."))
+    return out, []
+
+
 def file_checks(path, text):
-    """(errors, warnings) of the file-level checks."""
+    """(errors, warnings, notices) of the file-level checks."""
     meta, body, first = front_matter(text)
     errors = author_notes(text) + image_errors(text)
-    warnings = text_walls(body, first) + front_matter_warnings(meta) + closing_shape(path, text)
-    return errors, warnings
+    drift, notices = repo_drift(body, first)
+    warnings = text_walls(body, first) + front_matter_warnings(meta) + closing_shape(path, text) + drift
+    return errors, warnings, notices
 
 
 def escape(text):
@@ -424,9 +578,9 @@ def main(paths):
     for path in paths:
         text = open(path, encoding="utf-8").read()
         errors, warnings = check(text)
-        more_errors, more_warnings = file_checks(path, text)
+        more_errors, more_warnings, notices = file_checks(path, text)
         errors, warnings = more_errors + errors, warnings + more_warnings
-        for level, found in (("error", errors), ("warning", warnings)):
+        for level, found in (("error", errors), ("warning", warnings), ("notice", notices)):
             for number, rule, passage, fix in found:
                 print(f"::{level} file={path},line={number},title={rule}::{escape(fix + ' ' + repr(passage[:160]))}")
         failed = failed or bool(errors)
