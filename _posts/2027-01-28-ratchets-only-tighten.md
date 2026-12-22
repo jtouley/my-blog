@@ -35,7 +35,7 @@ The gate doesn't rule on whether the reason holds. It refuses the line and print
 
 ## Main's copy decides
 
-A pull request's CI runs the pull request's copy of `ci.yml`, the Makefile and `scripts/`. That's right for tests, and wrong for a ratchet: a pull request could lower the minimum inside `ratchet.py` and pass its own check.
+A pull request's CI runs the pull request's copy of `ci.yml`, the Makefile and `scripts/`. Tests should run that way, but a ratchet run that way can be edited by the change it judges: a pull request could lower the minimum inside `ratchet.py` and pass its own check.
 
 So the Trusted gate runs on `pull_request_target` instead of `pull_request`. On that event GitHub takes the workflow file from main, never from the pull request, and `github.sha` is main's tip. The job checks out that commit, fetches the pull request's head by its SHA from the event payload as git objects only, and runs the ratchet from main's `src/`. These are the lines that matter in `.github/workflows/trusted-gate.yml`, with comments, some lines and the other steps cut:
 
@@ -100,7 +100,7 @@ Every ratchet needs a way to accept a deliberate change, or people route around 
 src/health_data_registry/adapters/pdf_tables.py :: except Exception as e:  # noqa: BLE001 - a broken or hostile PDF is a refusal, whatever the library raised
 ```
 
-An entry lands in the same pull request as the change that needs it, and the gate is what makes that reviewable. Main's ratchet reads the pull request's allowlist and lists every entry the change adds in its log, as a warning annotation and in the job summary. Here is the same `noqa` from my scratch branch, sent through again with its entry added:
+An entry lands in the same pull request as the change that needs it, and the gate is what makes that reviewable. Main's ratchet reads the pull request's allowlist and lists every entry the change adds in its log, as a warning annotation and in the job summary. Here is what came back when I sent the same `noqa` from my scratch branch through again with its entry added:
 
 ```text
 This change allows 1 new line (.github/ratchet-allowlist.txt):
@@ -118,6 +118,4 @@ In the gate's December runs, agent-written pull requests drew a refusal for an `
 
 A ratchet locks in today's number, good or bad. Eighty-five percent is where the registry's floor sits, and the gate defends it without any opinion on whether it's the right number.
 
-It reads text, so it doesn't see a check weakened by logic: a test that asserts nothing, a step whose command becomes `true`, a comparison flipped inside a script. Mutation testing, last week's subject, is the tool for the first of those. And main's copy only protects the gate until a change to the gate merges. After that, the next pull request is judged by the new gate, so the stand-alone rule makes such a change visible without making it impossible. An entry, once merged, also allows its line any number of times in that file until someone removes it.
-
-Main's copy at HEAD still says 85 and 70, and four lines in the allowlist are the only exceptions it knows about.
+It reads text, so it doesn't see a check weakened by logic: a test that asserts nothing, a step whose command becomes `true`, a comparison flipped inside a script. Mutation testing, last week's subject, is the tool for the first of those. And main's copy only protects the gate until a change to the gate merges. After that, the next pull request is judged by the new gate, so the stand-alone rule makes such a change easy to see but doesn't stop it from merging. An entry, once merged, also allows its line any number of times in that file until someone removes it.
