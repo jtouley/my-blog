@@ -35,7 +35,7 @@ The post-metric model holds both bases as data, the age each one reads and which
 | A post whose snapshot lacks impressions is incomplete | Put it in a cohort, a median or an example |
 | A theme's lift is its median reactions minus the median for all posts, on the default basis | Measure a theme on another basis than the posts it is compared with |
 
-This picks up where the previous post in this series left off. The newest version of ODCS, the open standard for data contracts, added a context section for telling AI systems how to use your data, and I think it brings the best parts of a semantic layer into the contract itself. A contract describes one table, though. A metric that two tools compute from that table needs one home above both of them, and in my engine that home is `semantic/`.
+This picks up where [The Contract Is the Prompt]({% post_url 2027-01-26-the-contract-is-the-prompt %}) left off. That post argued that ODCS's new context section brings the best parts of a semantic layer into the contract itself. A contract describes one table, though. A metric that two tools compute from that table needs one home above both of them, and in my engine that home is `semantic/`.
 
 ## One reader, so there is one answer
 
