@@ -20,6 +20,9 @@ If the sync is down, [Copy for Substack](#fallback-copy-for-substack) is the man
    - you've edited the draft in Substack since the last sync (your edits win; the job warns
      and leaves it alone),
    - it's already published (the job warns and leaves it alone).
+
+   Opening a draft may count as an edit. Seen once, on 2026-12-23: Substack's editor re-saved a
+   draft when it was opened, so the sync would treat that draft as edited and leave it alone.
 5. The bot commits the post-to-draft mapping to `_data/substack_drafts.yml` with
    `[skip ci]`, so a rerun updates the same draft instead of creating another.
 
@@ -29,48 +32,79 @@ Push an older post by hand (below).
 The library's update keeps the draft's title. If you change a post's title after its draft
 exists, the job warns and you change the title in Substack.
 
-## One-time setup: the two secrets
+## Setting or renewing the login
 
-In GitHub: **Settings → Secrets and variables → Actions → New repository secret**.
+The sync needs two repository secrets. A script sets both, the first time and whenever the
+cookie expires:
 
 | Secret | Value |
 |---|---|
 | `SUBSTACK_PUBLICATION_URL` | `https://jtouley.substack.com` |
-| `SUBSTACK_COOKIES` | your `substack.sid` cookie (see below) |
+| `SUBSTACK_COOKIES` | your Substack session cookie, `substack.sid=<value>` |
 
-Or from a terminal, which prompts for the value so it stays out of your shell history:
+Until both are set, the job prints a notice and exits without error.
+
+On your own computer, with [uv](https://docs.astral.sh/uv/getting-started/installation/) and
+[gh](https://cli.github.com) installed and `gh auth login` done, run this from the repository:
+
+```bash
+uv run scripts/substack_signin.py
+```
+
+1. It checks that `gh` can reach this repository's secrets, and downloads Playwright's Chromium
+   the first time.
+2. It opens a Chromium window at Substack's sign-in page. Sign in there yourself, with a
+   password, a code or an emailed link, and answer any captcha. You have 10 minutes.
+3. If Substack emails you a link, **copy it and paste it into that window's address bar**.
+   Clicking it in your mail signs in your usual browser instead.
+4. It checks that the login is an admin of `jtouley.substack.com`. If you signed in with another
+   Substack account, it says so and saves nothing.
+5. It closes the window, saves both secrets and tells you when the cookie expires. The window
+   uses a temporary profile, which is deleted.
+
+The cookie is a full login to your Substack account. The script never prints it or writes it to
+a file, and hands it to `gh` on standard input. Treat it like a password: keep it in the secret
+only, and never paste it in an issue, a commit or a chat.
+
+### When the cookie expires
+
+The cookie issued on 2026-12-23 is dated about three months out. Substack can end the session
+sooner, and signing out of all sessions ends it too. You'll see the job fail with a 401 or 403
+from Substack, or an error that the publication is unavailable.
+
+Run `uv run scripts/substack_signin.py` again, then rerun the failed job or push the post by
+hand. Renew it right away if you think the value leaked: sign out of all sessions in Substack
+first, which ends the old cookie.
+
+### Fallback: copy the cookie by hand
+
+If the script doesn't work:
+
+1. Sign in at <https://substack.com> in a desktop browser, with the account that owns
+   `jtouley.substack.com`.
+2. Open developer tools (Chrome: View → Developer → Developer Tools).
+3. **Application** tab (Firefox: **Storage**) → **Cookies** → `https://substack.com`.
+4. Copy the **Value** of `substack.sid`. It's a long string, usually starting with `s%3A`.
+5. Set the secrets in GitHub under **Settings → Secrets and variables → Actions**, or from a
+   terminal, which prompts for each value so it stays out of your shell history:
 
 ```bash
 gh secret set SUBSTACK_PUBLICATION_URL --repo jtouley/my-blog
 gh secret set SUBSTACK_COOKIES --repo jtouley/my-blog
 ```
 
-Until both are set, the job prints a notice and exits without error.
+For `SUBSTACK_COOKIES` you can paste either that value alone or a whole `Cookie:` request header
+copied from the Network tab (`name=value; name2=value2`); the sync accepts both. Signing out of
+Substack in that browser ends the cookie.
 
-### Getting the cookie
+### Changing the script
 
-1. Sign in at <https://substack.com> in a desktop browser.
-2. Open developer tools (Chrome: View → Developer → Developer Tools).
-3. **Application** tab (Firefox: **Storage**) → **Cookies** → `https://substack.com`.
-4. Copy the **Value** of `substack.sid`. It's a long string, usually starting with `s%3A`.
-5. Paste it as `SUBSTACK_COOKIES`.
+Its tests fake `gh` and the browser, so they need neither a login nor a network. No workflow runs
+them:
 
-You can paste either that value alone or a whole `Cookie:` request header copied from the
-Network tab (`name=value; name2=value2`); the script accepts both.
-
-The cookie is a full login to your Substack account. Treat it like a password: keep it in the
-secret only, and never paste it in an issue, a commit or a chat.
-
-### When the cookie expires
-
-The cookie lasts as long as Substack keeps that browser session. Signing out of Substack in
-that browser, or Substack ending the session, breaks it. You'll see the job fail with a 401
-or 403 from Substack, or an error that the publication is unavailable.
-
-To rotate it: sign in again, copy the new `substack.sid`, and run
-`gh secret set SUBSTACK_COOKIES --repo jtouley/my-blog`. Then rerun the failed job, or push
-the post by hand. Rotate it right away if you think the value leaked: signing out of all
-sessions in Substack ends the old cookie.
+```bash
+python3 -m unittest discover -s scripts/tests
+```
 
 ## Running it by hand
 

@@ -3,4 +3,11 @@
 # another. Don't edit by hand unless you deleted a draft in Substack: then
 # remove its entry and the next sync creates a fresh one.
 last_synced_commit: null
-posts: {}
+posts:
+  _posts/2026-12-22-i-gave-my-coffee-pipeline-a-medic.md:
+    canonical_url: https://jtouley.github.io/my-blog/data/ai/engineering/2026/12/22/i-gave-my-coffee-pipeline-a-medic.html
+    draft_id: 230670822
+    revision: b491d2189cd63c46b0f6bb5635fedf1a48f325c5598859a2cf5eca0b56712627
+    source_sha256: 2889e29a770fb0523b53ba461f8fd700af496706f4566f56a71eb3d2380ebec4
+    synced_at: '2026-12-23T20:54:32+00:00'
+    title: I Gave My Coffee Pipeline a Medic, Then Tried to Make It Cheat
