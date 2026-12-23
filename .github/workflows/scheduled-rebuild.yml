@@ -13,6 +13,11 @@ on:
     - cron: "47 7 * * *"
     - cron: "17 10 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Ask Pages for a build even if no post is due"
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -41,7 +46,7 @@ jobs:
           python scripts/due_posts.py
 
       - name: Ask Pages for a build
-        if: steps.due.outputs.due == 'true'
+        if: steps.due.outputs.due == 'true' || inputs.force
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
