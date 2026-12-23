@@ -7,7 +7,11 @@ name: Scheduled posts
 
 on:
   schedule:
-    - cron: "17 10 * * *" # 10:17 UTC, early morning in the US
+    # Just after midnight and early morning, US Eastern. GitHub can start a
+    # scheduled run hours late, so there are three; one with nothing due does nothing.
+    - cron: "17 5 * * *"
+    - cron: "47 7 * * *"
+    - cron: "17 10 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -40,4 +44,5 @@ jobs:
         if: steps.due.outputs.due == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --jq '"build requested: \(.status)"'
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --jq '"build requested: \(.status)"'
