@@ -5,8 +5,7 @@ Jekyll leaves a post dated in the future out of the build, and GitHub Pages only
 builds on a push. .github/workflows/scheduled-rebuild.yml runs this each morning
 and asks Pages for a build only when it prints something, so a quiet day builds
 nothing. Already-live posts are never touched: a rebuild doesn't change their
-URLs or dates, and the Substack sync only looks at posts changed since its last
-synced commit, which a rebuild doesn't move.
+URLs or dates.
 
 Usage: due_posts.py [--days N] [--today YYYY-MM-DD]
 Prints one "path url" line per due post; writes due=true|false to $GITHUB_OUTPUT.

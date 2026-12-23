@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn Jekyll posts into unpublished Substack drafts.
 
-Run by .github/workflows/substack-sync.yml. For each post it is given, it
+Run by hand through .github/workflows/substack-sync.yml. For each post it is given, it
 strips the front matter, makes every link and image absolute against the live
 site, adds a line naming the canonical blog URL, and then creates a Substack
 draft, or updates the draft it made before (``_data/substack_drafts.yml``
@@ -11,7 +11,7 @@ It never publishes, schedules or sends anything: those calls are disabled on
 the client below, so a bug here can't reach a subscriber's inbox.
 
     python scripts/substack_sync.py --post _posts/2026-12-19-....md --dry-run
-    python scripts/substack_sync.py --changed-since <sha>      # what CI runs
+    python scripts/substack_sync.py --changed-since <sha>      # no workflow uses this now
 
 Auth comes from the environment, never the command line:
     SUBSTACK_COOKIES          cookie header string, or just the substack.sid value
