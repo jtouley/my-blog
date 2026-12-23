@@ -1,8 +1,7 @@
 # Publishes posts dated in the future on their day. Jekyll leaves a future-dated
 # post out of the build and Pages only builds on a push, so each morning this
 # checks for a post whose date has come but whose URL still 404s, and only then
-# asks Pages for one build. Live posts aren't changed or republished, and the
-# Substack sync it triggers (page_build) finds nothing new for them. See
+# asks Pages for one build. Live posts aren't changed or republished. See
 # scripts/due_posts.py.
 name: Scheduled posts
 

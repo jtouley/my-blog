@@ -2,14 +2,16 @@
 # requires-python = ">=3.10"
 # dependencies = ["playwright==1.66.1"]
 # ///
-"""Set or renew the Substack login that the sync uses. Run it on your own computer:
+"""Set or renew the Substack login in this repository's secrets. Run it on your own computer:
 
     uv run scripts/substack_signin.py
 
 It opens a Chromium window at Substack's sign-in page and waits while you sign
 in yourself. Then it checks that the login is an admin of the publication and
 saves the repository secrets SUBSTACK_COOKIES and SUBSTACK_PUBLICATION_URL with
-`gh secret set`. See docs/substack-sync.md.
+`gh secret set`. Only a real run of the Substack workflow reads them, and Substack
+blocks those from GitHub's servers, so this isn't needed now. See
+docs/substack-sync.md.
 
 The cookie is a full login to the account, so this script never prints it,
 never writes it to a file and never puts it in a command's arguments. Errors
@@ -148,7 +150,7 @@ def expiry(cookie: dict) -> str:
     if seconds <= 0:
         return "Substack gave the cookie no expiry date."
     day = dt.datetime.fromtimestamp(seconds, dt.timezone.utc).date()
-    return f"The cookie expires on {day}. Run this again before then, or sooner if the sync fails with a 401 or 403."
+    return f"The cookie expires on {day}. Substack can end the session sooner."
 
 
 def run() -> None:

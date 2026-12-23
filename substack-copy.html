@@ -1,5 +1,5 @@
 ---
-# Copy for Substack: the fallback for the Substack draft sync (docs/substack-sync.md).
+# Copy for Substack: the manual way to get a post into Substack (docs/substack-sync.md).
 # No `title`, so minima leaves it out of the site nav. Pages aren't in the feed, and
 # `sitemap: false` keeps it out of a sitemap if jekyll-sitemap is ever added.
 layout: null
@@ -36,7 +36,7 @@ sitemap: false
 </head>
 <body>
   <h1>Copy for Substack</h1>
-  <p class="intro">Fallback for the draft sync. Copy a post, paste it into a new Substack post, put the title and subtitle in their own fields, check it, publish. Not linked from the site. See <code>docs/substack-sync.md</code>.</p>
+  <p class="intro">Copy a post, paste it into a new Substack post, put the title and subtitle in their own fields, check it, publish. Not linked from the site. See <code>docs/substack-sync.md</code>.</p>
 
   <ol>
   {%- for post in site.posts %}
