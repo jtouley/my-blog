@@ -5,7 +5,7 @@ date: 2025-03-20
 categories: ai technology
 ---
 
-***Think rapid dev’s all vibe and no substance? Sure, vibe coding’s a blast—toss AI a wild idea and run. But as a data engineering manager, I need speed and legs. Structured speed coding with AI doesn’t just play the game—it outplays the chaos every time.***
+Think rapid dev’s all vibe and no substance? Sure, vibe coding’s a blast—toss AI a wild idea and run. But as a data engineering manager, I need speed and legs. Structured speed coding with AI doesn’t just play the game—it outplays the chaos every time.
 
 ---
 
