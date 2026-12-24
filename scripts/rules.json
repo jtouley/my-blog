@@ -136,7 +136,8 @@
       "jtouley/coffee-data-tracker",
       "jtouley/harness-benchmark",
       "jtouley/health-data-registry",
-      "jtouley/md_data_explorer"
+      "jtouley/md_data_explorer",
+      "jtouley/sandbox"
     ],
     "private_repos": [
       "content-engine"
