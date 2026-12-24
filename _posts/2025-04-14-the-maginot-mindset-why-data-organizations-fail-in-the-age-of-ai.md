@@ -5,8 +5,6 @@ date: 2025-04-14
 categories: leadership, data, engineering, innovation
 ---
 
-![Outdated thinking, beautiful architecture—irrelevant outcomes.](https://jtouley.github.io/my-blog/assets/images/maginot_failure.png)
-
 ## The Lessons of History We Keep Ignoring
 
 In the 1930s, France built the most sophisticated defensive system in military history. The Maginot Line—named after War Minister André Maginot—was an engineering marvel: a network of concrete fortifications, tank obstacles, artillery casements, and weapon installations that stretched along the Franco-German border.
@@ -111,7 +109,8 @@ And that's exactly what will happen to data organizations that fail to adapt to 
 
 ---
 
-### P.S.  
+### PS
+
 This piece builds on ideas explored across my prior work:
 
 - In [*How 'Who Moved My Cheese?' Shaped My Approach to Data Leadership*](https://jtouley.substack.com/p/how-who-moved-my-cheese-shaped-my-approach-to-data-leadershiphtml), I revisit a business fable that became a surprising cornerstone of my leadership philosophy.

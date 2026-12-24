@@ -139,6 +139,8 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
 .prose li::marker{color:var(--ink-2)}
 .prose blockquote{padding-left:20px;border-left:1px solid var(--control);font-style:italic}
 .prose hr{border:0;border-top:1px solid var(--rule);margin:2em 0}
+/* Older posts put a rule before every heading; the heading is enough. */
+.prose hr:has(+:is(h1,h2,h3,h4)){display:none}
 .prose img{display:block;margin:1.8em 0;border-radius:6px;outline:1px solid var(--rule)}
 .prose a.full{display:block;width:fit-content;max-width:100%}
 .prose a.full img{cursor:zoom-in}

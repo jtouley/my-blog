@@ -5,8 +5,6 @@ date: 2024-05-10
 categories: leadership, culture, data
 ---
 
-![Sniff or Scury your way out.](https://jtouley.github.io/my-blog/assets/images/cheese_leadership.png)
-
 In the maze of corporate change and innovation, leadership can often feel like an endless pursuit of elusive cheese. This is a metaphor brought to life in Dr. Spencer Johnson's famed book, *Who Moved My Cheese?*—a book that profoundly influenced my approach to leading data teams and fostering agile, innovative cultures within organizations.
 
 ---
@@ -51,7 +49,8 @@ The journey of instilling a dynamic, responsive data culture is complex and frau
 
 ---
 
-### P.S.  
+### PS
+
 This piece builds on ideas explored across my prior work:
 
 - In [*The Operating Manual: Leading with Standards, Not Ego*](https://jtouley.substack.com/p/the-operating-manual-leading-with-standards-not-egohtml?r=533spg), I argued that real leadership isn’t about comfort or compliance—it’s about setting the bar and building teams capable of rising to it.

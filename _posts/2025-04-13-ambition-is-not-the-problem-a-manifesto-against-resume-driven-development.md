@@ -5,8 +5,6 @@ date: 2025-04-13
 categories: leadership, engineering, culture
 ---
 
-![Ambition isn’t ego—it’s fuel.](https://jtouley.github.io/my-blog/assets/images/ambition_problems.png)
-
 In my [Leadership Manual](https://jtouley.substack.com/p/the-operating-manual-leading-with-standards-not-egohtml?r=533spg), I wrote that I lead with standards—not ego. I don’t want followers. I want people who can drive their own careers and manifest destiny. That means creating space for ambition—not punishing it.
 
 In my [follow-up critique of the HBR framework](https://jtouley.substack.com/p/the-hbr-framework-falls-short-in-data-and-engineering-leadershiphtml), I argued that emotional safety and surface-level empathy often fall short in engineering. What’s also missing—but rarely said out loud—is how **ambition gets quietly demonized**, while mediocrity is tolerated under the guise of “team harmony.”
@@ -97,7 +95,8 @@ So no—I won’t ask my team to dial it back. I’ll ask them to raise the bar.
 
 **Because leadership doesn’t start with a title. It starts with a mindset.**
 
-### P.S.  
+### PS
+
 This piece builds on ideas explored across my prior work:
 
 - In [*How 'Who Moved My Cheese?' Shaped My Approach to Data Leadership*](https://jtouley.substack.com/p/how-who-moved-my-cheese-shaped-my-approach-to-data-leadershiphtml), I revisit a business fable that became a surprising cornerstone of my leadership philosophy.

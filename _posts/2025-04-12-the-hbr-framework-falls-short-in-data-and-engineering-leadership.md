@@ -5,8 +5,6 @@ date: 2025-04-12
 categories: leadership, data, engineering
 ---
 
-![Not all blockers are technical.](https://jtouley.github.io/my-blog/assets/images/employee_subversion.png)
-
 In [*Dear HBR: When One of Your Employees Is Working Against You*](https://hbr.org/podcast/2025/04/when-one-of-your-employees-is-working-against-you), the advice to lead with empathy and manage political subversion is well-meaning—but it doesn’t go far enough in data and software engineering. These are domains where leadership must be built on clarity, rigor, and earned autonomy—not just emotional intelligence.
 
 In engineering organizations, the problem isn’t always toxicity. It’s inertia. It’s intellectual laziness masquerading as politeness. It’s hiding behind legacy systems and tenure while innovation quietly dies in the backlog.
@@ -82,7 +80,8 @@ Lead with standards. Lead with conviction. And give your team the gift of being 
 
 ---
 
-### P.S.  
+### PS
+
 This piece builds on ideas explored across my prior work:
 
 - In [*How 'Who Moved My Cheese?' Shaped My Approach to Data Leadership*](https://jtouley.substack.com/p/how-who-moved-my-cheese-shaped-my-approach-to-data-leadershiphtml), I revisit a business fable that became a surprising cornerstone of my leadership philosophy.

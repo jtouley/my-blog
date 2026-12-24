@@ -5,7 +5,6 @@ date: 2025-03-15
 categories: ai technology
 ---
 
-![DE using AI](https://jtouley.github.io/my-blog/assets/images/ai_thought_partner.png)
 ***Microsoft says AI is making engineers dumber. My experience says otherwise. AI isn't a crutch — it's a force multiplier that lets me iterate, refine, and deliver at a higher level. Here’s why the study is misguided and how AI is making me a better engineer.***
 
 In my [last article](https://jtouley.substack.com/p/how-i-use-ai-as-a-recursive-thought-partnerhtml?r=533spg), I explained how to use AI as a recursive thought partner to iterate on ideas. But a recent [Microsoft study](https://www.pcgamer.com/software/ai/microsoft-co-authored-paper-suggests-the-regular-use-of-gen-ai-can-leave-users-with-a-diminished-skill-for-independent-problem-solving-and-at-least-one-ai-model-seems-to-agree/) claims that engineers who rely on AI-assisted coding might lose problem-solving skills over time. The underlying assumption? That AI weakens our ability to think critically and troubleshoot issues independently.  
@@ -55,7 +54,7 @@ Here’s how:
 **AI isn’t just for coding — it sharpens my strategic thinking too**. In a recent conversation with Gemini, I explored how AI-assisted development impacts hiring and team dynamics.  
 Through iterative dialogue, I clarified my stance: AI amplifies engineering rigor, not diminishes it. This recursive process helped me articulate complex ideas more effectively.
 
-This article mirrors the process it describes: 
+This article mirrors the process it describes:
 **I used Gemini to brainstorm, OpenAI to draft an outline, my own expertise to refine it, and Grok as my editor**. This process forced me to defend, refine, and sharpen my argument in real-time. AI didn’t do the thinking for me; it forced me to think better. **If AI were making me dumber, I wouldn’t be debugging more, iterating faster, or refining my approach with greater precision**.
 
 ---
@@ -108,6 +107,5 @@ So no, AI isn’t making me dumber.
 *Still skeptical? Try the recursive approach I shared in my [first article](https://medium.com/@jtouley/how-i-use-ai-as-a-recursive-thought-partner-and-why-you-should-too-26027b0106da) Use AI to kickstart a project, then iterate until it’s yours. I’d love to hear how it goes.*
 
 ***This draft was crafted using a human-in-the-loop RAG approach. A Gemini conversation sparked the ideas, OpenAI generated the outline, and I iteratively refined it to ensure clarity and rigor. This recursive collaboration mirrors the workflow I advocate.***
-
 
 Here's the [Github repo](https://github.com/jtouley/dag_factory_poc) for those interested. *Spotted an issue? Open a GitHub issue, and I’ll prioritize fixing it. Better yet — fork it, experiment, and let’s iterate together.*
