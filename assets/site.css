@@ -50,6 +50,8 @@ time,.min,.tally{font-variant-numeric:tabular-nums}
 .signup input::placeholder{color:var(--ink-2);opacity:1}
 .signup button{border-style:dashed}
 .signup p{margin-top:8px}
+.live input{color:var(--ink)}
+.live button{border:1px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:600;cursor:pointer}
 
 /* Every page is a page of the same notebook: dates and notes in the margin, writing beside it. */
 .entry{padding:32px 0 40px;border-bottom:1px solid var(--rule)}

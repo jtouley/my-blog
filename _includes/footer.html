@@ -9,6 +9,15 @@
         <p>Not connected. This is a drawing of the form, and it can’t collect anything.</p>
       </form>
     </div>
+    {%- elsif site.newsletter %}
+    <div class="grid">
+      <h2>Posts by email</h2>
+      <form class="signup live" action="https://buttondown.com/api/emails/embed-subscribe/{{ site.newsletter | url_encode }}" method="post">
+        <label for="email">Email address</label>
+        <div><input id="email" type="email" name="email" placeholder="name@example.com" autocomplete="email" required><input type="hidden" name="embed" value="1"><button type="submit">Subscribe</button></div>
+        <p>You get posts from this blog in your inbox. <a href="https://buttondown.com">Buttondown</a> sends them and stores your address, and every email has an unsubscribe link.</p>
+      </form>
+    </div>
     {%- endif %}
     <ul class="links">
       <li><a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></li>
