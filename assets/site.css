@@ -1,30 +1,31 @@
-/* Jason's blog. Tokens come from Bench Scale (coffee-data-tracker, docs/app/DESIGN.md).
+/* Jason's blog. Type comes from Bench Scale (coffee-data-tracker, docs/app/DESIGN.md); the paper and ink are neutral.
+   The accent marks evidence only: a failure, a refusal, a changed figure. Links, buttons and the menu are ink.
    Plain CSS on purpose: GitHub Pages still compiles Sass with the old Ruby compiler. */
 @font-face{font-family:Archivo;src:url(fonts/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:Newsreader;src:url(fonts/newsreader-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:Newsreader;src:url(fonts/newsreader-latin-wght-italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
 
 :root{color-scheme:light;
-  --paper:#f6f5f2;--panel:#ece9e2;--sheet:#fffdf9;--rule:#dcd6cc;--control:#8f8578;
-  --ink:#1b1714;--ink-2:#5f574e;--accent:#8a4b1d;--fill:#8a4b1d;--on-fill:#fff8f0;
+  --paper:#fff;--panel:#f2f2f2;--rule:#dcdcdc;--control:#808080;
+  --ink:#161616;--ink-2:#595959;--accent:#8a4b1d;
   --sans:Archivo,"Helvetica Neue",Arial,sans-serif;--serif:Newsreader,Georgia,serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --margin:168px;--gap:48px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
-  --paper:#14110f;--panel:#1d1916;--sheet:#221e1a;--rule:#342e28;--control:#7a6f63;
-  --ink:#efe8de;--ink-2:#a99e91;--accent:#e0a46e;--fill:#9a5524}}
+  --paper:#1a1a1a;--panel:#262626;--rule:#3a3a3a;--control:#8a8a8a;
+  --ink:#ededed;--ink-2:#a8a8a8;--accent:#e0a46e}}
 :root[data-theme=dark]{color-scheme:dark;
-  --paper:#14110f;--panel:#1d1916;--sheet:#221e1a;--rule:#342e28;--control:#7a6f63;
-  --ink:#efe8de;--ink-2:#a99e91;--accent:#e0a46e;--fill:#9a5524}
+  --paper:#1a1a1a;--panel:#262626;--rule:#3a3a3a;--control:#8a8a8a;
+  --ink:#ededed;--ink-2:#a8a8a8;--accent:#e0a46e}
 @media (prefers-contrast:more){:root,:root:not([data-theme=light]),:root[data-theme=dark]{--rule:var(--control)}}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:24px}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.5 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-wrap:break-word}
-a{color:var(--accent);text-underline-offset:.18em;text-decoration-thickness:1px}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
-::selection{background:var(--accent);color:var(--paper)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+::selection{background:var(--ink);color:var(--paper)}
 img{max-width:100%;height:auto}
 time,.min,.tally{font-variant-numeric:tabular-nums}
 .wrap{max-width:1112px;margin:0 auto;padding:0 20px}
@@ -37,7 +38,7 @@ time,.min,.tally{font-variant-numeric:tabular-nums}
 .name{font-weight:650;font-stretch:88%;font-size:1.25rem;letter-spacing:-.01em}
 .top nav{display:flex;gap:24px}
 .top nav a:hover,.name:hover{text-decoration:underline}
-.top nav a[aria-current]{font-weight:650;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.4em}
+.top nav a[aria-current]{font-weight:650;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.4em}
 .foot{margin-top:96px;padding-top:24px;padding-bottom:48px;border-top:1px solid var(--ink);font-size:.9375rem}
 .foot h2{margin:0;font-size:.9375rem;font-weight:600}
 .foot p{margin:0;color:var(--ink-2)}
@@ -50,9 +51,9 @@ time,.min,.tally{font-variant-numeric:tabular-nums}
 .signup input::placeholder{color:var(--ink-2);opacity:1}
 .signup p{margin-top:8px;max-width:60ch;text-wrap:pretty}
 .signup input{color:var(--ink)}
-.signup button{border-color:var(--fill);background:var(--fill);color:var(--on-fill);font-weight:600;cursor:pointer}
+.signup button{border-color:var(--ink);background:var(--ink);color:var(--paper);font-weight:600;cursor:pointer}
 @media (hover:hover){.signup button:hover{text-decoration:underline;text-underline-offset:.18em}}
-.signup button:active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.signup button:active{background:var(--ink-2);border-color:var(--ink-2)}
 
 /* Every page is a page of the same notebook: dates and notes in the margin, writing beside it. */
 .entry{padding:32px 0 40px;border-bottom:1px solid var(--rule)}
@@ -60,7 +61,7 @@ time,.min,.tally{font-variant-numeric:tabular-nums}
 h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;text-wrap:balance}
 .entry h2{margin:0;font-size:1.75rem;font-weight:640;font-stretch:84%;letter-spacing:-.01em;word-spacing:.05em;line-height:1.12}
 .entry h2 a,.old a{color:var(--ink);text-decoration:none}
-.entry h2 a:hover,.old a:hover{text-decoration:underline;text-decoration-color:var(--accent)}
+.entry h2 a:hover,.old a:hover{text-decoration:underline}
 .entry .dek{margin:12px 0 0;max-width:55ch;text-wrap:pretty;font:400 1.1875rem/1.5 var(--serif);color:var(--ink)}
 .entry:last-child{border-bottom:0;padding-bottom:0}
 .lead{padding-top:40px}
@@ -117,7 +118,7 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
 .post h1.title{margin:0;font-size:clamp(2.25rem,1.5rem + 3.2vw,3.5rem);font-weight:640;font-stretch:78%;letter-spacing:-.02em;word-spacing:.05em;line-height:1.04}
 .post .dek{margin:16px 0 0;max-width:55ch;text-wrap:pretty;font:400 1.25rem/1.45 var(--serif);color:var(--ink-2)}
 .post .count{padding:20px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.toc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-size:.9375rem}
+.toc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:.9375rem;text-decoration:underline;text-underline-offset:.18em}
 .toc summary::-webkit-details-marker{display:none}
 .toc summary::after{content:"+";margin-left:8px;font-size:1.25rem}
 .toc[open] summary::after{content:"\2212"}
@@ -154,15 +155,15 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
 .prose th,.prose td{padding:12px 16px 12px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
 .prose th{font-weight:640;border-bottom-color:var(--ink)}
 .prose td:last-child,.prose th:last-child{padding-right:0}
-/* Code colours: one accent and weight, nothing else. */
+/* Code is set in ink: weight for keywords, grey for comments and strings. */
 .highlight .c,.highlight .c1,.highlight .cm{color:var(--ink-2);font-style:italic}
 .highlight .k,.highlight .kn,.highlight .kc,.highlight .nb,.highlight .nt{font-weight:650}
-.highlight .s,.highlight .s1,.highlight .s2,.highlight .sh{color:var(--accent)}
+.highlight .s,.highlight .s1,.highlight .s2,.highlight .sh{color:var(--ink-2)}
 /* Diagrams drawn at 500 px keep that size on a desktop. */
 .prose img[src*="/control-plane-"],.prose img[src*="/hdr-"],.prose img[src*="/test-set-"],.prose img[src*="/rewrite-"],.prose img[src*="/contract-prompt-"],.prose img[src*="/semantic-layer-"],.prose img[src*="/every-table-"],.prose img[src*="/agent-gates-"],.prose img[src*="/mutation-"],.prose img[src*="/ratchet-"],.prose img[src*="/dq-"]{width:100%;max-width:500px}
 .next{margin-top:56px;border-top:1px solid var(--rule)}
 .next a{display:block;padding:14px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:500;line-height:1.35}
-.next a:hover{text-decoration:underline;text-decoration-color:var(--accent)}
+.next a:hover{text-decoration:underline}
 .next span{display:block;color:var(--ink-2);font-size:.9375rem;font-weight:400}
 
 @media (max-width:859px){.side br{display:none}.side .min::before{content:"\00b7";margin:0 .4em}.signup{margin-top:12px}}
