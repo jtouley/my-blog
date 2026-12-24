@@ -6,17 +6,17 @@
 
 :root{color-scheme:light;
   --paper:#f6f5f2;--panel:#ece9e2;--sheet:#fffdf9;--rule:#dcd6cc;--control:#8f8578;
-  --ink:#1b1714;--ink-2:#5f574e;--accent:#8a4b1d;
+  --ink:#1b1714;--ink-2:#5f574e;--accent:#8a4b1d;--fill:#8a4b1d;--on-fill:#fff8f0;
   --sans:Archivo,"Helvetica Neue",Arial,sans-serif;--serif:Newsreader,Georgia,serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --margin:168px;--gap:48px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
   --paper:#14110f;--panel:#1d1916;--sheet:#221e1a;--rule:#342e28;--control:#7a6f63;
-  --ink:#efe8de;--ink-2:#a99e91;--accent:#e0a46e}}
+  --ink:#efe8de;--ink-2:#a99e91;--accent:#e0a46e;--fill:#9a5524}}
 :root[data-theme=dark]{color-scheme:dark;
   --paper:#14110f;--panel:#1d1916;--sheet:#221e1a;--rule:#342e28;--control:#7a6f63;
-  --ink:#efe8de;--ink-2:#a99e91;--accent:#e0a46e}
-@media (prefers-contrast:more){:root{--rule:var(--control)}}
+  --ink:#efe8de;--ink-2:#a99e91;--accent:#e0a46e;--fill:#9a5524}
+@media (prefers-contrast:more){:root,:root:not([data-theme=light]),:root[data-theme=dark]{--rule:var(--control)}}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:24px}
@@ -48,10 +48,11 @@ time,.min,.tally{font-variant-numeric:tabular-nums}
 .signup input,.signup button{font:inherit;font-size:1rem;min-height:48px;border-radius:8px;border:1px solid var(--control);background:none;color:var(--ink-2);padding:0 14px}
 .signup input{flex:1 1 200px;min-width:0}
 .signup input::placeholder{color:var(--ink-2);opacity:1}
-.signup button{border-style:dashed}
-.signup p{margin-top:8px}
-.live input{color:var(--ink)}
-.live button{border:1px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:600;cursor:pointer}
+.signup p{margin-top:8px;max-width:60ch;text-wrap:pretty}
+.signup input{color:var(--ink)}
+.signup button{border-color:var(--fill);background:var(--fill);color:var(--on-fill);font-weight:600;cursor:pointer}
+@media (hover:hover){.signup button:hover{text-decoration:underline;text-underline-offset:.18em}}
+.signup button:active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 
 /* Every page is a page of the same notebook: dates and notes in the margin, writing beside it. */
 .entry{padding:32px 0 40px;border-bottom:1px solid var(--rule)}
@@ -60,7 +61,7 @@ h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;text-wrap:balance}
 .entry h2{margin:0;font-size:1.75rem;font-weight:640;font-stretch:84%;letter-spacing:-.01em;word-spacing:.05em;line-height:1.12}
 .entry h2 a,.old a{color:var(--ink);text-decoration:none}
 .entry h2 a:hover,.old a:hover{text-decoration:underline;text-decoration-color:var(--accent)}
-.entry .dek{margin:12px 0 0;max-width:62ch;font:400 1.1875rem/1.5 var(--serif);color:var(--ink)}
+.entry .dek{margin:12px 0 0;max-width:55ch;text-wrap:pretty;font:400 1.1875rem/1.5 var(--serif);color:var(--ink)}
 .entry:last-child{border-bottom:0;padding-bottom:0}
 .lead{padding-top:40px}
 .lead h1,.lead h2{font-size:clamp(2.375rem,1.5rem + 3.6vw,4rem);line-height:1.02;letter-spacing:-.02em;word-spacing:.05em;font-stretch:78%;max-width:17em}
@@ -70,12 +71,13 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
 /* The count: one mark is one real thing. Data in _data/counts.yml. */
 .count{margin:28px 0 0}
 .count p,.count figcaption{margin:0;font-size:.9375rem;line-height:1.45}
-.count figcaption{margin-top:16px;color:var(--ink-2);max-width:66ch}
+.count figcaption{margin-top:16px;color:var(--ink-2);max-width:56ch;text-wrap:pretty}
 .tally{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .tally span{display:flex;align-items:flex-end;gap:2px;height:18px}
 .tally i{flex:none;width:3px;height:100%;background:var(--ink)}
 .tally .open{height:45%;background:var(--accent)}
-.tally .add{background:var(--accent)}
+/* Added marks are split as well as coloured, so they read without colour. */
+.tally .add,.key .add{background:linear-gradient(var(--accent) 42%,transparent 42% 58%,var(--accent) 58%)}
 .lead .tally span{height:32px}
 .count .row+.row{margin-top:18px}
 .count b{font-weight:640}
@@ -83,8 +85,10 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
 .count .key{display:block;margin-top:2px}
 .key i{display:inline-block;width:3px;height:13px;margin:0 6px -1px 0;background:var(--ink)}
 .key .open{height:6px;margin-bottom:0;background:var(--accent)}
-.key .add{background:var(--accent)}
 .key span{display:inline-block;margin-right:16px}
+@media (forced-colors:active){.tally i,.key i{forced-color-adjust:none;background:CanvasText}
+  .tally .open,.key .open{background:LinkText}
+  .tally .add,.key .add{background:linear-gradient(LinkText 42%,transparent 42% 58%,LinkText 58%)}}
 .change{margin-top:18px}
 .count .change .key{display:inline;margin-left:6px}
 .change code{font:500 1.0625rem/1.4 var(--mono)}
@@ -101,7 +105,7 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
 /* Reading */
 .post header{padding:40px 0 0}
 .post h1.title{margin:0;font-size:clamp(2.25rem,1.5rem + 3.2vw,3.5rem);font-weight:640;font-stretch:78%;letter-spacing:-.02em;word-spacing:.05em;line-height:1.04}
-.post .dek{margin:16px 0 0;max-width:62ch;font:400 1.25rem/1.45 var(--serif);color:var(--ink-2)}
+.post .dek{margin:16px 0 0;max-width:55ch;text-wrap:pretty;font:400 1.25rem/1.45 var(--serif);color:var(--ink-2)}
 .post .count{padding:20px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .toc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-size:.9375rem}
 .toc summary::-webkit-details-marker{display:none}
@@ -113,7 +117,7 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
 .prose{font:400 1.1875rem/1.6 var(--serif);max-width:720px;padding-top:16px}
 /* About 70 characters a line; pictures, tables and code may run wider. */
 .prose>p,.prose>ul,.prose>ol,.prose>blockquote,.prose>h1,.prose>h2,.prose>h3,.prose>h4,.prose dd{max-width:32em}
-.prose>p:has(>img){max-width:none}
+.prose>p:has(img){max-width:none}
 .prose p,.prose ul,.prose ol,.prose blockquote{margin:0 0 1.15em;text-wrap:pretty}
 .prose>h1,.prose>h2{max-width:23em}
 .prose>h3,.prose>h4{max-width:30em}
@@ -126,9 +130,16 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
 .prose blockquote{padding-left:20px;border-left:1px solid var(--control);font-style:italic}
 .prose hr{border:0;border-top:1px solid var(--rule);margin:2em 0}
 .prose img{display:block;margin:1.8em 0;border-radius:6px;outline:1px solid var(--rule)}
+.prose a.full{display:block;width:fit-content;max-width:100%}
+.prose a.full img{cursor:zoom-in}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .prose img:not([src$=".gif"]){filter:brightness(.82)}}
+:root[data-theme=dark] .prose img:not([src$=".gif"]){filter:brightness(.82)}
 .prose code{font:.84em/1.5 var(--mono);background:var(--panel);padding:.1em .3em;border-radius:4px;overflow-wrap:anywhere}
 .prose pre{margin:1.6em 0;padding:16px 18px;background:var(--panel);border-radius:8px;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.6}
 .prose pre code{padding:0;background:none;font-size:.875rem;line-height:1.6;overflow-wrap:break-word}
+/* A broken line changes what Python, SQL or a command says, so those scroll; prompts and output wrap. */
+.language-python pre,.language-sql pre,.language-bash pre,.language-sh pre{white-space:pre;overflow-x:auto}
+.language-python pre code,.language-sql pre code,.language-bash pre code,.language-sh pre code{overflow-wrap:normal}
 .prose table{width:100%;margin:1.8em 0;border-collapse:collapse;font:400 1rem/1.45 var(--sans)}
 .prose th,.prose td{padding:12px 16px 12px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
 .prose th{font-weight:640;border-bottom-color:var(--ink)}

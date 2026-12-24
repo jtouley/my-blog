@@ -7,7 +7,7 @@ layout: default
 <h1 class="line">{{ site.description | strip | smartify }}</h1>
 {%- for post in newest %}
 <article class="entry{% if forloop.first %} lead{% endif %}">
-  <p class="side"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d, %Y' }}</time><br><span class="min">{% include minutes.html html=post.content %}</span></p>
+  <p class="side"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d, %Y' }}</time></p>
   <div>
     <h2><a href="{{ post.url | relative_url }}">{% include title.html text=post.title %}</a></h2>
     <p class="dek">{{ post.description | smartify }}</p>

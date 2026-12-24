@@ -12,18 +12,10 @@ i-gave-my-coffee-pipeline-a-medic:
   change: {from: "28.0", to: "28.3495", unit: "grams per ounce"}
   note: "One mark is one test in tests/test_bag_weight.py. I planted the bug. From failed run to a branch I could review took 49 seconds."
 
-an-audit-log-the-admin-cant-rewrite:
-  rows:
-    - label: "Rows leaving the public catalog in one release"
-      groups:
-        - {n: 50, mark: ink, word: "need no typed count"}
-        - {n: 1, mark: add, word: "more, and I have to type the number"}
-  note: "One mark is one public row. The rule is TYPE_OVER = 50."
-
 building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data:
   rows:
     - label: "Michigan's clinical C. auris cases, 2025 through week 45"
       groups:
         - {n: 147, mark: ink, word: "in CDC's 2025 table"}
-        - {n: 70, mark: add, word: "more in the 2026 table"}
+        - {n: 70, mark: add, word: "more in the 2026 table, 217 in all"}
   note: "One mark is one reported case. Both tables are provisional and cover the same weeks."
