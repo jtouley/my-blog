@@ -5,7 +5,7 @@ permalink: /about/
 description: "Who writes this blog, and the data tools behind it."
 ---
 
-I'm Jason Touleyrou. I build data tools, I've led data teams, and I'm proud of the work we do growing the Detroit data community through [Data in the D](https://www.datainthed.org). We run meetups, a conference, leadership lunches and a hackathon, and I have an active hand in all of it.
+I'm Jason Touleyrou. I build data tools, I've led data teams, and I co-founded [Data in the D](https://www.datainthed.org). I'm proud of the work we do growing the Detroit data community. We run meetups, a conference, leadership lunches and a hackathon, and I have an active hand in all of it.
 
 I like almost any messy data problem. Well, maybe not on-prem, SQL Server or Oracle. I lean toward open source and Apache tools because I love communities of builders who maintain things because they care about them. I don't like vendor lock-in. I understand why people buy services, but I think GUIs make us worse engineers: you end up hacking around whatever the system allows. I'd rather build it from scratch.
 
