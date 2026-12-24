@@ -10,8 +10,6 @@ If you run data pipelines, you know where the week goes: a test that broke overn
 
 I liked it enough to build it. The video uses MotherDuck's pieces (serverless compute, zero-copy clones, scheduled jobs and a context layer for memory), but the design underneath travels. I rebuilt it on my coffee catalog with nothing fancier than a git worktree, a copy of a local Parquet lake and DuckDB, and then I gave it a real bug and a fake fix to see what it would do with each.
 
-![Social card titled "A planted bug, healed in the sandbox". Four tiles read: 57 failing tests, 1 incident, 1 value changed, 49 s from failed run to branch. Below them, the fix: "o": 28.0 becomes "o": 28.3495. Footer: coffee-data-tracker, coffeedata heal, 2026-12-21, base ece243a plus a planted bug.](https://jtouley.github.io/my-blog/assets/images/heal-card.png)
-
 ## The pattern, minus the warehouse
 
 [registry.coffee](https://registry.coffee/catalog/) is a weekly catalog of what US specialty roasters sell online. It reads each roaster's public store once a week, keeps every snapshot in a lake of Parquet files, and turns them into tables with dbt and DuckDB. It has a lot of moving parts, and plenty of ways to break.
