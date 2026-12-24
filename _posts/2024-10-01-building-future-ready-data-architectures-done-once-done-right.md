@@ -5,8 +5,6 @@ date: 2024-10-01
 categories: data-engineering, architecture, healthcare, ai
 ---
 
-![Done once. Done Right.](https://jtouley.github.io/my-blog/assets/images/done_once_done_right.png)
-
 ## As data engineering rapidly evolves, we're confronted with a familiar tension: deliver quickly or deliver correctly?
 
 In our rush to meet deadlines, the "quick fix" is often prioritized, but this mindset is inherently shortsighted. We must shift toward a **"done once, done right"** mentality—a principle that focuses on building data architectures robust enough to not only serve today's needs but also scale for tomorrow's innovations like machine learning (ML), artificial intelligence (AI), and real-time streaming through Kappa architectures.
@@ -114,7 +112,8 @@ Let’s build with that in mind.
 
 ---
 
-### P.S.  
+### PS
+
 This piece builds on ideas explored across my prior work:
 
 - In [*How 'Who Moved My Cheese?' Shaped My Approach to Data Leadership*](https://jtouley.substack.com/p/how-who-moved-my-cheese-shaped-my-approach-to-data-leadershiphtml), I revisit a business fable that became a surprising cornerstone of my leadership philosophy.

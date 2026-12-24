@@ -5,8 +5,6 @@ date: 2025-02-28
 categories: ai leadership technology
 ---
 
-![Man and his AI friends](https://jtouley.github.io/my-blog/assets/images/recursive_thought_partner.png)
-
 Most people treat AI like a **calculator for thoughts** — plug in a question, get an answer, move on. But what if you could **train AI to think with you, not just for you?** What if AI could act as a **recursive thought amplifier**, refining and expanding your ideas rather than just regurgitating pre-processed knowledge?
 
 That’s exactly how I use AI.
@@ -57,9 +55,9 @@ I then fed that response into Claude and Perplexity, which challenged the premis
 
 Bringing these insights back to GPT, I synthesized a **more nuanced perspective**:
 
-✅ Knowing coding fundamentals is essential.  
-✅ AI won’t replace coders, but **will change what coding looks like.**  
-✅ The real value lies in understanding **AI-augmented development workflows**, not just syntax.
+- Knowing coding fundamentals is essential.  
+- AI won’t replace coders, but **will change what coding looks like.**  
+- The real value lies in understanding **AI-augmented development workflows**, not just syntax.
 
 A single model wouldn’t have gotten me there. The **recursive feedback loop** did.
 
@@ -88,10 +86,10 @@ Most people use AI passively. I use it like a **think tank** — a recursive sys
 
 By structuring AI feedback loops this way, you can:
 
-✅ Generate and test new hypotheses.  
-✅ Surface hidden insights.  
-✅ Explore counterarguments.  
-✅ Push your thinking beyond first-order logic.
+- Generate and test new hypotheses.  
+- Surface hidden insights.  
+- Explore counterarguments.  
+- Push your thinking beyond first-order logic.
 
 ## Challenges & Optimizations: Where This Approach Struggles
 
@@ -113,9 +111,9 @@ Most AI discussions focus on **productivity** — how to get things done faster.
 
 This approach isn’t just about AI. It’s about **reframing how we interact with knowledge itself**:
 
-✅ **AI isn’t an answer machine; it’s an idea generator.**
-✅ **The best insights come from synthesis, not single outputs.**  
-✅ **The future belongs to those who can integrate multiple perspectives into a coherent strategy.**
+- **AI isn’t an answer machine; it’s an idea generator.**
+- **The best insights come from synthesis, not single outputs.**  
+- **The future belongs to those who can integrate multiple perspectives into a coherent strategy.**
 
 This recursive AI workflow has changed the way I think. Maybe it could do the same for you.
 
