@@ -3,7 +3,7 @@
 
 - Read [STYLE.md](STYLE.md) before drafting or editing anything in `_posts/`.
 - Run `python3 scripts/prose_check.py <post>` on every post you add or change. Errors fail the post checks: a note to
-  the author left in the post, a missing image, empty alt text, a 500px card missing from `assets/main.scss`.
+  the author left in the post, a missing image, empty alt text, a 500px card missing from `assets/site.css`.
   Warnings are for a line edit: the prose rules, a stretch of more than 450 words with no figure, a title
   over 60 characters or no description, two posts in a row closing on a caveat H2, and a code name the post
   uses that no public repository it links holds at HEAD (fix the name, or say it in plain words).
@@ -12,6 +12,9 @@
   narrator, punchlines) copy content-engine's `engine/domain/deslop.py` and `checks.py` by hand: keep them in step.
 - The site build check builds the site as GitHub Pages does, so a `{% post_url %}` to a post that isn't merged or is
   dated later fails the pull request.
+- Any change to the site itself (`_layouts/`, `_includes/`, `assets/`, `_data/counts.yml`, `_config.yml`, the index or
+  the about page) follows `.claude/skills/site-design/SKILL.md`: build, run `node scripts/design_check.js _site`, look
+  at the screenshots, and put a verdict on each flag in the pull request.
 - Check every number in a post against the cited repository's HEAD, and list them in the pull request as a checklist.
 - Figures are 500px cards with a footer stamped with the commit, the date and the command they came from.
 - Link sibling posts with `{% post_url %}`; LinkedIn and Substack texts use absolute URLs.

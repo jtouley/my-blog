@@ -6,7 +6,7 @@ Errors (fail the build):
                      or XXX (content-engine's buffer.check pattern, from scripts/rules.json)
     image            an image the post references that isn't in the repository, an image with empty alt text, or a
                      500px card (assets/images/<prefix>-*, with assets/images/src/<prefix>/) whose prefix is missing
-                     from the 500px selector list in assets/main.scss
+                     from the 500px selector list in assets/site.css
     aphorism_closer  a tidy wrap-up line opening "Turns out", "The takeaway", "Sometimes the best X is" or
                      "At the end of the day"
     hashtag          any #Tag in the text
@@ -322,10 +322,10 @@ def card_prefixes(root):
 def image_errors(text, root=ROOT):
     errors, prefixes = [], card_prefixes(root)
     try:
-        with open(os.path.join(root, "assets", "main.scss"), encoding="utf-8") as handle:
-            scss = handle.read()
+        with open(os.path.join(root, "assets", "site.css"), encoding="utf-8") as handle:
+            css = handle.read()
     except OSError:
-        scss = ""
+        css = ""
     for line, src, alt in images(text):
         if alt is not None and not alt.strip():
             errors.append((line, "image", src, "Give the image alt text that says what it shows."))
@@ -336,9 +336,9 @@ def image_errors(text, root=ROOT):
             errors.append((line, "image", src, f"The image isn't in the repository: add {path}, or fix the path."))
         name = os.path.basename(path)
         for prefix in prefixes:
-            if name.startswith(prefix + "-") and f'img[src*="/{prefix}-"]' not in scss:
-                errors.append((line, "image", src, f"A {RULES['card_width']}px card: add .post-content "
-                               f'img[src*="/{prefix}-"] to the {RULES["card_width"]}px selector list in assets/main.scss.'))
+            if name.startswith(prefix + "-") and f'img[src*="/{prefix}-"]' not in css:
+                errors.append((line, "image", src, f"A {RULES['card_width']}px card: add .prose "
+                               f'img[src*="/{prefix}-"] to the {RULES["card_width"]}px selector list in assets/site.css.'))
     return errors
 
 
