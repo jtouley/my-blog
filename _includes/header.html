@@ -1,0 +1,9 @@
+<header class="wrap">
+  <div class="top">
+    <a class="name" href="{{ '/' | relative_url }}">Jason Touleyrou</a>
+    <nav aria-label="Main">
+      <a href="{{ '/' | relative_url }}"{% if page.layout == 'home' %} aria-current="page"{% endif %}>Posts</a>
+      <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a>
+    </nav>
+  </div>
+</header>

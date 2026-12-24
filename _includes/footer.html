@@ -1,0 +1,21 @@
+<footer class="wrap">
+  <div class="foot">
+    {%- if site.newsletter %}
+    <div class="grid">
+      <h2>Posts by email</h2>
+      <form class="signup" action="https://buttondown.com/api/emails/embed-subscribe/{{ site.newsletter | url_encode }}" method="post">
+        <label for="email">Email address</label>
+        <div><input id="email" type="email" name="email" placeholder="name@example.com" autocomplete="email" required><input type="hidden" name="embed" value="1"><button type="submit">Subscribe</button></div>
+        <p>You get posts from this blog in your inbox. <a href="https://buttondown.com">Buttondown</a> sends them and stores your address, and every email has an unsubscribe link.</p>
+      </form>
+    </div>
+    {%- endif %}
+    <ul class="links">
+      <li><a href="mailto:{{ site.email }}">Email</a></li>
+      <li><a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></li>
+      <li><a href="https://github.com/{{ site.github_username }}">GitHub</a></li>
+      <li><a href="https://jtouley.substack.com">Substack</a></li>
+      <li><a href="https://registry.coffee/catalog/">registry.coffee</a></li>
+    </ul>
+  </div>
+</footer>

@@ -1,0 +1,42 @@
+---
+layout: default
+---
+{%- assign parts = content | split: '<h2 id="' -%}
+<article class="post">
+  <header>
+    <p class="side"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%b %-d, %Y' }}</time><br><span class="min">{% include minutes.html html=content %}</span></p>
+    <div>
+      <h1 class="title">{% include title.html text=page.title %}</h1>
+      {%- if page.description %}<p class="dek">{{ page.description | smartify }}</p>{% endif %}
+      {% include count.html slug=page.slug %}
+    </div>
+  </header>
+  <div class="body">
+    {%- if parts.size > 3 %}
+    <details class="toc" open>
+      <summary>Sections</summary>
+      <nav aria-label="Sections"><ol>
+      {%- for part in parts offset: 1 %}
+        {%- assign id = part | split: '"' | first -%}
+        {%- assign text = part | split: '</h2>' | first | split: '">' | last | strip_html %}
+        <li><a href="#{{ id }}">{{ text }}</a></li>
+      {%- endfor %}
+      </ol></nav>
+    </details>
+    <script>(function(list,narrow){function fit(){list.open=!narrow.matches}fit();narrow.addEventListener('change',fit)})(document.currentScript.previousElementSibling,matchMedia('(max-width:859px)'))</script>
+    {%- else %}<div></div>{% endif %}
+    <div>
+      <div class="prose">{{ content }}</div>
+      <nav class="next" aria-label="More posts">
+        {%- if page.next %}<a href="{{ page.next.url | relative_url }}"><span>Next post</span>{% include title.html text=page.next.title %}</a>{% endif %}
+        {%- if page.previous %}<a href="{{ page.previous.url | relative_url }}"><span>Previous post</span>{% include title.html text=page.previous.title %}</a>{% endif %}
+        <a href="{{ '/' | relative_url }}">All posts</a>
+      </nav>
+    </div>
+  </div>
+</article>
+<script>
+/* A picture opens at full size, and a code block that scrolls can be reached by keyboard. */
+document.querySelectorAll('.prose img').forEach(function(img){if(img.closest('a'))return;var a=document.createElement('a');a.href=img.src;a.className='full';img.replaceWith(a);a.append(img)});
+document.querySelectorAll('.prose pre').forEach(function(pre){if(pre.scrollWidth>pre.clientWidth)pre.tabIndex=0});
+</script>

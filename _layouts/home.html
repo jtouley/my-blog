@@ -1,0 +1,29 @@
+---
+layout: default
+---
+{%- comment -%} The three newest posts get an entry, with their count if they have one; the rest are listed by year. {%- endcomment -%}
+{%- assign newest = site.posts | slice: 0, 3 -%}
+{%- assign older = site.posts | slice: 3, site.posts.size -%}
+<h1 class="line">{{ site.description | strip | smartify }}</h1>
+{%- for post in newest %}
+<article class="entry{% if forloop.first %} lead{% endif %}">
+  <p class="side"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d, %Y' }}</time></p>
+  <div>
+    <h2><a href="{{ post.url | relative_url }}">{% include title.html text=post.title %}</a></h2>
+    <p class="dek">{{ post.description | smartify }}</p>
+    {% include count.html slug=post.slug home=true %}
+  </div>
+</article>
+{%- endfor %}
+{%- assign years = older | group_by_exp: 'p', "p.date | date: '%Y'" -%}
+{%- for y in years %}
+{%- capture rows %}{% for post in y.items %}
+      <li><a href="{{ post.url | relative_url }}">{% include title.html text=post.title %}</a><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d' }}</time></li>{% endfor %}{% endcapture -%}
+{%- assign has = rows | strip -%}
+{%- if has != '' %}
+<section class="entry years">
+  <h2>{{ y.name }}</h2>
+  <ul class="old">{{ rows }}
+  </ul>
+</section>
+{%- endif %}{% endfor %}

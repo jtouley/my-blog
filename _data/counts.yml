@@ -1,0 +1,36 @@
+# The picture that goes with a post on the homepage, drawn from something real in that post. Every post gets its own kind.
+# Keyed by the post's file name without its date. home_only leaves it off the post, where a figure already shows it.
+#   rows    a count, one mark for one real thing. marks: ink (counted), open (failed, drawn short)
+#   ledger  what was tried, what the system answered, and the rows it kept
+#   printed the same figure as different sources printed it
+i-gave-my-coffee-pipeline-a-medic:
+  rows:
+    - label: "One wrong number in the code"
+      groups:
+        - {n: 57, mark: open, word: failed}
+        - {n: 89, mark: ink, word: passed}
+    - label: "After the agent's fix"
+      groups:
+        - {n: 146, mark: ink, word: passed}
+  change: {from: "28.0", to: "28.3495", unit: "grams per ounce"}
+  note: "One mark is one test in tests/test_bag_weight.py. I planted the bug. From failed run to a branch I could review took 49 seconds."
+
+an-audit-log-the-admin-cant-rewrite:
+  home_only: true
+  label: "Postgres refuses the edit, so undo is a new row"
+  ledger:
+    tried: "update control.decisions set action = 'include'"
+    answer: "ERROR: control.decisions is append-only"
+    head: [seq, event, action, reason]
+    rows:
+      - [1, approved, exclude, a drink mix]
+      - [2, reverted, exclude, changed my mind]
+  note: "Real output for one sample decision, with the statement shortened."
+
+building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data:
+  home_only: true
+  label: "Michigan's clinical C. auris cases, 2025 through week 45"
+  printed:
+    - {n: 147, source: "in CDC's 2025 table"}
+    - {n: 217, source: "in CDC's 2026 table"}
+  note: "Same state, same weeks, both provisional."
