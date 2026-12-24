@@ -23,17 +23,33 @@ These are the owner's decisions. Don't restyle past them; ask.
 - The large 147 and 217 stay: the gap between them is the story.
 - Posts keep their own content. A design change doesn't edit them.
 
+## What runs without you
+
+- Every pull request (`site-check.yml`) builds the site as Pages does and opens home, about, 404, the newest three
+  posts and any post it changes, future-dated ones too. It checks every page's links to this site, the feed, the menu,
+  the keyboard, the sections list and the sign-up form, which it never sends.
+- Breakage fails it: a dead link or file, sideways scroll, a script error, missing alt text, a serious accessibility
+  violation. The looks below, page weight, layout shift and a missing preview picture only warn. Breakage a pull request
+  didn't cause is listed apart and doesn't fail it. A top post without a picture fails only a change to the layouts,
+  the includes, the index or the config.
+- The published site gets the same check every day and after each deployment (`live-check.yml`). Links to other sites
+  are tried on Mondays and only warn.
+- Link a post with `{{ site.baseurl }}{% post_url YYYY-MM-DD-name %}`. The tag alone leaves out the base path, and a post
+  can't link to one dated later.
+
 ## Steps
 
 1. Read the rules above, `assets/site.css` and `_includes/count.html`.
-2. Build the site with `bundle exec jekyll build`. The pull request check builds it the way Pages does.
-3. Run the check. It needs the `playwright` and `axe-core` versions pinned in `.github/workflows/design-check.yml`.
+2. Build the site with `bundle exec jekyll build`. The pull request check builds it the way Pages does,
+   then again with `--future`.
+3. Run the check. It needs the `playwright` and `axe-core` versions pinned in `.github/actions/browser/action.yml`.
 
    ```sh
    node scripts/design_check.js _site
    ```
 
-   Add a post's file name to include it, or `--all` for every post. Exit 1 means something is broken: fix it.
+   Add a post's file name to include it, or `--all` for every post. The published address works in place
+   of `_site`. Exit 1 means something is broken: fix it.
 4. Open the images in `_design/screenshots/` yourself: phone (390) and desktop (1280), light and dark, and forced
    colours. Hover and focus aren't measured, so try those in a browser.
 5. Judge every flag in `_design/summary.md`: default or choice, and why? "Post content" flags come from older posts;

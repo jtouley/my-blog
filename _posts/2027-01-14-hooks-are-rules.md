@@ -29,7 +29,7 @@ And here is what a real Claude Code session gets back when it tries to change on
 
 That's the warm-up. A branch check guards a single action, and a single action is the easy case. The harder question is what to gate once one agent becomes several: an orchestrator that hands work to subagents, the prompts it hands them, and the moment any of them says it's finished. Each of those is a place where an agent can talk its way to a green checkmark, and in my repositories each one has a hook that decides instead of the model.
 
-*This is the first of three posts about gates a coding agent can't route around, after [keeping your test set away from your coding agent]({% post_url 2027-01-05-your-coding-agent-has-read-your-test-set %}) and [a gate in front of a pipeline-fixing agent's patches]({% post_url 2026-12-22-i-gave-my-coffee-pipeline-a-medic %}). Next come "Your Coding Agent Writes Tests That Pass. Mutation Testing Checks They'd Fail." (Thursday, January 21) and "Ratchets: Quality Budgets That Only Move One Way" (Thursday, January 28).*
+*This is the first of three posts about gates a coding agent can't route around, after [keeping your test set away from your coding agent]({{ site.baseurl }}{% post_url 2027-01-05-your-coding-agent-has-read-your-test-set %}) and [a gate in front of a pipeline-fixing agent's patches]({{ site.baseurl }}{% post_url 2026-12-22-i-gave-my-coffee-pipeline-a-medic %}). Next come "Your Coding Agent Writes Tests That Pass. Mutation Testing Checks They'd Fail." (Thursday, January 21) and "Ratchets: Quality Budgets That Only Move One Way" (Thursday, January 28).*
 
 ## The orchestrator gets read-only tools
 
