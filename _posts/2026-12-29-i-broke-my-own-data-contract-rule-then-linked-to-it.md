@@ -42,7 +42,7 @@ The add-ons are skills, folders of instructions a coding agent loads when a task
 
 ![Card titled "I wrote the rule on November 1. My contract broke it on November 24." Three dark code blocks. First, my rule for agents writing contracts: "Use enum (v3.2.0) for a closed set of values; it's checked by the schema and tools read it." Second, my contract for CDC's six flag codes: customProperties with a property named flagCodes, whose value starts "-": "no reported cases", then a quality rule with metric invalidValues and validValues "-", "U", "N", "NN", "NP", "NC". Third, my validator on that contract: "cdc_nndss_weekly.odcs.yaml: VALID". Below, a solid red bar: 22 of 117 contracts use flagCodes. Footer: SKILL.md line 82 at coffee-data-tracker 2a49545; contract at health-data-registry c1c41c8, column m1_flag, other lines cut; validate_contract.py run December 24, 2026, its schema details cut; contracts counted at the same commit.](https://jtouley.github.io/my-blog/assets/images/hdr-own-rule.png)
 
-I'd even graded this. Alongside the proposal I ran a small test, three cases with one run each, scored on checks I wrote myself. The agent with the skills passed 16 of 16 and the agent without them passed 12. One of the points it lost was for writing a list of allowed values as a quality rule instead of an `enum`.
+I'd even graded this. Alongside the proposal I ran [a small test](https://github.com/jtouley/odcs-skills/tree/982d99b/evals), three cases with one run each, scored on checks I wrote myself. The agent with the skills passed 16 of 16 and the agent without them passed 12. One of the points it lost was for writing a list of allowed values as a quality rule instead of an `enum`.
 
 Then I ran the skill's validator on my contract, and it said VALID. That's the correct answer, since the file follows the standard's schema. A schema check can catch a field in the wrong place. It can't tell that I invented a field when a standard one was available.
 
@@ -80,7 +80,11 @@ My generator used to look for `flagCodes` by name, so it had to learn to read `e
 
 The skills couldn't have saved me. I'd closed my own pull request for them on November 7 without merging it, so they sat on a branch of my coffee project, and health-data-registry had neither one. An agent working there had no way to load them. If you've written a guide like this, check that it's installed in the repository where the work happens. The fix installs both skills in health-data-registry.
 
-The same day I posted that reply, I also opened [a pull request on the ODCS repository](https://github.com/bitol-io/open-data-contract-standard/pull/390) offering both skills to Bitol, with my own contract as the example of the problem. As I write this, it's open and waiting for its first review.
+The same day I posted that reply, I also [offered both skills to Bitol](https://github.com/bitol-io/open-data-contract-standard/pull/390), with my own contract as the example of the problem. Bitol sticks to standards and leaves the software to the community around them, so the skills now have a repository of their own, [odcs-skills](https://github.com/jtouley/odcs-skills). This adds both to a project:
+
+```bash
+npx skills add jtouley/odcs-skills
+```
 
 If you keep ODCS contracts, this lists the custom property names in them, most used first:
 
