@@ -72,7 +72,7 @@ timestamp advances and at what acquire() holds while it waits.
 
 It passes all four of that case's phrase checks. Pasting in the whole request passes one of the four. The case has a judgment grader for exactly this kind of steering, the model grader from the results above, and I haven't run it on these prompts. If you search your own agents' prompts for leaks, read a few of them too.
 
-The rule itself is only wording in a skill, and nothing in the code stops a leak. [Rules in the Prompt Are Suggestions. Hooks Are Rules.]({% post_url 2027-01-14-hooks-are-rules %}) covers the same eval next to a hook in another of my projects that replaces the reviewer's prompt before it's sent.
+The rule itself is only wording in a skill, and nothing in the code stops a leak. [Rules in the Prompt Are Suggestions. Hooks Are Rules.]({{ site.baseurl }}{% post_url 2027-01-14-hooks-are-rules %}) covers the same eval next to a hook in another of my projects that replaces the reviewer's prompt before it's sent.
 
 ## What outside work says
 
