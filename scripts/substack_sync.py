@@ -161,10 +161,6 @@ def render_liquid(text: str, config: dict) -> str:
     # {{ "/path" | relative_url }} and {{ '/path' | absolute_url }}
     text = re.sub(r"\{\{\s*(['\"])(.*?)\1\s*\|\s*(?:relative_url|absolute_url)\s*\}\}",
                   lambda m: url_filter(m), text)
-    # {{ site.baseurl }}/path and {{ site.url }}{{ site.baseurl }}/path
-    text = re.sub(r"\{\{\s*site\.url\s*\}\}\s*\{\{\s*site\.baseurl\s*\}\}", site_root(config), text)
-    text = re.sub(r"\{\{\s*site\.baseurl\s*\}\}", site_root(config), text)
-    text = re.sub(r"\{\{\s*site\.url\s*\}\}", (config.get("url") or "").rstrip("/"), text)
 
     def post_url(match: re.Match) -> str:
         path = find_post(match.group(1).strip())
@@ -173,7 +169,15 @@ def render_liquid(text: str, config: dict) -> str:
         fm, _ = split_front_matter(path.read_text(encoding="utf-8"))
         return canonical_url(str(path.relative_to(ROOT)), fm, config)
 
-    text = re.sub(r"\{%\s*post_url\s+(\S+)\s*%\}", post_url, text)
+    # Posts write {{ site.baseurl }}{% post_url name %}: on Pages the tag alone leaves out the base path.
+    # Resolve the two together, before the site.baseurl rule below, or the site's address goes in twice.
+    prefix = r"(?:\{\{\s*site\.url\s*\}\}\s*)?(?:\{\{\s*site\.baseurl\s*\}\})?"
+    text = re.sub(prefix + r"\{%\s*post_url\s+(\S+)\s*%\}", post_url, text)
+
+    # {{ site.baseurl }}/path and {{ site.url }}{{ site.baseurl }}/path
+    text = re.sub(r"\{\{\s*site\.url\s*\}\}\s*\{\{\s*site\.baseurl\s*\}\}", site_root(config), text)
+    text = re.sub(r"\{\{\s*site\.baseurl\s*\}\}", site_root(config), text)
+    text = re.sub(r"\{\{\s*site\.url\s*\}\}", (config.get("url") or "").rstrip("/"), text)
 
     def link_tag(match: re.Match) -> str:
         target = match.group(1).strip()

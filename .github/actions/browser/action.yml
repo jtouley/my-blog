@@ -1,0 +1,11 @@
+# What scripts/design_check.js needs: Chromium, driven by Playwright, and axe-core. The one place the versions are pinned.
+name: Install the browser check's tools
+description: Playwright, its Chromium and axe-core, where Node finds them
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund playwright@1.63.0 axe-core@4.14.1
+        echo "NODE_PATH=$RUNNER_TEMP/tools/node_modules" >> "$GITHUB_ENV"
+        "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install --with-deps --only-shell chromium

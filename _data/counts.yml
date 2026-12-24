@@ -47,3 +47,11 @@ dont-tell-your-ai-reviewer-what-you-suspect:
         - {n: 4, mark: open, word: failed}
         - {n: 35, mark: ink, word: passed}
   note: "One mark is one check on the prompts an agent wrote for its reviewers. Three test cases, three runs each. Two later comparisons, with stricter checks, passed 30 of 42 and 26 of 42."
+
+i-broke-my-own-data-contract-rule-then-linked-to-it:
+  home_only: true
+  label: "The standard has a section for telling AI agents how to use your data. I built a tool that writes it."
+  printed:
+    - {n: 117, source: "data contracts in my health project"}
+    - {n: 0, source: "with that section"}
+  note: "Counted on December 24, 2026. This zero is a real one."

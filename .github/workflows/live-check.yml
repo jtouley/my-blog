@@ -1,0 +1,92 @@
+# Checks the published site: posts go live on their day without a pull request, so this looks at what readers get.
+# It only reads. A failed run is the alarm, and GitHub emails it. Once a day, after scheduled-rebuild.yml has had its
+# three tries; after each Pages deployment; and by hand. On Mondays it also asks whether links to other sites still
+# work, and only warns.
+name: Live check
+
+on:
+  schedule:
+    - cron: "23 13 * * *"
+    - cron: "41 14 * * 1" # links to other sites
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: live-check-${{ github.event.schedule || github.event_name }}
+  cancel-in-progress: true
+
+env:
+  SITE: https://jtouley.github.io/my-blog/
+
+jobs:
+  site:
+    if: github.event.schedule != '41 14 * * 1' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      # On workflow_run this is main, never a pull request's code.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Playwright and axe-core
+        uses: ./.github/actions/browser
+
+      - name: Check every page
+        run: |
+          check() { node scripts/design_check.js "$SITE" --all --out "$RUNNER_TEMP/design"; }
+          # Once more after a minute, so a slow answer isn't an alarm.
+          check || { sleep 60; check; }
+
+      - name: Set up Python
+        if: ${{ !cancelled() && github.event_name != 'workflow_run' }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check that every post whose day has come is there
+        if: ${{ !cancelled() && github.event_name != 'workflow_run' }}
+        run: |
+          python -m pip install --disable-pip-version-check --quiet PyYAML==6.0.5
+          python scripts/due_posts.py | tee "$RUNNER_TEMP/due"
+          if ! grep -qx "no scheduled post is due" "$RUNNER_TEMP/due"; then
+            echo "::error::A scheduled post isn't on the site. Run the Scheduled posts workflow, or look at the last Pages build."
+            exit 1
+          fi
+
+      - name: Write the job summary
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f "$RUNNER_TEMP/design/summary.md" ]; then cat "$RUNNER_TEMP/design/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Keep the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: live-check
+          path: ${{ runner.temp }}/design
+          if-no-files-found: ignore
+          retention-days: 14
+
+  outside-links:
+    if: github.event.schedule == '41 14 * * 1' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ask each address once
+        shell: bash # with pipefail
+        run: python3 scripts/outside_links.py "$SITE" | tee -a "$GITHUB_STEP_SUMMARY"

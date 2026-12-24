@@ -56,4 +56,5 @@ scripts/prose_check.py checks the mechanical parts; the rest is the editor's jud
 
 - A LinkedIn post runs at most about 250 words of connected prose, says what's in it for the reader by the
   third sentence, and carries no hashtags.
-- Links in LinkedIn and Substack texts are absolute URLs; between posts on this blog, use `{% post_url %}`.
+- Links in LinkedIn and Substack texts are absolute URLs; between posts on this blog, use
+  `{{ site.baseurl }}{% post_url %}`.
