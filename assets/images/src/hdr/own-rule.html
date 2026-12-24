@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>My rule and my contract</title><style>
+/* The house card (500 px). */
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;font-variant-ligatures:none}
+.fig{width:500px;padding:24px 22px 18px;font-family:Inter,-apple-system,'Segoe UI',sans-serif;background:#fff;color:#161616}
+h1{font-size:25px;line-height:1.22;margin-bottom:14px;text-wrap:balance}
+h2{font-size:17px;font-weight:700;margin:14px 0 7px}
+code,.term{font-family:'JetBrains Mono','DejaVu Sans Mono',Menlo,monospace}
+.term{background:#17181c;color:#f2f2f2;border-radius:8px;padding:12px 13px;font-size:15.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:break-word}
+.good{color:#8fe3b0;font-weight:700}.warn{color:#ffd166;font-weight:700}
+.point{margin-top:14px;background:#8f2413;color:#fff;border-radius:8px;padding:13px;font-size:21px;line-height:1.25;font-weight:700;text-align:center}
+footer{margin-top:14px;font-size:14.5px;line-height:1.4;color:#4a4a4a}
+</style></head><body><div class="fig">
+<h1>I wrote the rule on November 1. My contract broke it on November 24.</h1>
+<h2>My rule, for agents writing contracts</h2>
+<div class="term">Use <span class="good">`enum`</span> (v3.2.0) for a closed set of values; it's checked by the schema and tools read it.</div>
+<h2>My contract, for CDC's six flag codes</h2>
+<div class="term">customProperties:
+  - {property: <span class="warn">flagCodes</span>, value:
+     {"-": "no reported cases", …}}
+quality:
+  - metric: <span class="warn">invalidValues</span>
+    arguments: {validValues:
+     ["-", "U", "N", "NN", "NP", "NC"]}</div>
+<h2>My validator, on that contract</h2>
+<div class="term">cdc_nndss_weekly.odcs.yaml: <span class="good">VALID</span></div>
+<p class="point">22 of 117 contracts use flagCodes</p>
+<footer>SKILL.md line 82, coffee-data-tracker 2a49545. Contract at health-data-registry c1c41c8, column m1_flag, other lines cut. validate_contract.py run December 24, 2026; its schema details are cut. Contracts counted at the same commit.</footer>
+</div></body></html>

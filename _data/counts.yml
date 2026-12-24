@@ -34,3 +34,11 @@ building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-publi
     - {n: 147, source: "in CDC's 2025 table"}
     - {n: 217, source: "in CDC's 2026 table"}
   note: "Same state, same weeks, both provisional."
+
+i-broke-my-own-data-contract-rule-then-linked-to-it:
+  home_only: true
+  label: "The standard has a section for telling AI agents how to use your data. I built a tool that writes it."
+  printed:
+    - {n: 117, source: "data contracts in my health project"}
+    - {n: 0, source: "with that section"}
+  note: "Counted on December 24, 2026. This zero is a real one."
