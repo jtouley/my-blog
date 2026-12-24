@@ -2,7 +2,7 @@
 layout: page
 title: About
 permalink: /about/
-description: "About this blog, the projects behind it, and how to read the counts."
+description: "About this blog and the projects behind it."
 ---
 
 I'm Jason Touleyrou. I build data tools, and I've led data teams.
@@ -25,7 +25,3 @@ The posts from late 2026 are each about something I built, and they link to the 
 
 [Harness Benchmark](https://github.com/jtouley/harness-benchmark)
 : Compares seven ways to run Claude Code on a coding task: six workflow harnesses, and no harness at all.
-
-## Reading the counts
-
-Some posts open with rows of small marks. One mark is one real thing the post counted: a test, a reported case, a row in a table. The line under the marks says which.
