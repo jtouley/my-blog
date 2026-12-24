@@ -2,12 +2,14 @@
 layout: page
 title: About
 permalink: /about/
-description: "About this blog and the projects behind it."
+description: "Who writes this blog, and the data tools behind it."
 ---
 
-I'm Jason Touleyrou. I build data tools, and I've led data teams.
+I'm Jason Touleyrou. I build data tools, I've led data teams, and I'm proud of the work we do growing the Detroit data community through [Data in the D](https://www.datainthed.org). We run meetups, a conference, leadership lunches and a hackathon, and I have an active hand in all of it.
 
-The posts from late 2026 are each about something I built, and they link to the code. The ones from 2024 and 2025 are mostly about running data teams, data architecture and working with AI.
+I like almost any messy data problem. Well, maybe not on-prem, SQL Server or Oracle. I lean toward open source and Apache tools because I love communities of builders who maintain things because they care about them. I don't like vendor lock-in. I understand why people buy services, but I think GUIs make us worse engineers: you end up hacking around whatever the system allows. I'd rather build it from scratch.
+
+That same instinct is how I ended up building a coffee registry. I have a bunch of subscriptions and I've tried the services, and it's still hard to get a bag I love every time. The health data project started when my wife, an infectious disease doctor, asked me for help. It turns out I love wrangling government data, because it's way more painful than it should be.
 
 ## Things I've built
 
