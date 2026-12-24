@@ -17,7 +17,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import substack_signin as signin
 
-SECRET = "s%3Afake-session-value.fake-signature"
+FAKE_COOKIE = "s%3Afake-session-value.fake-signature"
 OWNER = {"handle": "owner", "publicationUsers": [{"role": "admin", "publication": {"subdomain": "jtouley"}}]}
 
 # Stands in for gh on PATH: records its arguments and stdin, and fails the command named in fail.txt.
@@ -29,7 +29,7 @@ with open(here / "calls.jsonl", "a") as log:
     log.write(json.dumps({{"args": args, "stdin": sys.stdin.read()}}) + "\\n")
 fail = here / "fail.txt"
 if fail.exists() and " ".join(args).startswith(fail.read_text()):
-    sys.exit("gh failed near {secret}")
+    sys.exit("gh failed near {cookie}")
 """
 
 
@@ -44,7 +44,7 @@ class FakeBrowser:
         self.profile, self.replies, self.error = profile, list(replies), error
         self.jar = [{"name": "other", "value": "x"}]
         if cookie:
-            self.jar.append({"name": "substack.sid", "value": SECRET, "expires": expires})
+            self.jar.append({"name": "substack.sid", "value": FAKE_COOKIE, "expires": expires})
         self.pages = [] if closed else [self]
         self.launched = self.shut = False
         self.chromium = self.request = self
@@ -89,7 +89,7 @@ class SignInTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
         gh = self.folder / "gh"
-        gh.write_text(FAKE_GH.format(python=sys.executable, folder=folder.name, secret=SECRET))
+        gh.write_text(FAKE_GH.format(python=sys.executable, folder=folder.name, cookie=FAKE_COOKIE))
         gh.chmod(0o755)
 
     def run_script(self, browser, path=None, fail=None):
@@ -110,8 +110,8 @@ class SignInTest(unittest.TestCase):
         log = self.folder / "calls.jsonl"
         calls = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
         # True of every run, whatever its outcome.
-        self.assertNotIn(SECRET, printed.getvalue())
-        self.assertNotIn(SECRET, json.dumps([call["args"] for call in calls]))
+        self.assertNotIn(FAKE_COOKIE, printed.getvalue())
+        self.assertNotIn(FAKE_COOKIE, json.dumps([call["args"] for call in calls]))
         self.assertEqual(browser.shut, browser.launched)
         return code, printed.getvalue(), calls
 
@@ -127,7 +127,7 @@ class SignInTest(unittest.TestCase):
             {"args": ["secret", "set", "SUBSTACK_PUBLICATION_URL", "--repo", "jtouley/my-blog"],
              "stdin": "https://jtouley.substack.com"},
             {"args": ["secret", "set", "SUBSTACK_COOKIES", "--repo", "jtouley/my-blog"],
-             "stdin": f"substack.sid={SECRET}"},
+             "stdin": f"substack.sid={FAKE_COOKIE}"},
         ])
         self.assertIn("expires on 2027-03-25", printed)
         self.assertIn("paste it into the address bar", printed)
@@ -171,7 +171,7 @@ class SignInTest(unittest.TestCase):
         self.assert_nothing_saved(calls)
 
     def test_errors_that_quote_the_cookie_are_not_shown(self):
-        for error in (BrowserError(f"cookie: substack.sid={SECRET}"), RuntimeError(SECRET)):
+        for error in (BrowserError(f"cookie: substack.sid={FAKE_COOKIE}"), RuntimeError(FAKE_COOKIE)):
             with self.subTest(error=type(error).__name__):
                 code, printed, calls = self.run_script(FakeBrowser(error=error))
                 self.assertEqual(code, 1)
