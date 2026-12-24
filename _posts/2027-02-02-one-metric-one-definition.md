@@ -24,7 +24,7 @@ A LinkedIn post's numbers keep moving for weeks, so comparing a three-day-old po
 
 ## Where the definition lives now
 
-The definitions now live in a folder of YAML files called `semantic/`, in the shape dbt's MetricFlow uses: entities (the things being measured), dimensions (what you slice by), measures (the raw columns) and metrics, each metric with its aggregation spelled out. As of December 2026 there are 16 models in 8 files, covering my repositories, the engineering practices the engine finds in them, decisions, measurements, controls, post metrics and themes.
+The definitions now live in a folder of YAML files called `semantic/`, in the shape dbt's MetricFlow uses: entities (the things being measured), dimensions (what you slice by), measures (the raw columns) and metrics, each metric with its aggregation spelled out. At the commit stamped on the cards in this post, there were 16 models in 8 files, covering my repositories, the engineering practices the engine finds in them, decisions, measurements, controls, post metrics and themes.
 
 The post-metric model holds both bases as data, the age each one reads and which one is the default, written down once. It also states the rules a careless tool would get wrong:
 
@@ -67,4 +67,4 @@ A semantic layer stops definitions from drifting apart, but it can't make one ri
 
 It's also small. This is one person's engine with a handful of YAML files and a single Python reader, nothing like a warehouse-scale semantic layer with its own query service. The part I'd carry to a bigger system is the rule that every tool an agent can call reads its definitions from one place.
 
-Today, when an assistant asks my engine how my posts did, the theme review and the context both read `default: settled` from the same file, and both count the same 35 posts.
+Today, when an assistant asks my engine how my posts did, the theme review and the context both read `default: settled` from the same file, and both count the same posts.

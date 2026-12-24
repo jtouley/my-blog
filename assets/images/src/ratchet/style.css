@@ -92,3 +92,5 @@ table.budget .r { color: #4b5563; font-size: 13.5px; display: block; margin-top:
 table.budget code { font: 13px "JetBrains Mono", monospace; color: #111827; }
 .opt { display: inline-block; font: 600 11.5px "Inter", sans-serif; color: #92400e; background: #fef3c7; border-radius: 4px; padding: 1px 6px; margin-top: 4px; }
 table.budget code, .src code { white-space: nowrap; }
+/* a long command in a footer wraps between its flags */
+.src code.cmd { white-space: normal; } .src code.cmd span { white-space: nowrap; }

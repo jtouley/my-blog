@@ -8,7 +8,7 @@ categories: data ai engineering
 
 Most data teams maintain the same facts in three places: a contract or doc that describes a column, a dbt model that casts and renames it, and a test file that checks its bounds. Everything stays in sync until the first upstream schema change—then one file gets updated, the other two drift, and nobody notices until a dashboard looks wrong.
 
-When I built health-data-registry—an open-source server that lets clinicians query CDC and public-health datasets—I had 72 messy tables to model and zero interest in hand-writing staging SQL for all of them. More importantly, an LLM querying a warehouse doesn't have the tribal knowledge to spot when a model and a doc disagree; it just guesses.
+When I built health-data-registry—an open-source server that lets clinicians query CDC and public-health datasets—I had dozens of messy tables to model and zero interest in hand-writing staging SQL for all of them. More importantly, an LLM querying a warehouse doesn't have the tribal knowledge to spot when a model and a doc disagree; it just guesses.
 
 So I collapsed the contract, the models, and the named tests into a single source. Each dataset gets one ODCS contract, and `make contracts` generates the dbt sources, staging models, intermediate models, and tests directly from it. The pattern isn't specific to healthcare—it's just what happens when you stop treating data contracts as documentation and start treating them as compiler input.
 
@@ -22,7 +22,7 @@ An analyst who works with that table every day might catch it because they know 
 
 ## What the contract holds
 
-Each dataset gets an [ODCS](https://bitol-io.github.io/open-data-contract-standard/latest/) v3.2.0 contract. It covers the schema, the units, the missing and suppression codes, and the quality rules. There are 72 of them in the repo today, each next to a catalog entry that declares the dataset's grain and a semantic model that declares its metrics.
+Each dataset gets an [ODCS](https://bitol-io.github.io/open-data-contract-standard/latest/) v3.2.0 contract. It covers the schema, the units, the missing and suppression codes, and the quality rules. There were 117 of them on December 24, 2026, each next to a catalog entry that declares the dataset's grain and a semantic model that declares its metrics.
 
 Take the CDC's table of antifungal resistance in *Candida auris*. One row is one drug, one year and one place. The contract says so in the schema, and the usage note says what you may not do with it: never add rows across drugs, because one isolate is tested against several, and never add the United States row to the states. A contract entry like that is prose a human wrote from the publisher's codebook, and the generator treats the structured parts of it as instructions.
 
@@ -69,7 +69,7 @@ Two guards stop the generated files from drifting from the contract. Changing a 
 
 ![Three-step card titled "Change one word in the contract, and the build won't run until the tests are regenerated". Step 1, edit the contract by hand: in contracts/cdc_arln_cauris.odcs.yaml, under the rule resistant_not_above_tested (dimension: consistency), "severity: error" becomes "severity: warn". Step 2, forget to regenerate, and the check refuses: "uv run python -m health_data_registry.transform_gen --check" prints "out of date: transform/models/intermediate/int_cdc_arln_cauris.yml (run make contracts)" and exits 1. Step 3, make contracts rewrites the generated test: in transform/models/intermediate/int_cdc_arln_cauris.yml, the config's "severity: error" becomes "severity: warn", with meta rule resistant_not_above_tested. Footer: real output, December 20, 2026, in a scratch copy of health-data-registry 925fbe2: one edit to the contract, then transform_gen --check (the first step of make transform, the pre-commit hooks and CI), then transform_gen; the edit was not committed anywhere.](https://jtouley.github.io/my-blog/assets/images/hdr-contract-drift.png)
 
-I should be exact about what isn't generated. The dbt unit tests are written by hand, one file per dataset: they feed a few rows through a model and check the typing and the renaming, including a share that must stay a proportion between 0 and 1 and never be rescaled to a percent. The contract defines the expected behavior, but I still write those test fixtures by hand.
+I should be exact about what isn't generated. The dbt unit tests are written by hand, dataset by dataset: they feed a few rows through a model and check the typing and the renaming, including a share that must stay a proportion between 0 and 1 and never be rescaled to a percent. The contract defines the expected behavior, but I still write those test fixtures by hand.
 
 ## The rule that stops a sum
 
@@ -85,7 +85,7 @@ A wiki page goes stale quietly; a contract fails a build.
 
 ## What the AI sees
 
-The tools clinicians' assistants call build their SQL from these same definitions: the column meanings, the units, the missing codes, the non-additive dimensions. They don't invent a join or a metric. When the semantic model declares that a published share is a proportion read as published, the tool reports it that way and doesn't compute a rate per 100,000 that the data can't support. When an open question in a contract is unresolved, the affected metric declines to answer rather than guess.
+The tools clinicians' assistants call build their SQL from these same definitions: the column meanings, the units, the missing codes, the non-additive dimensions. They don't invent a join or a metric. When the semantic model declares that a published share is a proportion read as published, the tool reports it that way and doesn't compute a rate per 100,000 that the data can't support. When an open question in a contract is unresolved, the figure still comes back, with a note that the question isn't confirmed with the publisher yet.
 
 I covered the raw storage and guarded SQL layer in [an earlier post]({% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %}). If I were starting another pipeline tomorrow, this contract-first generator is the piece I'd bring over first.
 
