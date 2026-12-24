@@ -77,7 +77,9 @@ With all six codes filled in, that version passes the same validator. The catch 
 
 ## Check your own made-up names
 
-The skills never reached Bitol. I closed that pull request on November 7 without merging it, so they live on a branch of my coffee project. health-data-registry has neither one. An agent working there had no way to load my excellent advice about `enum`, so if you've written a guide like this, check that it's installed in the repository where the work happens.
+The skills couldn't have saved me. I'd closed my own pull request for them on November 7 without merging it, so they sat on a branch of my coffee project, and health-data-registry has neither one. An agent working there had no way to load my excellent advice about `enum`. If you've written a guide like this, check that it's installed in the repository where the work happens.
+
+They've finally gone where I meant to send them. The same day I posted that reply, I opened [a pull request on the ODCS repository](https://github.com/bitol-io/open-data-contract-standard/pull/390) offering both skills. The description starts with a contract that passes validation while hiding its meaning in a made-up field, and I didn't have to look far for an example. As I write this, it's open and waiting for its first review.
 
 If you keep ODCS contracts, this lists the custom property names in them, most used first:
 
