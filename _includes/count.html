@@ -1,6 +1,25 @@
+{%- comment -%} A post's own picture, from site.data.counts. home_only: the post draws the same thing further down. {%- endcomment -%}
 {%- assign c = site.data.counts[include.slug] -%}
+{%- if c.home_only and include.home != true %}{% assign c = nil %}{% endif -%}
 {%- if c -%}
 <figure class="count">
+  {%- if c.printed %}
+  <p><b>{{ c.label | smartify }}</b></p>
+  <div class="printed">
+    {%- for v in c.printed %}
+    <p><strong>{{ v.n }}</strong><span>{{ v.source | smartify }}</span></p>
+    {%- endfor %}
+  </div>
+  {%- endif %}
+  {%- if c.ledger %}
+  <p><b>{{ c.label | smartify }}</b></p>
+  <div class="ledger">
+    <p><code>{{ c.ledger.tried }}</code></p>
+    <p class="refused"><code>{{ c.ledger.answer }}</code></p>
+    <table><thead><tr>{% for h in c.ledger.head %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in c.ledger.rows %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+  </div>
+  {%- endif %}
   {%- for row in c.rows %}
   <div class="row">
     <p><b>{{ row.label | smartify }}</b><span class="key">{% for g in row.groups %}<span><i class="{{ g.mark }}" aria-hidden="true"></i>{{ g.n }} {{ g.word | smartify }}</span> {% endfor %}</span></p>

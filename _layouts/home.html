@@ -11,7 +11,7 @@ layout: default
   <div>
     <h2><a href="{{ post.url | relative_url }}">{% include title.html text=post.title %}</a></h2>
     <p class="dek">{{ post.description | smartify }}</p>
-    {% include count.html slug=post.slug %}
+    {% include count.html slug=post.slug home=true %}
   </div>
 </article>
 {%- endfor %}
