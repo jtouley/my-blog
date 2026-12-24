@@ -7,13 +7,13 @@ categories: data ai engineering
 image: https://jtouley.github.io/my-blog/assets/images/hdr-own-rule.png
 ---
 
-On December 23 I [posted on LinkedIn](https://www.linkedin.com/posts/jasontouleyrou_when-a-in-a-public-health-table-turns-activity-7541488774812401664-wxXV) about a small, nasty data bug. A public health table prints a dash where nobody reported anything, a load step turns that into a zero, and now your data says nobody got sick. The next day Jean-Georges Perrin, who [chairs Bitol](https://bitol.io/tsc/), left a comment, and I answered it with an exclamation point.
+On December 23 I [posted on LinkedIn](https://www.linkedin.com/posts/jasontouleyrou_when-a-in-a-public-health-table-turns-activity-7541488774812401664-wxXV) about a small, nasty data bug. A public health table prints a dash where nobody reported anything, a load step turns that into a zero, and now your data says nobody got sick. The next day Jean-Georges Perrin, who [chairs Bitol](https://bitol.io/tsc/), left a comment, and I replied.
 
 ![Screenshot of a LinkedIn thread. Jean-Georges Perrin comments: "You know my solution :)". Jason Touleyrou, marked as the post's author, replies: "Jean-Georges Perrin And I used that solution! The downstream model is generated from the ODCS here:" followed by a link to lines 210 to 229 of contracts/cdc_nndss_weekly.odcs.yaml in health-data-registry at commit c1c41c8. Taken December 24, 2026.](https://jtouley.github.io/my-blog/assets/images/linkedin-know-my-solution.png)
 
 I do know his solution. Bitol runs the [Open Data Contract Standard](https://github.com/bitol-io/open-data-contract-standard), or ODCS, a shared format for writing down what a table's columns mean and which values they allow, in a file that both people and tools can read. I use it for every dataset in my public health project. In November I even built [two add-ons that teach a coding agent to write it properly](https://github.com/jtouley/coffee-data-tracker/pull/71), because I wanted to offer them to Bitol.
 
-My reply links to [20 lines](https://github.com/jtouley/health-data-registry/blob/c1c41c86e3343caffcb8b64be5cc37d2693fa0eb/contracts/cdc_nndss_weekly.odcs.yaml#L210-L229) of one of those contracts. Posting it was the moment I realized I'd f\*cked up. ODCS has a section for telling AI agents how to use your data, I'd built a whole add-on to write that section, and the contract I was showing off doesn't have one.
+My reply links to [20 lines](https://github.com/jtouley/health-data-registry/blob/c1c41c86e3343caffcb8b64be5cc37d2693fa0eb/contracts/cdc_nndss_weekly.odcs.yaml#L210-L229) of one of those contracts. Posting it was the moment I realized I'd f\*cked up. ODCS has a section for telling AI agents how to use your data, I'd built a whole add-on to write that section, and the contract I was showing off didn't have one.
 
 ## What I'd sent him
 
@@ -44,13 +44,13 @@ The add-ons are skills, folders of instructions a coding agent loads when a task
 
 I'd even graded this. Alongside the proposal I ran a small test, three cases with one run each, scored on checks I wrote myself. The agent with the skills passed 16 of 16 and the agent without them passed 12. One of the points it lost was for writing a list of allowed values as a quality rule instead of an `enum`.
 
-Then I ran the skill's validator on my contract, and it said VALID. That's the correct answer, since the file follows the standard's schema. A schema check can catch a field in the wrong place. It has no opinion on a field I invented when a standard one was available.
+Then I ran the skill's validator on my contract, and it said VALID. That's the correct answer, since the file follows the standard's schema. A schema check can catch a field in the wrong place. It can't tell that I invented a field when a standard one was available.
 
-This wasn't one file, either. At [the commit I linked](https://github.com/jtouley/health-data-registry/tree/c1c41c86e3343caffcb8b64be5cc37d2693fa0eb/contracts), the project has 117 dataset contracts. None has a `context` section, and 22 use `flagCodes`. Another 33 use `enum` and no `flagCodes`, so I can't claim nobody told me about it.
+This wasn't one file, either. At [the commit I linked](https://github.com/jtouley/health-data-registry/tree/c1c41c86e3343caffcb8b64be5cc37d2693fa0eb/contracts), the project has 117 dataset contracts. None has a `context` section, and 22 use `flagCodes`. Another 33 use `enum` and no `flagCodes`, so the project was already doing it both ways.
 
-## What it should look like
+## What it should have looked like
 
-The numbers people get from the server aren't affected. It [reads the dash as not reported and never as zero](https://github.com/jtouley/health-data-registry/blob/c1c41c86e3343caffcb8b64be5cc37d2693fa0eb/tests/test_release_blockers.py#L115-L130), and [the dbt model that labels the flags](https://github.com/jtouley/health-data-registry/blob/c1c41c86e3343caffcb8b64be5cc37d2693fa0eb/transform/models/intermediate/int_cdc_nndss_weekly.sql) really is generated from this contract. The contract just explains itself best to the one program that already knew. I haven't changed it yet, but this is the shape I'd move to:
+The numbers people get from the server aren't affected. It [reads the dash as not reported and never as zero](https://github.com/jtouley/health-data-registry/blob/c1c41c86e3343caffcb8b64be5cc37d2693fa0eb/tests/test_release_blockers.py#L115-L130), and [the dbt model that labels the flags](https://github.com/jtouley/health-data-registry/blob/c1c41c86e3343caffcb8b64be5cc37d2693fa0eb/transform/models/intermediate/int_cdc_nndss_weekly.sql) really is generated from this contract. Other tools are the ones that lose out. I opened [a pull request with the fix](https://github.com/jtouley/health-data-registry/pull/1153) the same day. Here's that contract in it, trimmed and reflowed:
 
 ```yaml
 schema:
@@ -59,27 +59,28 @@ schema:
       constraints:
         - id: dash-is-not-zero
           constraint: >-
-            A count flagged "-" was
-            not reported. Never count
-            it as 0.
+            Do not count an empty value
+            flagged '-' as 0. The
+            jurisdiction did not submit
+            any cases to CDC, so it
+            means not reported.
     properties:
       - name: m1_flag
         enum:
           - value: "-"
             label: no reported cases
-            description: The jurisdiction did not submit any cases to CDC.
           - value: "U"
             label: unavailable
           # ...and the other four
 ```
 
-With all six codes filled in, that version passes the same validator. The catch is that my generator looks for `flagCodes` by name, so it has to learn to read `enum` before the old lines can go.
+My generator used to look for `flagCodes` by name, so it had to learn to read `enum` first. After that, 28 of the 59 flag columns could move. The other 31 keep `flagCodes`, mostly because an `enum` tells a reader the list is complete, and for those columns I only know the codes I've seen. The pull request also gives 20 of the 22 contracts a `context` section.
 
 ## Check your own made-up names
 
-The skills couldn't have saved me. I'd closed my own pull request for them on November 7 without merging it, so they sat on a branch of my coffee project, and health-data-registry has neither one. An agent working there had no way to load my excellent advice about `enum`. If you've written a guide like this, check that it's installed in the repository where the work happens.
+The skills couldn't have saved me. I'd closed my own pull request for them on November 7 without merging it, so they sat on a branch of my coffee project, and health-data-registry had neither one. An agent working there had no way to load them. If you've written a guide like this, check that it's installed in the repository where the work happens. The fix installs both skills in health-data-registry.
 
-They've finally gone where I meant to send them. The same day I posted that reply, I opened [a pull request on the ODCS repository](https://github.com/bitol-io/open-data-contract-standard/pull/390) offering both skills. The description starts with a contract that passes validation while hiding its meaning in a made-up field, and I didn't have to look far for an example. As I write this, it's open and waiting for its first review.
+The same day I posted that reply, I also opened [a pull request on the ODCS repository](https://github.com/bitol-io/open-data-contract-standard/pull/390) offering both skills to Bitol, with my own contract as the example of the problem. As I write this, it's open and waiting for its first review.
 
 If you keep ODCS contracts, this lists the custom property names in them, most used first:
 
@@ -87,6 +88,6 @@ If you keep ODCS contracts, this lists the custom property names in them, most u
 grep -ohE 'property: *[A-Za-z]+' contracts/*.odcs.yaml | sort | uniq -c | sort -rn
 ```
 
-Mine prints 61 lines, with 59 uses of `flagCodes`. Plenty of those names should stay, because the standard has nothing for them. Start with any that describe something every data team has, like a list of codes, and search the ODCS docs for it before you defend it.
+At the commit I linked, mine prints 61 lines, with 59 uses of `flagCodes`. Plenty of those names should stay, because the standard has nothing for them. Start with any that describe something every data team has, like a list of codes, and search the ODCS docs for it.
 
-As for the link in my reply, it's pinned to a commit. I can fix the contract tomorrow, and it will still open on those same 20 lines.
+The link in my reply is pinned to a commit, so it will keep showing the old version.
