@@ -1,0 +1,87 @@
+{
+  "about": "Thresholds and lists for scripts/design_check.js. Colours are measured as 0-255 channels; spread is the highest channel minus the lowest, so 0 is a true grey.",
+  "check": {
+    "widths": [320, 390, 1280],
+    "axe_widths": [390, 1280],
+    "screenshot_widths": [390, 1280],
+    "screenshot_max_height": 3200,
+    "newest_posts": 3,
+    "pages_at_once": 8,
+    "rows_per_rule": 8
+  },
+  "site": {
+    "top_post": "article.entry",
+    "top_link": "h2 a",
+    "older_link": ".old a",
+    "picture": "figure, img, svg, video, canvas",
+    "picture_kinds": {
+      "tally": ".tally",
+      "ledger": ".ledger",
+      "printed figures": ".printed",
+      "image": "img, svg, video, canvas"
+    },
+    "post_text": ".prose, .post .title, .post .dek, .toc",
+    "evidence": ".count .open, .count .refused, .count .printed p + p strong"
+  },
+  "limits": {
+    "paper_spread": 2,
+    "paper_min_share": 0.05,
+    "near_black": 20,
+    "ink_spread": 2,
+    "accent_spread": 40,
+    "eyebrow_max_chars": 60,
+    "eyebrow_min_tracking_em": 0.04,
+    "dot_max_chars": 160,
+    "card_min_radius": 6,
+    "card_min_width": 120,
+    "card_min_height": 60,
+    "card_repeat": 3,
+    "side_border_min": 2,
+    "hairline_max_thickness": 2,
+    "hairline_min_width": 200,
+    "hairlines_allowed": 0,
+    "numbered_repeat": 2,
+    "hover_repeat": 3,
+    "big_number_ratio": 3
+  },
+  "fonts": {
+    "headings": ["Archivo"],
+    "text": ["Archivo", "Newsreader"],
+    "mono": ["ui-monospace", "monospace"],
+    "mono_allowed": "code, pre, kbd, samp, .ledger"
+  },
+  "exceptions": [
+    {
+      "rule": "big-number",
+      "selector": ".count .printed strong",
+      "why": "Two published figures for the same weeks. The gap between them is the story."
+    }
+  ],
+  "rules": {
+    "overflow": "The page scrolls sideways",
+    "script-error": "A script on the page failed",
+    "missing-asset": "A file of the site's own didn't load",
+    "image-alt": "An image has no alt text",
+    "axe": "axe-core found an accessibility violation",
+    "no-picture": "A top homepage post has no picture",
+    "tinted-paper": "Cream or tinted paper",
+    "tinted-black": "Near-black or a tinted dark in place of black or a neutral dark",
+    "accent-not-evidence": "Colour on something that isn't evidence",
+    "eyebrow": "A small all-caps label",
+    "middle-dot": "A line joined with middle dots",
+    "arrow-link": "An arrow on a link or button",
+    "card": "Rounded cards",
+    "gradient": "A gradient",
+    "side-border": "A coloured border on one side",
+    "hairline": "Rules outside the header, footer and tables",
+    "emoji-heading": "Emoji in a heading or the menu",
+    "numbered-marker": "Numbered markers; keep them only for a real sequence",
+    "animation": "Motion nobody asked for",
+    "accented-word": "One word of a heading set apart",
+    "font": "Type outside the site's families, or in the wrong role",
+    "big-number": "A big number over a small label",
+    "same-picture": "Two top posts with the same kind of picture",
+    "cover-image": "A post that opens on a picture; ask what fact it carries",
+    "forced-colors-mark": "Marks in a picture that disappear in forced colours"
+  }
+}
