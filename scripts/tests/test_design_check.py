@@ -1,4 +1,5 @@
-"""Tests for scripts/design_check.js: one small page per rule that must fire it and nothing else, and clean pages.
+"""Tests for scripts/design_check.js: one small page per rule that must fire it and nothing else, and clean pages. Then whole
+sites: one with everything around the posts broken, and a build with future posts, as a pull request sees it.
 
     python3 -m unittest discover -s scripts/tests
 
@@ -11,15 +12,17 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent.parent
 CHECK = SCRIPTS / "design_check.js"
 
+LIVE = "https://jtouley.github.io/my-blog/"  # url and baseurl in _config.yml
 CSS = """
 *{box-sizing:border-box} body{margin:0;background:#fff;color:#000;font:17px/1.5 Newsreader,serif}
 main,header,footer{padding:0 20px} header{border-bottom:1px solid #000} footer{border-top:1px solid #000}
-h1,h2,h3{font-family:Archivo,sans-serif} a{color:inherit} .side{color:#595959} code,.ledger{font-family:ui-monospace,monospace}
+h1,h2,h3{font-family:Archivo,sans-serif} a{color:inherit} input,button{font:inherit} .side{color:#595959} code,.ledger{font-family:ui-monospace,monospace}
 i{display:inline-block;width:3px;height:16px;background:#000} .count .open,.tally .open{background:#8a4b1d} table{border-collapse:collapse} td{border-top:1px solid #dcdcdc}
 .printed strong{display:block;font-size:80px} .printed p+p strong,.refused{color:#8a4b1d} .prose img{max-width:100%}
 @media (prefers-color-scheme:dark){body{background:#1a1a1a;color:#ededed} .side{color:#a8a8a8} i{background:#ededed} .count .open,.tally .open{background:#e0a46e} .printed p+p strong,.refused{color:#e0a46e}}
@@ -39,6 +42,16 @@ PAGES = {
     "script-error": ("script-error", "", "<script>null.x</script>"),
     "missing-asset": ("missing-asset", "", '<p>Text</p><img src="gone.png" alt="A chart">'),
     "image-alt": ("image-alt", "", '<p>Text</p><img src="dot.png" alt="">'),
+    "console": ("script-error", "", "<script>console.error('It broke')</script>"),
+    "cut-off": ("cut-off", ".cut{overflow:hidden}", '<div class="cut"><table style="width:2000px"><tr><td>Wide</td></tr></table></div>'),
+    "sections": ("sections", ".toc a{display:none}", '<details class="toc"><summary>Sections</summary><a href="#end">End</a></details><h2 id="end">End</h2>'),
+    "focus": ("focus", ".mute:focus{outline:none}", '<p><a class="mute" href="#main">A link</a></p>'),
+    "theme": ("theme", "@media (prefers-color-scheme:dark){body{background:#fff;color:#000} .side{color:#595959}}", ""),
+    "video": ("video", "", '<video src="dot.png" aria-label="A demo" muted></video>'),
+    "link-base": ("link-base", "", '<p>See <a href="/top-0.html">the post</a></p>'),
+    "link-missing": ("link-missing", "", '<p>See <a href="/my-blog/gone.html">the post</a></p>'),
+    "link-full": ("link-missing", "", f'<p>See <a href="{LIVE}gone.html">the post</a></p>'),
+    "link-fragment": ("link-fragment", "", '<p>See <a href="/my-blog/top-0.html#gone">the part</a></p>'),
     "axe": ("axe", ".pale{color:#ccc} @media (prefers-color-scheme:dark){.pale{color:#333}}", '<p class="pale">Too pale to read</p>'),
     # tells
     "tinted-paper": ("tinted-paper", "@media (prefers-color-scheme:light){body{background:#f6f5f2}}", ""),
@@ -66,15 +79,20 @@ PAGES = {
     "font-role": ("font", "h2{font-family:Newsreader,serif}", "<h2>Serif heading</h2>"),
     "font-mono": ("font", ".m{font-family:ui-monospace,monospace}", '<p class="m">6 min</p>'),
     "big-number": ("big-number", ".n{font-size:72px;line-height:1}", '<p class="n">10x</p>'),
+    "layout-shift": ("layout-shift", "", '<div id="late"></div><p style="height:600px">Text</p><script>addEventListener("load",()=>requestAnimationFrame(()=>requestAnimationFrame(()=>late.style.height="400px")))</script>'),
     "cover-image": ("cover-image", "", '<p><img src="dot.png" alt="A robot"></p><p>Text</p>'),
     "forced-colors-mark": ("forced-colors-mark", ".plain{display:block;width:40px;height:9px;background:#808080}", '<figure class="count"><p>1 row</p><span class="plain"></span></figure>'),
 }
+# page: what to take out of its <head>. Named for the rule that must fire.
+HEADS = {"page-title": "Page", "description": "What this is", "canonical": "head-canonical.html", "social-image": LIVE + "dot.png"}
 # Things that look like a tell and aren't: evidence in the accent, code, tables, a grey quote, dates and links in ink.
 CLEAN = {
     "clean": TALLY + LEDGER,
     "clean-code": ('<p>The change is <code>28.0 → 28.3495</code> and <code>A · B</code>, from an API that returns JSON.</p>'
                    '<blockquote style="border-left:1px solid #808080">Quoted</blockquote><h2>What <code>ruff</code> found in 2026</h2>'
-                   '<p>One <a href="#main">link</a>.</p>'),
+                   '<p>One <a href="#main">link</a>, <a href="/my-blog/top-0.html#main">a part</a>, <a href="https://jtouley.github.io/other/">another project</a>.</p>'
+                   '<div style="overflow-x:auto" tabindex="0"><table style="width:2000px"><tr><td>Wide</td></tr></table></div>'
+                   '<details class="toc"><summary>Sections</summary><a href="#end">End</a></details><h2 id="end">End</h2>'),
 }
 CREAM = """body{background:#f4f1ea;color:#1b1714;font-family:Newsreader,serif} h1,h2{font-family:Newsreader,serif}
 .prose a,.up{color:#d97757} .up{text-transform:uppercase;letter-spacing:.12em;font-size:12px} .row{border-top:1px solid #dcd6cc}"""
@@ -82,10 +100,20 @@ CREAM_BODY = '<p class="up">Field notes</p><h2>The <em>quiet</em> pipeline</h2><
 DOT = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082")
 
 
+FORM = ('<form class="signup" action="https://buttondown.com/api/emails/embed-subscribe/jtouley" method="post"><label for="email">Email</label>'
+        '<input id="email" type="email" name="email" required><button type="submit">Subscribe</button></form>')
+MENU = '<nav aria-label="Main"><a href="/my-blog/">Posts</a> <a href="/my-blog/about/">About</a></nav>'
+FEED = ('<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>One</title><link href="{link}"/><published>2026-01-01T00:00:00Z</published>'
+        '<content type="html">{content}</content></entry></feed>')
+GOOD_FEED = FEED.format(link=LIVE + "top-0.html", content='&lt;a href="https://example.com"&gt;Out&lt;/a&gt;')
+
+
 def page(css, main):
-    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Page</title>'
-            f'<meta name="viewport" content="width=device-width"><style>{CSS}{css}</style></head><body>'
-            f'<header><a href="index.html">Home</a></header><main id="main">{main}</main><footer><p>Footer</p></footer></body></html>')
+    """{address} is filled in when the page is written."""
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Page</title><meta name="description" content="What this is">'
+            f'<link rel="canonical" href="{LIVE}{{address}}"><meta property="og:image" content="{LIVE}dot.png">'
+            f'<meta name="viewport" content="width=device-width"><style>{CSS}{css}</style></head><body><a class="skip" href="#main">Skip</a>'
+            f'<header>{MENU}</header><main id="main" tabindex="-1">{main}</main><footer>{FORM}</footer></body></html>')
 
 
 def post(css, body):
@@ -111,23 +139,41 @@ class DesignCheck(unittest.TestCase):
         cls.addClassCleanup(cls.folder.cleanup)
         posts = {name: post(css, body) for name, (_, css, body) in PAGES.items()}
         posts |= {name: post("", body) for name, body in CLEAN.items()}
+        posts |= {"head-" + name: post("", "<p>Text</p>").replace("{address}", f"head-{name}.html").replace(gone, "") for name, gone in HEADS.items()}
         posts["cream"] = post(CREAM, CREAM_BODY)
         cls.run_, cls.findings = cls.check("all", home([TALLY, LEDGER, PRINTED], posts), posts, "--all")
 
     @classmethod
-    def site(cls, name, index, posts):
+    def site(cls, name, index, posts, feed=GOOD_FEED):
         site = Path(cls.folder.name, name)
         site.mkdir()
         (site / "dot.png").write_bytes(DOT)
+        (site / "feed.xml").write_text(feed, encoding="utf-8")
+        extra = {"404": page("", '<h1>Not here</h1><p><a href="/my-blog/">All posts</a></p>'), "about/index": page("", "<h1>About</h1>")}
         tops = {f"top-{i}": post("", "<p>Text</p>") for i in range(3)}
-        for stem, html in {"index": index, **tops, **posts}.items():
+        for stem, html in {"index": index, **extra, **tops, **posts}.items():
+            if html is None:
+                continue
+            address = f"{stem}.html".removesuffix("index.html")
+            html = html.replace("{address}", address).replace(f'href="/my-blog/{address}">', f'href="/my-blog/{address}" aria-current="page">')
+            (site / f"{stem}.html").parent.mkdir(parents=True, exist_ok=True)
             (site / f"{stem}.html").write_text(html, encoding="utf-8")
         return site
 
     @classmethod
-    def check(cls, name, index, posts, *args):
+    def check(cls, name, index, posts, *args, changed=None, **site):
+        """changed: what a pull request touched, and the text of each file, or None for a deleted one."""
         out = Path(cls.folder.name, name + "-out")
-        run = subprocess.run(["node", CHECK, cls.site(name, index, posts), *args, "--out", out], capture_output=True, text=True, timeout=300)
+        repo = Path(cls.folder.name, name + "-repo")
+        repo.mkdir()
+        if changed is not None:
+            for path, text in changed.items():
+                if text is not None:
+                    (repo / path).parent.mkdir(parents=True, exist_ok=True)
+                    (repo / path).write_text(text, encoding="utf-8")
+            (repo / "changed").write_text("".join(path + "\0" for path in changed), encoding="utf-8")
+            args = (*args, "--changed", "changed")
+        run = subprocess.run(["node", CHECK, cls.site(name, index, posts, **site), *args, "--out", out], cwd=repo, capture_output=True, text=True, timeout=300)
         if run.returncode not in (0, 1):
             raise AssertionError(run.stderr)
         return run, json.loads((out / "findings.json").read_text(encoding="utf-8"))
@@ -139,8 +185,12 @@ class DesignCheck(unittest.TestCase):
     def test_each_page_fires_its_rule_and_no_other(self):
         for name, (rule, _, _) in PAGES.items():
             with self.subTest(name):
-                # A coloured side border is colour on something that isn't evidence, too.
-                self.assertEqual(self.fired(name), {rule, "accent-not-evidence"} if name == "side-border" else {rule})
+                # A coloured side border is colour on something that isn't evidence, too. A missing picture is a dead address.
+                also = {"side-border": {"accent-not-evidence"}, "missing-asset": {"link-missing"}}.get(name, set())
+                self.assertEqual(self.fired(name), {rule} | also)
+        for rule in HEADS:
+            with self.subTest(rule):
+                self.assertEqual(self.fired("head-" + rule), {rule} | ({"axe"} if rule == "page-title" else set()))
 
     def test_clean_pages_fire_nothing(self):
         for name in (*CLEAN, "home", "top-0"):
@@ -152,7 +202,8 @@ class DesignCheck(unittest.TestCase):
 
     def test_only_breakage_is_an_error(self):
         self.assertEqual({f["rule"] for f in self.findings if f["level"] == "error" and "cream.html" not in f["pages"]},
-                         {"overflow", "script-error", "missing-asset", "image-alt", "axe"})
+                         {"overflow", "script-error", "missing-asset", "image-alt", "axe", "link-base", "link-missing", "link-fragment",
+                          "cut-off", "sections", "focus", "theme", "video", "page-title", "description", "canonical"})
         self.assertEqual(self.run_.returncode, 1)
 
     def test_a_posts_own_text_is_kept_apart_from_the_stylesheet(self):
@@ -176,6 +227,64 @@ class DesignCheck(unittest.TestCase):
                                    {"emoji": post("", "<h2>🎯 Goal</h2>"), "other": post("", "<h2>🎯 Goal</h2>")}, "_posts/2025-01-02-emoji.md")
         self.assertEqual([f["pages"] for f in findings if f["rule"] == "emoji-heading"], [["emoji.html"]])
         self.assertEqual(run.returncode, 0)
+
+    def test_a_link_error_names_the_page_the_link_and_the_fix(self):
+        found = next(f for f in self.findings if f["rule"] == "link-base")
+        self.assertEqual((found["pages"], found["selector"]), (["link-base.html"], "/top-0.html"))
+        self.assertIn("Write {{ site.baseurl }}/top-0.html", found["value"])
+
+    def test_everything_around_the_posts_broken(self):
+        index = (home([TALLY, LEDGER, PRINTED]).replace("/my-blog/about/", "/my-blog/abuot/").replace("embed-subscribe/jtouley", "embed-subscribe/someone")
+                 .replace('type="email" name="email" required', 'type="email" name="mail"').replace('id="main"', 'id="mian"'))
+        run, findings = self.check("around", index, {"404": None}, feed=FEED.format(link="/my-blog/top-0.html", content='&lt;a href="/my-blog/"&gt;Home&lt;/a&gt;'))
+        said = {(f["rule"], f["value"][:22]) for f in findings if f["level"] == "error"}
+        for one in (("navigation", "Answers 404"), ("signup", "Sends to post https://"), ("signup", "Needs a required email"), ("skip-link", "Doesn't move focus to t"[:22]),
+                    ("not-found", "Doesn't show this site"), ("feed", '"One" links to /my-blo'), ("feed", '"One" has a link that '), ("link-missing", "Nothing in this build ")):
+            self.assertIn(one, said)
+        self.assertEqual(run.returncode, 1)
+
+    def test_a_feed_that_does_not_parse_and_a_heavy_page(self):
+        heavy = post("", '<p>Text</p><img src="big.svg" alt="A map">')
+        site = {"big": None, "heavy": heavy}
+        feed = "<feed><entry></feed>"
+        with unittest.mock.patch.object(type(self), "site", classmethod(lambda cls, *a, _site=type(self).site, **k: self.with_big_file(_site(*a, **k)))):
+            run, findings = self.check("heavy", home([TALLY, LEDGER, PRINTED], ["heavy"]), site, "heavy", feed=feed)
+        self.assertEqual({(f["level"], f["rule"]) for f in findings if "excepted" not in f}, {("error", "feed"), ("warning", "page-weight")})
+        self.assertIn("Not valid XML", run.stdout)
+
+    @staticmethod
+    def with_big_file(site):
+        (site / "big.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><!--' + "x" * 1_700_000 + "--></svg>", encoding="utf-8")
+        return site
+
+    def test_a_pull_request_answers_for_the_future_posts_it_changes(self):
+        wide, early, late = "data/2099/03/01/wide", "data/2099/01/14/early", "data/2099/01/21/late"
+        posts = {wide: post("", '<div style="width:2000px">Wide</div>'), late: post("", "<p>Text</p>"),
+                 early: post("", f'<p><a href="/my-blog/{late}.html">Later</a></p>'), "data/2099/02/02/old-trouble": post("", '<div style="width:2000px">Wide</div>')}
+        # The homepage has no pictures, one post was deleted and one is held back: none of them is this check's business.
+        run, findings = self.check("future", home(["", "", ""], posts), posts, "--only", changed={
+            "_posts/2099-03-01-wide.md": "Text", "_posts/2099-01-02-deleted.md": None, "_posts/2099-01-03-held.md": "---\npublished: false\n---\nText"})
+        self.assertEqual({(f["rule"], *f["pages"]) for f in findings if f["level"] == "error"}, {("overflow", wide + ".html"), ("link-ahead", early + ".html")})
+        self.assertIn("Goes live 2099-01-21, after this post (2099-01-14)", run.stdout)
+        self.assertEqual(run.returncode, 1)
+
+    def test_no_changed_posts_passes_without_opening_a_page(self):
+        run, _ = self.check("none", home(["", "", ""]), {}, "--only", changed={"README.md": "Text", "_posts/2099-01-02-deleted.md": None})
+        self.assertIn("0 pages, 0 views", run.stdout)
+        self.assertEqual(run.returncode, 0)
+
+    def test_a_changed_post_that_jekyll_leaves_out_is_named(self):
+        with self.assertRaisesRegex(AssertionError, "Jekyll left out _posts/2099-01-02-lost.md"):
+            self.check("lost", home(["", "", ""]), {}, "--only", changed={"_posts/2099-01-02-lost.md": "Text"})
+
+    def test_trouble_a_pull_request_did_not_cause_is_shown_and_does_not_fail_it(self):
+        index = home([TALLY, LEDGER, ""]).replace("<h1>Notes</h1>", '<h1>Notes</h1><div style="width:2000px">Wide</div>')
+        for name, path, code, elsewhere in (("text", "README.md", 0, {"overflow", "no-picture"}), ("style", "assets/site.css", 1, {"no-picture"}), ("layout", "_layouts/home.html", 1, set())):
+            with self.subTest(name):
+                run, findings = self.check(name, index, {}, changed={path: "Text"})
+                self.assertEqual({f["rule"] for f in findings if f.get("elsewhere")}, elsewhere)
+                self.assertEqual("## Broken, but not by this pull request" in run.stdout, bool(elsewhere))
+                self.assertEqual(run.returncode, code)
 
     def test_a_folder_that_is_not_a_site_cannot_be_checked(self):
         run = subprocess.run(["node", CHECK, SCRIPTS], capture_output=True, text=True, timeout=60)

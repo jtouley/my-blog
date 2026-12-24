@@ -87,7 +87,7 @@ A wiki page goes stale quietly; a contract fails a build.
 
 The tools clinicians' assistants call build their SQL from these same definitions: the column meanings, the units, the missing codes, the non-additive dimensions. They don't invent a join or a metric. When the semantic model declares that a published share is a proportion read as published, the tool reports it that way and doesn't compute a rate per 100,000 that the data can't support. When an open question in a contract is unresolved, the figure still comes back, with a note that the question isn't confirmed with the publisher yet.
 
-I covered the raw storage and guarded SQL layer in [an earlier post]({% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %}). If I were starting another pipeline tomorrow, this contract-first generator is the piece I'd bring over first.
+I covered the raw storage and guarded SQL layer in [an earlier post]({{ site.baseurl }}{% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %}). If I were starting another pipeline tomorrow, this contract-first generator is the piece I'd bring over first.
 
 ## What this doesn't do
 
