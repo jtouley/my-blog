@@ -7,7 +7,7 @@
 
 :root{color-scheme:light;
   --paper:#fff;--panel:#f2f2f2;--rule:#dcdcdc;--control:#808080;
-  --ink:#161616;--ink-2:#595959;--accent:#8a4b1d;
+  --ink:#000;--ink-2:#595959;--accent:#8a4b1d;
   --sans:Archivo,"Helvetica Neue",Arial,sans-serif;--serif:Newsreader,Georgia,serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --margin:168px;--gap:48px}
@@ -56,18 +56,18 @@ time,.min,.tally{font-variant-numeric:tabular-nums}
 .signup button:active{background:var(--ink-2);border-color:var(--ink-2)}
 
 /* Every page is a page of the same notebook: dates and notes in the margin, writing beside it. */
-.entry{padding:32px 0 40px;border-bottom:1px solid var(--rule)}
+.entry{padding:40px 0}
 .side{color:var(--ink-2);font-size:.9375rem;margin:0 0 8px}
 h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;text-wrap:balance}
 .entry h2{margin:0;font-size:1.75rem;font-weight:640;font-stretch:84%;letter-spacing:-.01em;word-spacing:.05em;line-height:1.12}
 .entry h2 a,.old a{color:var(--ink);text-decoration:none}
 .entry h2 a:hover,.old a:hover{text-decoration:underline}
 .entry .dek{margin:12px 0 0;max-width:55ch;text-wrap:pretty;font:400 1.1875rem/1.5 var(--serif);color:var(--ink)}
-.entry:last-child{border-bottom:0;padding-bottom:0}
-.lead{padding-top:40px}
+.entry:last-child{padding-bottom:0}
+.lead{padding-top:24px}
 .lead h1,.lead h2{font-size:clamp(2.375rem,1.5rem + 3.6vw,4rem);line-height:1.02;letter-spacing:-.02em;word-spacing:.05em;font-stretch:78%;max-width:17em}
 .lead .dek{font-size:1.25rem}
-h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:1.4;color:var(--ink-2);border-bottom:1px solid var(--rule)}
+h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:1.4;color:var(--ink-2)}
 
 /* A picture for each post, from _data/counts.yml. The count: one mark is one real thing. */
 .count{margin:28px 0 0}
@@ -107,9 +107,8 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
 
 /* Earlier posts */
 .old{list-style:none;margin:0;padding:0}
-.old li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:baseline;border-top:1px solid var(--rule)}
-.old li:first-child{border-top:0}
-.old a{display:block;padding:12px 0;font-weight:500;line-height:1.35}
+.old li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:baseline}
+.old a{display:block;padding:10px 0;font-weight:500;line-height:1.35}
 .old time{color:var(--ink-2);font-size:.9375rem;white-space:nowrap}
 .years h2{margin:0;font-size:1.25rem;font-weight:640;line-height:1.4}
 
@@ -117,8 +116,8 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
 .post header{padding:40px 0 0}
 .post h1.title{margin:0;font-size:clamp(2.25rem,1.5rem + 3.2vw,3.5rem);font-weight:640;font-stretch:78%;letter-spacing:-.02em;word-spacing:.05em;line-height:1.04}
 .post .dek{margin:16px 0 0;max-width:55ch;text-wrap:pretty;font:400 1.25rem/1.45 var(--serif);color:var(--ink-2)}
-.post .count{padding:20px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.toc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:.9375rem;text-decoration:underline;text-underline-offset:.18em}
+.post .count{padding:8px 0}
+.toc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:.9375rem;font-weight:500}
 .toc summary::-webkit-details-marker{display:none}
 .toc summary::after{content:"+";margin-left:8px;font-size:1.25rem}
 .toc[open] summary::after{content:"\2212"}
@@ -161,12 +160,12 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
 .highlight .s,.highlight .s1,.highlight .s2,.highlight .sh{color:var(--ink-2)}
 /* Diagrams drawn at 500 px keep that size on a desktop. */
 .prose img[src*="/control-plane-"],.prose img[src*="/hdr-"],.prose img[src*="/test-set-"],.prose img[src*="/rewrite-"],.prose img[src*="/contract-prompt-"],.prose img[src*="/semantic-layer-"],.prose img[src*="/every-table-"],.prose img[src*="/agent-gates-"],.prose img[src*="/mutation-"],.prose img[src*="/ratchet-"],.prose img[src*="/dq-"]{width:100%;max-width:500px}
-.next{margin-top:56px;border-top:1px solid var(--rule)}
-.next a{display:block;padding:14px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:500;line-height:1.35}
+.next{margin-top:56px}
+.next a{display:block;padding:12px 0;color:var(--ink);text-decoration:none;font-weight:500;line-height:1.35}
 .next a:hover{text-decoration:underline}
 .next span{display:block;color:var(--ink-2);font-size:.9375rem;font-weight:400}
 
-@media (max-width:859px){.side br{display:none}.side .min::before{content:"\00b7";margin:0 .4em}.signup{margin-top:12px}}
+@media (max-width:859px){.side br{display:none}.side .min::before{content:",";margin:0 .3em 0 -.05em}.signup{margin-top:12px}}
 @media (min-width:860px){
   .entry,.post header,.post .body,.foot .grid{display:grid;grid-template-columns:var(--margin) minmax(0,1fr);gap:0 var(--gap)}
   .side{margin:0;padding-top:6px}
@@ -176,7 +175,7 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
   .post .body{margin-top:24px}
   .foot .grid{row-gap:32px}
 }
-.prose dl{max-width:32em;margin:0;border-top:1px solid var(--rule)}
+.prose dl{max-width:32em;margin:0}
 .prose dt{padding-top:14px;font:600 1.0625rem/1.4 var(--sans)}
-.prose dd{margin:4px 0 0;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.prose dd{margin:4px 0 0;padding-bottom:14px}
 .body>script{display:none}
