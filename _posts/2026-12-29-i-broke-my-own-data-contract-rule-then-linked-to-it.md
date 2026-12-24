@@ -80,7 +80,7 @@ My generator used to look for `flagCodes` by name, so it had to learn to read `e
 
 The skills couldn't have saved me. I'd closed my own pull request for them on November 7 without merging it, so they sat on a branch of my coffee project, and health-data-registry had neither one. An agent working there had no way to load them. If you've written a guide like this, check that it's installed in the repository where the work happens. The fix installs both skills in health-data-registry.
 
-The same day I posted that reply, I also [offered both skills to Bitol](https://github.com/bitol-io/open-data-contract-standard/pull/390), with my own contract as the example of the problem. The suggestion I got back was to give them a repository of their own, so I did: [odcs-skills](https://github.com/jtouley/odcs-skills). This adds both to a project:
+The same day I posted that reply, I also [offered both skills to Bitol](https://github.com/bitol-io/open-data-contract-standard/pull/390), with my own contract as the example of the problem. Bitol sticks to standards and leaves the software to the community around them, so the skills now have a repository of their own, [odcs-skills](https://github.com/jtouley/odcs-skills). This adds both to a project:
 
 ```bash
 npx skills add jtouley/odcs-skills
