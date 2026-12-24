@@ -13,7 +13,7 @@ On December 23 I [posted on LinkedIn](https://www.linkedin.com/posts/jasontouley
 
 I do know his solution. Bitol runs the [Open Data Contract Standard](https://github.com/bitol-io/open-data-contract-standard), or ODCS, a shared format for writing down what a table's columns mean and which values they allow, in a file that both people and tools can read. I use it for every dataset in my public health project. In November I even built [two add-ons that teach a coding agent to write it properly](https://github.com/jtouley/coffee-data-tracker/pull/71), because I wanted to offer them to Bitol.
 
-My reply links to [20 lines](https://github.com/jtouley/health-data-registry/blob/c1c41c86e3343caffcb8b64be5cc37d2693fa0eb/contracts/cdc_nndss_weekly.odcs.yaml#L210-L229) of one of those contracts. Posting it was the moment I realized I'd messed up. ODCS has a section for telling AI agents how to use your data, I'd built a whole add-on to write that section, and the contract I was showing off doesn't have one.
+My reply links to [20 lines](https://github.com/jtouley/health-data-registry/blob/c1c41c86e3343caffcb8b64be5cc37d2693fa0eb/contracts/cdc_nndss_weekly.odcs.yaml#L210-L229) of one of those contracts. Posting it was the moment I realized I'd f\*cked up. ODCS has a section for telling AI agents how to use your data, I'd built a whole add-on to write that section, and the contract I was showing off doesn't have one.
 
 ## What I'd sent him
 
