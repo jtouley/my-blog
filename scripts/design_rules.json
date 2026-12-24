@@ -20,6 +20,10 @@
       "printed figures": ".printed",
       "image": "img, svg, video, canvas"
     },
+    "menu_link": "header nav a",
+    "skip_link": ".skip",
+    "sections": ".toc",
+    "signup": "form.signup",
     "post_text": ".prose, .post .title, .post .dek, .toc",
     "evidence": ".count .open, .count .refused, .count .printed p + p strong"
   },
@@ -42,7 +46,9 @@
     "hairlines_allowed": 0,
     "numbered_repeat": 2,
     "hover_repeat": 3,
-    "big_number_ratio": 3
+    "big_number_ratio": 3,
+    "page_weight_kb": 1500,
+    "layout_shift": 0.1
   },
   "fonts": {
     "headings": ["Archivo"],
@@ -59,10 +65,27 @@
   ],
   "rules": {
     "overflow": "The page scrolls sideways",
-    "script-error": "A script on the page failed",
+    "link-base": "A link to this site leaves out its base path, so it's a 404 on the live site",
+    "link-missing": "A link or file address that leads nowhere on this site",
+    "link-fragment": "A link to a part of a page that isn't there",
+    "link-ahead": "A post links to a later post, which won't be there when this one goes live",
+    "script-error": "A script on the page failed, or the console shows an error",
     "missing-asset": "A file of the site's own didn't load",
     "image-alt": "An image has no alt text",
     "axe": "axe-core found an accessibility violation",
+    "navigation": "A menu link, or the newest post's link, doesn't open its page",
+    "skip-link": "The skip link doesn't skip",
+    "focus": "A keyboard stop that can't be seen",
+    "sections": "The list of sections doesn't work on a phone",
+    "cut-off": "Code or a table is cut off with no way to scroll to the rest",
+    "theme": "The page doesn't follow light or dark mode",
+    "video": "A video nobody can start",
+    "signup": "The newsletter form is broken",
+    "not-found": "A missing address doesn't get the site's 404 page",
+    "feed": "The feed is broken",
+    "page-title": "The page has no title",
+    "description": "The page has no description for search results",
+    "canonical": "The page's canonical address isn't its own",
     "no-picture": "A top homepage post has no picture",
     "tinted-paper": "Cream or tinted paper",
     "tinted-black": "Near-black or a tinted dark in place of black or a neutral dark",
@@ -82,6 +105,9 @@
     "big-number": "A big number over a small label",
     "same-picture": "Two top posts with the same kind of picture",
     "cover-image": "A post that opens on a picture; ask what fact it carries",
+    "social-image": "No picture for link previews",
+    "page-weight": "A heavy page",
+    "layout-shift": "The page jumps while it loads",
     "forced-colors-mark": "Marks in a picture that disappear in forced colours"
   }
 }

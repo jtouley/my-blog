@@ -1,0 +1,90 @@
+# Builds the site and opens it in Chromium on every pull request, whatever it changes. It builds twice:
+#   as GitHub Pages will (the same action and github-pages gem, future posts left out): what readers see. A
+#     {% post_url %} to a post that isn't merged, or to one dated after the post that links it, fails here instead of
+#     failing the deploy. Home, about, 404, the newest posts and any published post the change touches are opened.
+#   with future posts included: every post the change touches is opened, whatever its date, and every post's links to
+#     this site are checked. Its homepage isn't what readers will see, so it isn't judged.
+# What fails and what only warns: scripts/design_rules.json and .claude/skills/site-design/SKILL.md. The report is in the
+# job summary and the screenshots are an artifact of the run. live-check.yml checks the published site.
+name: Site check
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: site-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the merge commit and main, to see what changed
+          persist-credentials: false
+
+      # File names come from the pull request, so they go through a file, never through a command line.
+      - name: List what changed
+        id: changed
+        run: |
+          git diff -z --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changed"
+          tr '\0' '\n' < "$RUNNER_TEMP/changed" | grep -qE '^(scripts|\.github)/' && echo "checks=true" >> "$GITHUB_OUTPUT" || true
+
+      - name: Build with Jekyll, as Pages does
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./
+          destination: ./_site
+          future: false
+
+      - name: Build again, with future posts
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./
+          destination: ./_site_future
+          future: true
+
+      - name: Install Playwright and axe-core
+        uses: ./.github/actions/browser
+
+      - name: Check the site as readers see it
+        run: node scripts/design_check.js _site --changed "$RUNNER_TEMP/changed" --out "$RUNNER_TEMP/design/site"
+
+      - name: Check the changed posts, and every post's links
+        if: ${{ !cancelled() }}
+        run: node scripts/design_check.js _site_future --only --changed "$RUNNER_TEMP/changed" --out "$RUNNER_TEMP/design/posts"
+
+      - name: Set up Python
+        if: ${{ !cancelled() && steps.changed.outputs.checks == 'true' }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Test the checks, when they change
+        if: ${{ !cancelled() && steps.changed.outputs.checks == 'true' }}
+        run: |
+          python -m pip install --disable-pip-version-check --quiet PyYAML==6.0.5
+          python -m unittest discover -s scripts/tests
+
+      - name: Write the job summary
+        if: ${{ !cancelled() }}
+        run: |
+          for part in site posts; do
+            if [ -f "$RUNNER_TEMP/design/$part/summary.md" ]; then cat "$RUNNER_TEMP/design/$part/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          done
+
+      - name: Keep the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-check
+          path: ${{ runner.temp }}/design
+          if-no-files-found: ignore
+          retention-days: 14

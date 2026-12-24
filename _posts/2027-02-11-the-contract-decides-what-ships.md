@@ -15,7 +15,7 @@ The worst failure a weekly data pipeline can have is the quiet one. Nothing cras
 
 That is a demonstration, not an incident: every weekly build since early November has passed, and none has been refused for real. What the demonstration shows is the shape of the design, and the shape is small enough to copy: DuckDB and dbt over Parquet files, a contract that says what passing means, a build that writes everything down and serves only what passed, and a Hugging Face dataset underneath that keeps every version. There is no warehouse anywhere in it.
 
-On Tuesday I wrote about [putting a contract on every table]({% post_url 2027-02-09-contracts-for-every-table %}) and failing a test when one falls behind. This is the next step: the contract decides whether the build ships.
+On Tuesday I wrote about [putting a contract on every table]({{ site.baseurl }}{% post_url 2027-02-09-contracts-for-every-table %}) and failing a test when one falls behind. This is the next step: the contract decides whether the build ships.
 
 ## A lake with no warehouse
 
@@ -134,7 +134,7 @@ Serving is a pointer move. `serve` copies a passing release into `marts/`, which
 
 Underneath all of this is a Hugging Face dataset, used as storage rather than as a place to share a model. I chose it because Claude recommended it and it was free, and it's far less to deal with than the Terraform on GCP that a few of my other projects need. It behaves like a git repository for files: every write is a commit, commits can be tagged, a repository can be private, and DuckDB reads `hf://` paths directly. coffee-data-tracker's main lake is a private dataset. A remote lake stages files locally and publishes them in one commit per checkpoint, each ingest chunk and each weekly step, and a publish retries with backoff so a dropped connection doesn't lose a step's fetches. Bag photos, accounts, importers' offer lists and anonymous usage events each go to a private dataset of their own, and dbt never reads the accounts.
 
-[health-data-registry](https://github.com/jtouley/health-data-registry), the MCP server for public infectious disease data I wrote about in [December]({% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %}), publishes its open data release to a public dataset. Here is its root and its tags, read with the Hugging Face API on December 22, 2026:
+[health-data-registry](https://github.com/jtouley/health-data-registry), the MCP server for public infectious disease data I wrote about in [December]({{ site.baseurl }}{% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %}), publishes its open data release to a public dataset. Here is its root and its tags, read with the Hugging Face API on December 22, 2026:
 
 ```python
 >>> from huggingface_hub import HfApi
