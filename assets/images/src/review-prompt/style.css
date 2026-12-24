@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+body { font-variant-ligatures: none; font-family: "Inter", sans-serif; color: #111827; -webkit-font-smoothing: antialiased; }
+.fig { width: 500px; padding: 24px 24px 20px; background: #fff; }
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #0f766e; margin: 0 0 8px; }
+h1 { text-wrap: balance; font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; margin: 0 0 20px; }
+.step { font-size: 15px; font-weight: 600; color: #374151; margin: 18px 0 8px; display: flex; gap: 8px; align-items: baseline; }
+.step .n { display: inline-flex; width: 22px; height: 22px; border-radius: 11px; background: #0f766e; color: #fff;
+  font-size: 13px; align-items: center; justify-content: center; flex: none; position: relative; top: -1px; }
+.term { background: #111827; color: #e5e7eb; border-radius: 10px; padding: 14px 16px; font: 14px/1.5 "JetBrains Mono", monospace;
+  white-space: pre-wrap; overflow-wrap: anywhere; }
+.term .q { color: #9ca3af; }
+.term .err { color: #fca5a5; font-weight: 600; }
+.term .ctx { color: #6b7280; }
+.term .dim { color: #cbd5e1; }
+.term .ok { color: #86efac; }
+.term + .term { margin-top: 8px; }
+.src { font-size: 12.5px; line-height: 1.45; color: #4b5563; margin: 20px 0 0; border-top: 1px solid #e5e7eb; padding-top: 10px; }
+.src code { font: 12px "JetBrains Mono", monospace; color: #111827; overflow-wrap: anywhere; }
+.quote { background: #f9fafb; border: 1px solid #d1d5db; border-radius: 10px; padding: 14px 16px; font-size: 17px; line-height: 1.5; }
+mark { background: #fde68a; color: #111827; padding: 0 2px; }
+.big { font-size: 16px; }
+
+/* rounds: one panel per round, so bars are read against their neighbour and not across rounds */
+.how { font-size: 15px; line-height: 1.4; color: #374151; margin: -8px 0 14px; }
+.panel { border: 1px solid #d1d5db; border-radius: 10px; padding: 12px 14px 14px; margin-top: 12px; }
+.panel h2 { font-size: 16px; margin: 0; }
+.panel .sub { font-size: 14px; color: #4b5563; margin: 2px 0 0; line-height: 1.35; }
+.r { margin-top: 12px; }
+.r .lab { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 600; }
+.r .lab b { font-size: 18px; } .r .lab small { font-size: 13.5px; font-weight: 500; color: #4b5563; }
+.track { position: relative; height: 14px; margin-top: 6px; background: #f3f4f6; border-radius: 7px; }
+.ci { position: absolute; top: 5px; height: 4px; border-radius: 2px; }
+.dot { position: absolute; top: 0; width: 14px; height: 14px; margin-left: -7px; border-radius: 7px; }
+.teal { background: #0f766e; } .amber { background: #b45309; }
