@@ -34,3 +34,16 @@ building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-publi
     - {n: 147, source: "in CDC's 2025 table"}
     - {n: 217, source: "in CDC's 2026 table"}
   note: "Same state, same weeks, both provisional."
+
+dont-tell-your-ai-reviewer-what-you-suspect:
+  home_only: true
+  rows:
+    - label: "The old wording of my rule for review prompts"
+      groups:
+        - {n: 17, mark: open, word: failed}
+        - {n: 22, mark: ink, word: passed}
+    - label: "The first wording that says to leave out your hunches"
+      groups:
+        - {n: 4, mark: open, word: failed}
+        - {n: 35, mark: ink, word: passed}
+  note: "One mark is one check on the prompts an agent wrote for its reviewers. Three test cases, three runs each. Two later comparisons, with stricter checks, passed 30 of 42 and 26 of 42."

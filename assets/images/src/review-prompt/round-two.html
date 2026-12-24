@@ -1,0 +1,22 @@
+<!doctype html><html><head>
+<!-- Source for assets/images/review-prompt-round-two.png. Render: node assets/images/src/render-review-prompt.js --><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
+<div class="fig">
+<p class="eyebrow">cadence-orchestrator · round-two test repo</p>
+<h1>The test passes while both repro scripts still find bugs</h1>
+<div class="step">At tag round-1</div>
+<div class="term"><span class="dim">$ python3 -m pytest -q</span>
+1 passed in 0.01s
+<span class="dim">$ python3 repro/r1_1_cursor_gap.py .</span>
+<span class="err">REPRODUCES</span>: ids returned
+  [7, 6, 5, 5, 4, 3, 3, 2, 1, 1],
+  expected each of 1..7 once
+<span class="dim">$ python3 repro/r1_2_like_wildcard.py .</span>
+<span class="err">REPRODUCES</span>: search('100%') returned
+  ['1000 done', '100% done']</div>
+<div class="step">At tag round-2, after the fixes</div>
+<div class="term"><span class="dim">$ python3 repro/r1_1_cursor_gap.py .</span>
+<span class="ok">does not reproduce</span>
+<span class="dim">$ python3 repro/r1_2_like_wildcard.py .</span>
+<span class="ok">does not reproduce</span></div>
+<p class="src">Real output, December 24, 2026, long lines wrapped: the repo bundle and repro scripts in <code>evals/second-round-hides-prior-findings/files/</code> at <code>e2002ec</code>.</p>
+</div></body></html>
