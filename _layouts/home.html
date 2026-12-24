@@ -1,0 +1,28 @@
+---
+layout: default
+---
+{%- comment -%} A post with a count gets an entry; the rest are listed by year. {%- endcomment -%}
+{%- assign shown = 0 -%}
+<h1 class="line">{{ site.description | strip | smartify }}</h1>
+{%- for post in site.posts %}{% if site.data.counts[post.slug] and shown < 4 %}{% assign shown = shown | plus: 1 %}
+<article class="entry{% if shown == 1 %} lead{% endif %}">
+  <p class="side"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d, %Y' }}</time><br><span class="min">{% include minutes.html html=post.content %}</span></p>
+  <div>
+    <h2><a href="{{ post.url | relative_url }}">{% include title.html text=post.title %}</a></h2>
+    <p class="dek">{{ post.description | smartify }}</p>
+    {% include count.html slug=post.slug %}
+  </div>
+</article>
+{%- endif %}{% endfor %}
+{%- assign years = site.posts | group_by_exp: 'p', "p.date | date: '%Y'" -%}
+{%- for y in years %}
+{%- capture rows %}{% for post in y.items %}{% unless site.data.counts[post.slug] %}
+      <li><a href="{{ post.url | relative_url }}">{% include title.html text=post.title %}</a><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d' }}</time></li>{% endunless %}{% endfor %}{% endcapture -%}
+{%- assign has = rows | strip -%}
+{%- if has != '' %}
+<section class="entry years">
+  <h2>{{ y.name }}</h2>
+  <ul class="old">{{ rows }}
+  </ul>
+</section>
+{%- endif %}{% endfor %}

@@ -1,0 +1,20 @@
+<footer class="wrap">
+  <div class="foot">
+    {%- if site.newsletter == 'preview' %}
+    <div class="grid">
+      <h2>Posts by email</h2>
+      <form class="signup" onsubmit="return false">
+        <label for="email">Email address</label>
+        <div><input id="email" type="email" placeholder="name@example.com" disabled><button type="button" disabled>Subscribe</button></div>
+        <p>Not connected. This is a drawing of the form, and it can’t collect anything.</p>
+      </form>
+    </div>
+    {%- endif %}
+    <ul class="links">
+      <li><a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></li>
+      <li><a href="https://github.com/{{ site.github_username }}">GitHub</a></li>
+      <li><a href="https://jtouley.substack.com">Substack</a></li>
+      <li><a href="https://registry.coffee/catalog/">registry.coffee</a></li>
+    </ul>
+  </div>
+</footer>

@@ -1,0 +1,1 @@
+{%- assign w = include.html | strip_html | number_of_words -%}{{ w | divided_by: 220 | at_least: 1 }} min read

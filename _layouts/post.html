@@ -1,0 +1,36 @@
+---
+layout: default
+---
+{%- assign parts = content | split: '<h2 id="' -%}
+<article class="post">
+  <header>
+    <p class="side"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%b %-d, %Y' }}</time><br><span class="min">{% include minutes.html html=content %}</span></p>
+    <div>
+      <h1 class="title">{% include title.html text=page.title %}</h1>
+      {%- if page.description %}<p class="dek">{{ page.description | smartify }}</p>{% endif %}
+      {% include count.html slug=page.slug %}
+    </div>
+  </header>
+  <div class="body">
+    {%- if parts.size > 3 %}
+    <details class="toc" open>
+      <summary>Sections</summary>
+      <nav aria-label="Sections"><ol>
+      {%- for part in parts offset: 1 %}
+        {%- assign id = part | split: '"' | first -%}
+        {%- assign text = part | split: '</h2>' | first | split: '">' | last | strip_html %}
+        <li><a href="#{{ id }}">{{ text }}</a></li>
+      {%- endfor %}
+      </ol></nav>
+    </details>
+    <script>if(matchMedia('(max-width:859px)').matches)document.currentScript.previousElementSibling.open=false</script>
+    {%- else %}<div></div>{% endif %}
+    <div>
+      <div class="prose">{{ content }}</div>
+      <nav class="next" aria-label="More posts">
+        {%- if page.next %}<a href="{{ page.next.url | relative_url }}"><span>Next post</span>{% include title.html text=page.next.title %}</a>{% endif %}
+        {%- if page.previous %}<a href="{{ page.previous.url | relative_url }}"><span>Previous post</span>{% include title.html text=page.previous.title %}</a>{% endif %}
+      </nav>
+    </div>
+  </div>
+</article>
