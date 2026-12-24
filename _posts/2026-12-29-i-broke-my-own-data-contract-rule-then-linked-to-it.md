@@ -78,7 +78,7 @@ My generator used to look for `flagCodes` by name, so it had to learn to read `e
 
 ## Check your own made-up names
 
-The skills couldn't have saved me. I'd closed my own pull request for them on November 7 without merging it, so they sat on a branch of my coffee project, and health-data-registry had neither one. An agent working there had no way to load them. If you've written a guide like this, check that it's installed in the repository where the work happens. The pull request adds both skills to health-data-registry.
+The skills couldn't have saved me. I'd closed my own pull request for them on November 7 without merging it, so they sat on a branch of my coffee project, and health-data-registry had neither one. An agent working there had no way to load them. If you've written a guide like this, check that it's installed in the repository where the work happens. The fix installs both skills in health-data-registry.
 
 The same day I posted that reply, I also opened [a pull request on the ODCS repository](https://github.com/bitol-io/open-data-contract-standard/pull/390) offering both skills to Bitol, with my own contract as the example of the problem. As I write this, it's open and waiting for its first review.
 
