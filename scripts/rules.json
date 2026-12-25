@@ -134,10 +134,12 @@
       "jtouley/cadence-core",
       "jtouley/cadence-orchestrator",
       "jtouley/coffee-data-tracker",
+      "jtouley/covenant",
       "jtouley/harness-benchmark",
       "jtouley/health-data-registry",
       "jtouley/md_data_explorer",
-      "jtouley/sandbox"
+      "jtouley/sandbox",
+      "jtouley/wine-registry"
     ],
     "private_repos": [
       "content-engine"
