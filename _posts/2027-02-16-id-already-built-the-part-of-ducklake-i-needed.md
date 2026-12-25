@@ -29,7 +29,7 @@ A reader opens `LATEST`, gets a name and opens that file. Publishing means [repl
 
 That covers a lot of ground for a text file and a folder, and it works because only one build runs at a time. With nobody else writing, there are no conflicts to resolve and no need for a database to referee them.
 
-I should be clear about how far along this is. covenant is pre-alpha with no release, and none of my live projects publishes through `covenant build` yet. The closest is [wine-registry](https://github.com/jtouley/wine-registry), which uses covenant to write its dbt files from contracts and check them, then runs a build of its own. The same idea of keeping every release and choosing which one to serve does run weekly in my coffee tracker, and [The Contract Decides What Ships]({{ site.baseurl }}{% post_url 2027-02-11-the-contract-decides-what-ships %}) covers how a release earns its place there.
+I should be clear about how far along this is. covenant is pre-alpha with no release. The first of my projects to move its builds onto it is [QuantFlux](https://github.com/jtouley/QuantFlux), my stock research tool, which switched on December 25, and the tables it builds stay private. [wine-registry](https://github.com/jtouley/wine-registry) uses covenant to write its dbt files from contracts and check them, then runs a build of its own. The same idea of keeping every release and choosing which one to serve does run weekly in my coffee tracker, and [The Contract Decides What Ships]({{ site.baseurl }}{% post_url 2027-02-11-the-contract-decides-what-ships %}) covers how a release earns its place there.
 
 ## My tool counted the changes and didn't list them
 
