@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Two loads, two change lists</title><style>
+/* The house card (500 px). */
+/* The house card, 500 px wide. Copy it beside the card and use only the parts the point needs. */
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:500px;padding:24px 22px 18px;font-family:Inter,-apple-system,'Segoe UI',sans-serif;background:#fff;color:#161616}
+h1{font-size:25px;line-height:1.22;margin-bottom:16px;text-wrap:balance}
+code,.term{font-family:'DejaVu Sans Mono',Menlo,monospace}
+h2{font-size:17px;font-weight:700;margin:14px 0 7px}
+/* Rows of a real result: what was counted on the left, the value on the right. */
+table{width:100%;border-collapse:collapse;font-size:20px;background:#fff;border:1px solid #cfcfcf}
+caption{caption-side:top;text-align:left;font-size:16px;color:#4a4a4a;padding-bottom:6px}
+td{padding:9px 12px;border-bottom:1px solid #e2e2e2}
+td+td{text-align:right;font-weight:700}
+.changed td{background:#fdeaa8;color:#6b3f00}
+/* Real output or code. */
+.term{background:#17181c;color:#f2f2f2;border-radius:8px;padding:12px 13px;font-size:15.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:break-word}
+.bad{color:#ffb4a6;font-weight:700}.warn{color:#ffd166;font-weight:700}.good{color:#8fe3b0;font-weight:700}
+/* The payoff: at most one on a card. */
+.point{margin-top:14px;background:#8f2413;color:#fff;border-radius:8px;padding:14px;font-size:30px;line-height:1.2;font-weight:700;text-align:center}
+.point.pass{background:#145c44}.point.words{font-size:21px}
+footer{margin-top:14px;font-size:14.5px;line-height:1.4;color:#4a4a4a}
+.term{font-size:17px;white-space:pre}.term b{color:#ffd166}h2 small{font-weight:400;font-size:15.5px;color:#4a4a4a}</style></head><body>
+<h1>Replace a table, and DuckLake’s change list calls every row new</h1>
+<h2>After replacing the whole table</h2>
+<div class="term">change_type             n
+<b>insert             128148</b></div>
+<h2>After a MERGE of only what differs</h2>
+<div class="term">change_type             n
+delete                 24
+insert               1464
+update_postimage     2968
+update_preimage      2968</div>
+<h2>One row, as each list shows it <small><br>Hospitalizations per 100,000, week ending November 14</small></h2>
+<div class="term">After replacing:
+insert                5.4
+After the MERGE:
+<b>update_preimage       3.5
+update_postimage      5.4</b></div>
+<footer>Real output, December 25, 2026: DuckLake’s <code>table_changes('respnet', 2, 2)</code> after each load, on DuckDB 2.0.1, spacing changed to fit. Data: CDC RESP-NET, from the public dataset <code>jtouley/health-data-registry</code> at commits <code>9a3e5d5</code> (pulled November 25) and <code>a7f7b9e</code> (pulled December 22).</footer>
+</body></html>
