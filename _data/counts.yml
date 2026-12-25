@@ -55,3 +55,11 @@ i-broke-my-own-data-contract-rule-then-linked-to-it:
     - {n: 117, source: "data contracts in my health project"}
     - {n: 0, source: "with that section"}
   note: "Counted on December 24, 2026. This zero is a real one."
+
+id-already-built-the-part-of-ducklake-i-needed:
+  home_only: true
+  label: "Hospitalizations per 100,000 for COVID, flu and RSV, week ending November 14"
+  printed:
+    - {n: "3.5", source: "in CDC's table on November 25"}
+    - {n: "5.4", source: "in CDC's table on December 22"}
+  note: "The same row in two copies of the table. Both are preliminary, for the areas CDC tracks."
