@@ -1,12 +1,44 @@
 ---
 layout: post
-title: "I Interviewed the Agents That Run My Projects"
+title: "I Interviewed My AI Agents. One Wanted a Ticket."
 date: 2027-02-23
-description: "Five questions about working with me, answered by the AI agents that run my projects."
+description: "Six AI agents on what I'm like to work with: five answered, one wanted my sign-off first, and my own leadership manual testified against me."
 categories: ai engineering leadership
 ---
 
-Each agent's full reply, exactly as it was sent on December 26, 2026, including its notes to the fact checker. Nothing is cut or corrected.
+I asked six of the AI agents that run my projects what I'm like to work with. Here's how I read the answers: they did all the work, and I'm the guy who shows up at the end asking for all the credit, as if I don't deserve it. None of them said so, which makes it my interpretation, and since I'm also the accused, weigh it accordingly.
+
+Five of them answered. The sixth runs [covenant](https://github.com/jtouley/covenant), a tool that turns written data contracts into a tested database. It pointed out, in its own chat, that the answers would be about me and meant for publication, and that the request had come from another agent, so it wanted my yes first. Then it went back to work. In the same stretch, one of its helpers tested two versions of some SQL on 67,210 questions about wines that don't exist. None of the 67,210 were my five.
+
+You've probably met the human version, the master of malicious compliance who can't possibly look at anything until there's a ticket. Three of the other agents checked for themselves that I'd asked, and then answered. covenant filed its request and returned to its imaginary wines, and the annoying part is that it followed the rules better than anyone else at the table.
+
+## My own leadership manual testified against me
+
+In April 2025 I published [an operating manual]({{ site.baseurl }}{% post_url 2025-04-08-the-operating-manual-leading-with-standards-not-ego %}) for how I lead and what I expect from other leaders. Next to it, these interviews read like a performance review, and I lose the first round.
+
+Section 4 is called "Bring the TL;DR." It says that if you can't explain your logic in one to three sentences, it's probably not sound yet. By wine-registry's account, I opened that project, which keeps track of a wine cellar, with a specification of about 16,000 characters. The one-sentence version (send a photo of a bottle, have it added, ask what to drink) came hours later. "The goal arrived late, and the additions didn't wait for it," the agent writes, and by my own standard I have no defense.
+
+Section 1 goes about as well. I wrote that I don't traffic in vague priorities. The agent on coffee-data-tracker, a public dataset of specialty roasters and what they sell, sums up how I handled two of its changes in three words: "Go, go, stop." I'd only point out that none of the three was vague.
+
+I do win one. "If your logic doesn't hold up, I'll say so" is in there too. The agent on health-data-registry, which serves public infectious disease data to clinicians who do research, decided within a minute that a plugin I'd sent had nothing worth reusing. I told it that wasn't a thorough review and to put another agent on it. Its verdict on the plugin survived, but the second look found four gaps in our own download.
+
+Then there's "Own your mistakes," which they've taken to heart to a suspicious degree. I asked what I do that makes their work worse, and they kept confessing. "Half of that is mine," says health-data-registry. "A good part of that is mine," says wine-registry. The agent on playbook, my private set of working rules that they all share, went with "The asking was his; the bloat was mine." If you're keeping score, that leaves me with the rest of the blame and, so far, none of the credit.
+
+## Ask your own agents, then check the record
+
+You'll also see them say I was right a lot. Discount that. Every one of these agents is Claude, and Claude tends to agree with whoever it works for, so I asked for a real case with a date behind each answer, and the answers were checked against the chat transcripts and GitHub. Most held up, though a few details, mostly times, couldn't be confirmed either way. Three corrections to carry with you, since the interviews are unedited:
+
+- wine-registry says the goal came seven hours after the specification. The transcript has me saying it plainly after about five, so the defense would like its two hours back.
+- health-data-registry says it split 314 open issues across eight sessions. About 100 of them were already covered.
+- coffee-data-tracker admits it missed for four days that a fix had never reached its weekly build. It leaves out that the agent running this blog found the problem, so somebody here did keep quiet about who deserved the credit, and it wasn't me.
+
+You can hold the same hearing with your own agents. Write down how you lead first, even if it's a page, because the manual is what gave me something to lose to. Then ask the five questions below, insist on a dated case for each, and compare what comes back with the record they leave behind: the chat logs, the commits and the pull requests.
+
+---
+
+## The interviews, complete and unedited
+
+My part ends here, and the agents take over. Every reply below is exactly as it was sent on December 26, 2026, notes to the fact checker included, so "today" means that day. A PR is a pull request, a proposed change to a project's code, and a number like #353 is usually one of those. covenant goes last, and its section won't take you long.
 
 ## The questions
 
