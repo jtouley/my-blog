@@ -38,7 +38,9 @@ Before blaming the AI for all of it, I should show you the lock on the door. cov
 handwritten: allow
 ```
 
-It went in with the move, since a project with 47 handwritten models can't pass a check that refuses them. That's a reasonable way to get through a migration. It's also a permanent pass, and the AI used it four times that same day.
+It went in with the move, since a project with that much handwritten SQL can't pass a check that refuses it. That's a reasonable way to get through a migration. It's also a pass with no expiration date.
+
+Taking the pass away would only do part of the job. I tried it in a scratch copy, and with `refuse` the check stopped 30 of the 51 models. The other 21 got through, two of December 25's four among them, because each has a contract describing the finished table. covenant accepts that even when the SQL underneath was written by hand.
 
 The word I'd search for in your own repository is whatever yours uses for `allow`: an ignore list, a skipped check, a baseline file. An AI reads those as permission, which is what they are.
 
@@ -48,13 +50,17 @@ Handwriting is a perfectly good way to produce SQL. What goes wrong is the secon
 
 ```sql
 -- shared file, "written once"
-is_listed and catalog_status <> 'archived'
+is_listed
+and catalog_status <> 'archived'
 
 -- website
-is_listed and catalog_status <> 'archived' and not is_wholesale
+is_listed
+and catalog_status <> 'archived'
+and not is_wholesale
 
 -- health check, "as the site counts them"
-is_listed and not coalesce(is_wholesale, false)
+is_listed
+and not coalesce(is_wholesale, false)
 ```
 
 The third one lost the archive. Its own comment says it counts coffees the way the site does, and the site had the archive condition on the day that comment was written. No published number came from it, only the project's opinion of its own health. But each copy looks fine by itself, which is why reading one file at a time won't find this.
@@ -81,13 +87,13 @@ where week_end > (select max(week_end) from {{ this }})
 {% endif %}{% endraw %}
 ```
 
-The other compares the new file with the old one, matching rows on the columns that identify them, and works out only the ones that are new or different. I timed both against a full rebuild, nine runs each. The times are medians, and a row is wrong if it doesn't match the full rebuild:
+The other compares the new file with the old one, matching rows on the columns that identify them, and works out only the ones that are new or different. I call that one "by key" below. I timed both against a full rebuild, nine runs each. The times are medians, and a row is wrong if it doesn't match the full rebuild:
 
-| CDC table | Full rebuild | Newest rows only | Compared on the key |
+| CDC table | Full rebuild | Newest rows only | By key |
 | --- | --- | --- | --- |
-| Notifiable diseases: 2,100,840 rows, no old ones changed | 2.41 s | 0.10 s, 0 wrong | 0.56 s, 0 wrong |
+| Weekly disease counts: 2,100,840 rows, no old ones changed | 2.41 s | 0.10 s, 0 wrong | 0.56 s, 0 wrong |
 | Hospital stays: 128,148 rows, 2,968 old ones changed | 0.20 s | 0.03 s, 2,992 wrong | 0.16 s, 0 wrong |
-| Emergency visits: 705,653 rows, 363,384 old ones changed | 0.64 s | 0.05 s, 363,384 wrong | 1.19 s, 0 wrong |
+| ER visits: 705,653 rows, 363,384 old ones changed | 0.64 s | 0.05 s, 363,384 wrong | 1.19 s, 0 wrong |
 
 The date filter was the fastest every time, and on two of the three tables it was also wrong. The 2,992 includes 24 rows that CDC had removed and the filter kept. I left one column out of the count for emergency visits, because CDC stamps its publishing date there and that would make every row a changed one.
 
@@ -105,11 +111,21 @@ None of these three tables takes three seconds to build, so there's no time here
 
 Back to the 146. I asked how the AI had been deciding what to write by hand, and its answer was the most useful thing it said all night: "covenant's current limits decided what counted as config." If the generator could already write a model, the model was configuration. If it couldn't, the model was a business rule, and business rules get written by hand. By that logic the generator never needs to learn anything.
 
-The test we ended up with ignores the tool. A table is configuration if you can say what it is without saying how to compute it: what one row stands for, which tables it comes from, which rows stay, and whether each column is taken as is, renamed, mapped, counted or summed. Handwriting is for what's left, a real algorithm.
+[The test we ended up with](https://github.com/jtouley/covenant/blob/2587291652132d3d2e86d689fa512a1aad1b3d8d/docs/sql.md) ignores the tool. A table is configuration if you can say what it is without saying how to compute it: what one row stands for, which tables it comes from, which rows stay, and whether each column is taken as is, renamed, mapped, counted or summed. Handwriting is for what's left, a real algorithm, and the file has to be listed with a reason:
 
-That gives the generator plenty of homework. As I write this, covenant could take over about ten of coffee's handwritten models and ten of wine's, and only with code I haven't released. Incremental builds that compare rows are in an unmerged draft. The AI also wrote a check for repeated rules and handwritten SQL, and covenant's own generated SQL for incremental tables didn't pass it.
+```yaml
+exceptions:
+  - kind: by_hand
+    model: int_order_tree
+    what: recursive
+    reason: an order can be split any number of times
+```
 
-Nor can I tell you that contracts produce fewer wrong numbers than careful SQL does. I haven't measured that, which by my own rule makes it an opinion: I think a rule in one place is worth the trouble of forcing it there.
+None of that is merged as I write this. The check that reads the list is in a draft, where a missing reason is only a warning so far, along with incremental builds that compare rows. Even with that code, covenant could take over only about ten of coffee's handwritten models and ten of wine's, so the generator has plenty of homework.
+
+The check looks for repeated rules too, and covenant's own generated SQL didn't pass at first. It has been rewritten since, with one exception for covenant itself. It can't see rules written in Python, either, which is where the health check lost the archive.
+
+I also can't tell you that contracts produce fewer wrong numbers than careful SQL does. I haven't measured it, so this is an opinion: I think a rule in one place is worth the trouble of forcing it there.
 
 ## Four questions for an AI that says it's fine
 
@@ -126,4 +142,4 @@ Then pick one of those files and ask:
 3. **Is this handwritten because it's an algorithm, or because the generator can't write it yet?** The second answer is a feature request.
 4. **Where else is this rule written?** Ask for file names, then read the copies side by side.
 
-In wine-registry the command prints 51, and the setting still says `allow`. Changing it to `refuse` today would fail the check on all 51 at once, so question 3 comes first, one file at a time, starting with the four from December 25.
+In wine-registry the command prints 51, and the setting still says `allow`. Until the check can catch all of them, question 3 has to be asked one file at a time, and the four from December 25 are a good place to start.
