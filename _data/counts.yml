@@ -55,3 +55,12 @@ i-broke-my-own-data-contract-rule-then-linked-to-it:
     - {n: 117, source: "data contracts in my health project"}
     - {n: 0, source: "with that section"}
   note: "Counted on December 24, 2026. This zero is a real one."
+
+i-built-a-sql-factory-and-the-ai-kept-writing-sql-by-hand:
+  home_only: true
+  rows:
+    - label: "wine-registry's SQL models. The generator was there first."
+      groups:
+        - {n: 51, mark: open, word: handwritten}
+        - {n: 13, mark: ink, word: generated}
+  note: "One mark is one SQL file under dbt/models on December 26, 2026, at commit ea5851a. Handwritten means it has no do-not-edit line."
