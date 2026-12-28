@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "My Agent Refused to Sign My Other Agent's Plan"
-date: 2027-02-25
+date: 2026-12-31
 description: "I had two AI agents argue over replacing my own code and gave one of them the power to stop it. The first answer was no, with eight conditions."
 categories: ai engineering leadership
 ---
@@ -47,7 +47,7 @@ In the same comment where it refused to sign, content-engine's agent offered up 
 
 In 2025 I wrote that I [want people who challenge assumptions]({{ site.baseurl }}{% post_url 2025-04-12-the-hbr-framework-falls-short-in-data-and-engineering-leadership %}), and that I don't want engineers who smile and nod. With people that takes trust, and trust takes time that I think is well spent. Two agents can do it in the first message.
 
-You do have to make them. If I'd asked for thoughts on the plan, I'd expect polite ones. With a signature, the agent either finds what's wrong or approves something that could break its own project. It also got the other side's whole argument up front, when for a code review I [keep my suspicions out of the prompt]({{ site.baseurl }}{% post_url 2027-02-04-dont-tell-your-ai-reviewer-what-you-suspect %}). Here the claims were the thing under review, and each one needed an answer.
+You do have to make them. If I'd asked for thoughts on the plan, I'd expect polite ones. With a signature, the agent either finds what's wrong or approves something that could break its own project. It also got the other side's whole argument up front, when for a code review I keep my suspicions out of the prompt. Here the claims were the thing under review, and each one needed an answer.
 
 ## Two Claudes can miss the same thing
 
