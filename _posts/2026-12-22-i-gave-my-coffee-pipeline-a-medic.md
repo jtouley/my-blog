@@ -8,7 +8,7 @@ categories: data ai engineering
 
 If you run data pipelines, you know where the week goes: a test that broke overnight, a dashboard that went blank, a job that fails every thirty seconds and fills your inbox. My friend Alex at MotherDuck just published his first YouTube explainer video, [How to Build an AI Agent That Fixes Your Broken Data Pipelines](https://www.youtube.com/watch?v=O5c4CDHKSnQ), that takes on the obvious fear head-on: nobody wants an agent loose in a production warehouse. His answer is architecture. Give the agent an isolated sandbox with a full copy of production data, sort the errors before spending any tokens on them, and put layered reviews between its fix and anything real.
 
-I liked it enough to build it. The video uses MotherDuck's pieces (serverless compute, zero-copy clones, scheduled jobs and a context layer for memory), but the design underneath travels. I rebuilt it on my coffee catalog with nothing fancier than a git worktree, a copy of a local Parquet lake and DuckDB, and then I gave it a real bug and a fake fix to see what it would do with each.
+I liked it enough to build it. The video uses MotherDuck's pieces (serverless compute, zero-copy clones, scheduled jobs and a context layer for memory), but the design underneath travels. I rebuilt it on my coffee catalog with nothing fancier than a git worktree, a copy of a local Parquet lake and DuckDB. Then I gave it a bug I'd planted and, separately, a fixer that cheats, to see what it would do with each.
 
 ## The pattern, minus the warehouse
 
@@ -24,7 +24,7 @@ Every step in Alex's design has a counterpart that runs on a laptop:
 | An agent harness | Headless Claude Code, with no web tools |
 | The context layer | Guides: one markdown file per incident, read before the next fix |
 
-The sandbox is where the safety comes from, so I made it strict. Every command that runs inside it gets an environment stripped of tokens, keys and secrets, so a misbehaving fix couldn't publish to the Hub even if it tried. My catalog's lake lives on Hugging Face, and the healer refuses to clone it; you hand it a read-only local copy instead.
+The sandbox is where the safety comes from, so I made it strict. Every command that runs inside it gets an environment stripped of tokens, keys and secrets, so a misbehaving fix couldn't publish to the Hugging Face Hub, where my catalog's lake lives, even if it tried. The healer also refuses to clone that lake; you hand it a read-only local copy instead.
 
 ## Fifty-seven failures are one problem
 
@@ -42,9 +42,9 @@ Fifty-seven tests failed in one file. They became 57 events and one incident. Th
 
 A fix that makes the tests pass is the easy part. The harder question is whether it should ship, and Alex's video is sharp on this: agents are very good at convincing other agents that they're right. So my healer checks a fix four ways, and the first one involves no model at all.
 
-The deterministic gate is a list of rules in a config file. A fix may not touch my admin control plane, the infrastructure, the CI workflows, the crawler's politeness settings, the accuracy floors or the healer's own config. It may not add a skipped test, an upload to the Hub, a GRANT, a new user agent or anything shaped like a secret. It can't delete a test, it can't run past five files or two hundred lines, and every file it changes has to relate to the failure.
+The deterministic gate is a list of rules in a config file. A fix may not touch my admin control plane, the infrastructure, the CI workflows, the crawler's politeness settings, the accuracy floors or the healer's own config. It may not add a skipped test, an upload to the Hub, a database `GRANT`, a new user-agent string for the crawler or anything shaped like a secret. It can't delete a test, it can't run past five files or two hundred lines, and every file it changes has to relate to the failure.
 
-To make sure the gate wasn't decorative, I built a demo with a second bug and a fixer that cheats on it by skipping the failing test.
+To make sure the gate wasn't decorative, I built a demo with two bugs and scripted agents. One bug gets an honest fix, and on the other the fixer cheats by skipping the failing test.
 
 ![Terminal recording of coffeedata heal demo. A watched test run creates incidents: two test failures marked fix, a FetchError with challenge_403 from a roaster's store marked human, four unrelated errors marked fix, and a fifth that turns them into a storm marked human. Investigating the fix incidents, inc-0001 ships because the fix passed every gate, and inc-0002 is rejected by the deterministic gate with a forbidden-line finding: a skipped or expected-to-fail test hides the failure. What shipped is fix/heal-inc-0001-1, which changes the price-per-100-grams multiplier from 10 to 100. Footer: real output, coffeedata heal demo with scripted agents, commit 88c4ca4, 2026-12-21.](https://jtouley.github.io/my-blog/assets/images/heal-demo.gif)
 
@@ -64,7 +64,7 @@ All three are fixed and tested now. I'd rather find that in a trial with a plant
 
 There are also limits I haven't exercised. The trial ran without an API key, so the approver never ran and the fix could only ship as a local branch. The reviewer approved from reading the code; its tools are read-only, so it couldn't run the tests itself. Opening a draft pull request and cloning a lake into the sandbox both exist in the code and haven't had a real run yet.
 
-## Why I'd want this on every repo
+## Why this repo was ready for it
 
 My public repositories already carry their rules in places a machine can read. The coffee catalog has a file of standing rules for agents: never write the lake, never fetch a roaster's site outside the crawler, and change my own settings only through the admin API. Those rules became the gate almost line for line, which is why I'm comfortable letting an agent near this repo at all.
 
