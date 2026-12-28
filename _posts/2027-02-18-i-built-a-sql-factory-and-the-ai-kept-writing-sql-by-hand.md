@@ -40,7 +40,7 @@ handwritten: allow
 
 It went in with the move, since a project with that much handwritten SQL can't pass a check that refuses it. That's a reasonable way to get through a migration. It's also a pass with no expiration date.
 
-I hadn't asked for it. I'd assumed we were building everything from configuration, because that's the design I'd described the whole way through the spec and the build. But I guess I was never explicit that I wanted as much of it in config as could exist.
+I hadn't asked for it. I'd assumed we were building everything from configuration, because that's the design I'd described the whole way through the spec and the build. But I guess I was never explicit that I wanted as much of it in config as could exist. Prompting is funny like that, because even when I argued for the custom DSL we're now building, a small language for describing tables so nobody has to write the SQL, the agent argued vehemently that it wasn't needed.
 
 Taking the pass away would only do part of the job. I tried it in a scratch copy, and with `refuse` the check stopped 30 of the 51 models. The other 21 got through, two of December 25's four among them, because each has a contract describing the finished table. covenant accepts that even when the SQL underneath was written by hand.
 
