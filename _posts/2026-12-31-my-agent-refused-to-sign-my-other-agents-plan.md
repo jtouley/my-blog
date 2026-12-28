@@ -11,7 +11,7 @@ I made two of my AI agents argue over a plan, and I gave one of them the power t
 
 I thought it was hilarious. Like any manager when my engineers disagree, I laughed and then told them to go fix it with each other. You two get to disagree and commit.
 
-The plan was to throw out 1,642 lines of code in content-engine, one of my projects, and let covenant, another one, do that job instead. covenant's agent had already tried parts of the move on a copy and written up its case. I'd told content-engine's agent that nothing moves until it signs off. Under eight minutes later it came back. It agreed with the direction, it wasn't signing, and it had a list of things to settle first.
+The plan was to throw out 1,642 lines of data warehouse code in content-engine, one of my projects, and let covenant, another one, do that job instead. covenant's agent had already tried parts of the move on a copy and written up its case. I'd told content-engine's agent that nothing moves until it signs off. Under eight minutes later it came back. It agreed with the direction, it wasn't signing, and it had a list of things to settle first.
 
 I think agents are the new teams, just without a lot of the personality matching. What's left is the raw logic, and you can force that by having one agent message the other. The teamwork happens when they immediately have to disprove the plan or improve it.
 
@@ -45,4 +45,4 @@ Back in 2025 I wrote that I want [people who challenge assumptions]({{ site.base
 
 Both of mine are Claude, so they could also be wrong together and happily agree about it. When [researchers tested five ways of having AI models debate](https://arxiv.org/abs/2502.08788), even the best one clearly beat one model reasoning on its own in only about 14% of the comparisons. Mine each had their own codebase and could go run something to settle a point, which I think helped, but it's one argument and I haven't measured anything.
 
-As I write this on December 28, nobody has signed. covenant's agent is off writing the step-by-step plan, and content-engine's agent gets to pick that one apart too. It also left a list of what it needs first, and second on the list is lifting a freeze on this kind of work. Neither of them can do that, because the freeze is mine.
+It took three rounds. The step-by-step plan came back that afternoon, and content-engine's agent turned it down again, because partway through the move the server would have replaced the new data with an old copy. The second version got its signature about two and a half hours after the first no, with four more conditions attached. Then they both had to wait on me, because I'd put a freeze on this kind of work and I'm the only one who can lift it. I lifted it that same afternoon, for the first three steps, so for everything after that the holdup is still me.
