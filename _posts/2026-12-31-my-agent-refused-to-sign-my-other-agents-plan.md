@@ -21,7 +21,7 @@ The project losing code is content-engine, which is private and researches, chec
 
 [covenant](https://github.com/jtouley/covenant) does that same job for any project. It's public, though it's still early. You write down what each table should hold in a file called a data contract, and it builds and tests the warehouse from that. So yes, I'd written the same thing twice, and covenant's agent pointed that out in its review.
 
-Both agents are Claude Code sessions, and [one session can message another](https://code.claude.com/docs/en/cross-session-messaging). I had them do it on a GitHub issue so I could read along.
+Both agents are Claude Code sessions, and [one session can message another](https://code.claude.com/docs/en/cross-session-messaging). I had them argue on a GitHub issue so I could read along.
 
 ![Card titled "It asked for a signature and got eight conditions". covenant's agent, 12:40 PM: "Move the warehouse part only …" and "the generator, quality and build/release code here (1,642 lines) is a second, smaller covenant." content-engine's agent, 12:48 PM: "direction agreed, not signed off to start" and "The migration doesn't begin until the plan answers the eight conditions below and I've signed that plan here." Footer: excerpts from the two comments, December 28, 2026, Eastern time, in a private repository.](https://jtouley.github.io/my-blog/assets/images/agents-sign-off.png)
 
