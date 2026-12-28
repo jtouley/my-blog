@@ -7,19 +7,21 @@ categories: data ai engineering
 image: https://jtouley.github.io/my-blog/assets/images/mutation-survivor.png
 ---
 
-A spreadsheet that says `03/04/69` could mean 1969 or 2069, and the libraries that read it don't agree. Polars reads 69 as 2069; DuckDB reads it as 1969. That matters in [md_data_explorer](https://github.com/jtouley/md_data_explorer), my desktop app that answers questions about a spreadsheet of patients, because a date in the wrong century changes every answer built on it. In November a coding agent working in the repository gave every reader one stated rule, 00 through 69 in the 2000s and 70 through 99 in the 1900s, and wrote tests for it. The tests passed.
+A spreadsheet that says `03/04/69` could mean 1969 or 2069, and the libraries that read it don't agree. Polars reads 69 as 2069; DuckDB reads it as 1969. That matters in [md_data_explorer](https://github.com/jtouley/md_data_explorer), my desktop app that answers questions about a spreadsheet of patients, because a date in the wrong century changes every answer built on it. In November a coding agent working in the repository gave both libraries one stated rule, 00 through 69 in the 2000s and 70 through 99 in the 1900s, and wrote tests for it. The tests passed.
 
-They would have passed without the rule, too. Polars' own pivot for two-digit years happens to match the stated default, so no test with a two-digit year ever depended on the new branch. Coverage had no way to see that, because the lines ran. The mutation pass on that branch saw it, and the next commit is titled "kill the century mutants." It added a test with years written in full, so that only the century rule could move them, and all 159 mutants of the three functions involved died.
+On the Polars side they would have passed without the rule, too. Polars' own pivot for two-digit years, the point where it switches centuries, happens to match the stated default, so no test with a two-digit year ever depended on the new Polars code. Coverage had no way to see that, because the lines ran.
 
-Here is that gap rebuilt on a scratch branch for this post, on December 22: I dropped the one test case that covers the stated default and ran mutmut on the function again.
+Mutation testing could. It makes one small change to the code at a time and reruns the tests. Each changed version is a mutant, killed if a test fails and a survivor if none does. The mutation pass on that branch found the gap, and the commit that closed it is titled "kill the century mutants." It added a test with years written in full, so that only the century rule could move them, and all 159 mutants of the three functions involved were killed.
+
+Here is that gap rebuilt on a scratch branch for this post, on December 22: I dropped the one test case that covers the stated default and ran mutmut, a mutation testing tool for Python, on that function, `date_expr`, again.
 
 ![Output card titled "Flip one comparison, and the suite still passes". Step 1: mutmut changes one character in date_expr, readings.py line 127, mutant 54: "pl.when(in_2000s & (year % 100 >= pivot))" becomes "pl.when(in_2000s & (year % 100 > pivot))". Step 2, with one test case dropped, an amber "survived" badge: "x_date_expr__mutmut_54: survived" and "54 of 67 mutants killed, 13 survived". Step 3, the case that kills it, a teal "killed" badge: pytest.param with century "pivot", expected years 2050, 2069, 1970, 1999, 2000, 2069, 1970, 1985, and id "stated_default", and the failure it produces against the mutant: "FAILED ...CenturyOnFourDigitYears... stated_default. At index 6 diff: datetime.date(2070, 6, 15) != datetime.date(1970, 6, 15)". Footer: real runs on December 22, 2026 (UTC), md_data_explorer at 4626dc7, mutmut 3.8.1; step 2 on a scratch branch that drops the stated_default case from tests/contracts/test_readings_edges.py, step 3 on main with mutant 54 applied by hand; on main all 67 mutants are killed.](https://jtouley.github.io/my-blog/assets/images/mutation-survivor.png)
 
-Mutant 54 turns `>=` into `>`, so a year like 2070 stays in the 2000s instead of moving back to the 1900s. With that one case gone, nothing in a suite of more than 7,000 tests notices. Twelve more mutants survive with it, all in or feeding that branch, including one that sets the pivot to `None`. Put the case back and the mutant fails on the seventh date, June 15, 2070, which the rule reads as 1970.
+Mutant 54 turns `>=` into `>`, so 2070 stays in the 2000s instead of moving back to the 1900s. With that one case gone, nothing in a suite of more than 7,000 tests notices. Twelve more mutants survive with it, all in or feeding that condition, including one that sets the pivot to `None`. Put the case back and the test fails against the mutant on the seventh date. The test writes June 15, 2070 in full, so Polars' own pivot plays no part, and the rule should turn it into 1970.
 
-Coverage reports which lines a test executed. Mutation testing edits those lines one at a time, a `>=` to a `>`, a constant to `None`, a date shift to nothing, and asks whether any test fails. A coding agent asked to make a change pass will produce tests that pass, and a test that passes against a wrong line still reports that line as tested. The Rust ports in [The Rewrite You Don't Ship]({{ site.baseurl }}{% post_url 2027-01-19-the-rewrite-you-dont-ship %}) turned up bugs the original suites had passed, by asking questions no test asked. Mutation testing asks whether the tests a suite already has would notice a wrong answer. So in md_data_explorer, before anyone reviews a branch, the builder runs a local check that the suite kills the mutants of whatever the branch changed.
+Coverage reports which lines a test executed. Mutation testing reports whether any test would notice if those lines were wrong. A coding agent asked to make a change pass will produce tests that pass, and a test that passes against a wrong line still reports that line as tested. So in md_data_explorer, before anyone reviews a branch, the builder runs a local check that the suite kills the mutants of whatever the branch changed. The Rust ports in [The Rewrite You Don't Ship]({{ site.baseurl }}{% post_url 2027-01-19-the-rewrite-you-dont-ship %}) turned up bugs the original suites had passed, by asking questions no test asked. This checks the tests a suite already has.
 
-*This is the second of three posts on gates a coding agent can't route around. [Rules in the Prompt Are Suggestions. Hooks Are Rules.]({{ site.baseurl }}{% post_url 2027-01-14-hooks-are-rules %}) (Thursday, January 14) gated what the agent does; this one tests its tests, and "Ratchets: Quality Budgets That Only Move One Way" (Thursday, January 28) locks the bar.*
+*This is the second of three posts on gates for coding agents. [Rules in the Prompt Are Suggestions. Hooks Are Rules.]({{ site.baseurl }}{% post_url 2027-01-14-hooks-are-rules %}) (Thursday, January 14) gated what the agent does; this one tests its tests, and "Ratchets: Quality Budgets That Only Move One Way" (Thursday, January 28) keeps the bar from dropping.*
 
 ## Mutate only the functions the branch changed
 
@@ -34,7 +36,7 @@ mutation-changed: PASS: 25/25 killed, 0 unkilled
   clinical_analytics.storage.datastore.x_open_store_connection: 25 mutants: 25 killed
 ```
 
-That took 37 seconds with mutants already generated. On a fresh checkout it took 7 minutes 16 seconds, 127 of them generating mutants for 147 files and most of the rest running the suite once to map which tests call which function. Later runs reuse both.
+That took 37 seconds with mutants already generated. On a fresh checkout it took 7 minutes 16 seconds: 127 seconds to generate mutants for 147 files, and most of the rest to run the suite once and map which tests call which function. Later runs reuse both.
 
 The first attempt on that fresh checkout failed before a single mutant ran, because a model file a few tests need wasn't on the machine yet. The gate called that a failure:
 
@@ -50,7 +52,7 @@ That's deliberate. Only killed, timeout, suspicious and caught-by-type-check cou
 
 ## Done means the changed code's mutants are dead
 
-`make done-check` is md_data_explorer's definition of done before review. It runs `check-fast`, `test-fast`, `mutation-changed` and `pr-size` in that order, keeps going after a failure so the summary is complete, and prints a block for the pull request. Here is the block from the December 22 run on #174, which took 8 minutes 14 seconds on a fresh checkout. Most of the 1,001 added lines it counts are the sprawl checker and the baseline files it compares against, and #174 added no skip marks, so the 26 skips are ones the suite already had:
+`make done-check` is md_data_explorer's definition of done before review. It runs `check-fast`, `test-fast`, `mutation-changed` and `pr-size` in that order, keeps going after a failure so the summary is complete, and prints a block for the pull request. Here is the block from the December 22 run on #174, which took 8 minutes 14 seconds on a fresh checkout:
 
 ```text
 ### make done-check
@@ -65,7 +67,11 @@ Commit `4626dc7` against `4626dc7^`. Overall: **PASS**
 | `make pr-size` | PASS | pr-size: 1001 added non-test lines (warn above 1500, fail above 3000) |
 ```
 
-The agent that builds a change runs it and pastes that block into the pull request. The rule for what has to be dealt with before review is specific: any surviving mutant in comparison, threshold, missing-code, total-row, hold or unit logic is killed by a test. Those are the places a medical-data tool can't afford to be wrong. A flipped threshold shows a small group of patients it should hide, a total row read as one more group counts everyone twice, and a unit read off the wrong word changes what a number means. The same mutation pass that caught the century rule also turned up a units bug: a column named `dose_per_kg` was read as a column in kilograms, and the fix now refuses a unit that follows "per" with nothing before it.
+Most of the 1,001 added lines are the sprawl checker and its baseline files, and the 26 skips were already in the suite.
+
+The agent that builds a change runs it and pastes that block into the pull request.
+
+The gate fails on any survivor, and the project's written rule names the logic where one has to be killed by a test or shown to be equivalent: comparisons, thresholds, missing-value codes, total rows, units, and holds, where the app waits for the user to answer a question about the file before it gives a number. Those are the places a medical-data tool can't afford to be wrong. A flipped threshold lets a small patient count out in an exported file that should have masked it, a total row read as one more group counts everyone twice, and a unit read off the wrong word changes what a number means. The same mutation pass that caught the century rule also turned up a units bug: a column named `dose_per_kg` was read as a column in kilograms, and the fix now refuses a unit that follows "per" with no other unit before it.
 
 Some mutants can't be killed because they don't change behavior. Those get `# pragma: no mutate` on the line and the reason beside it, so a reviewer can argue with the reason. This is the one in `date_expr`, two lines above mutant 54:
 
@@ -76,15 +82,15 @@ in_2000s = year >= 2000  # pragma: no mutate
 
 This is a local gate. CI in md_data_explorer doesn't run mutation tests; the pre-push hook runs `check-fast` and `test-fast`, and `mutation-changed` runs when the builder runs `done-check`. What makes it stick is that the summary goes in the pull request, where a missing or failing row is the first thing a reviewer sees.
 
-## The full sweep opens issues instead of blocking
+## After the merge, survivors become issues
 
-[health-data-registry](https://github.com/jtouley/health-data-registry), my open-source MCP server for public health data, puts mutation testing on the other side of the merge. Its mutation workflow is an optional run started by hand on main, and nothing waits for it: no pull request, release or deploy. Each run mutates every function changed on main since the last green run, in shards that share one mutmut stats pass over every test, and applies a 70% floor to the total. It fails closed: a shard that left mutants unchecked or wrote no report turns the run red, and a red run never moves the base, so the next run covers the same range again. Survivors open or update one issue per pull request or commit they came from.
+[health-data-registry](https://github.com/jtouley/health-data-registry), my open-source MCP server for public health data, puts mutation testing on the other side of the merge. Its mutation workflow is an optional run started by hand on main, and nothing waits for it: no pull request, release or deploy. Each run mutates every function changed on main since the last green run, in shards that share one run of the suite to map which tests call which function, and applies a 70% floor to the total. It fails closed: a shard that left mutants unchecked or wrote no report turns the run red, and a red run never moves the base, so the next run covers the same range again. Survivors open or update one issue per pull request or commit they came from.
 
 The two setups answer different questions. md_data_explorer's gate asks whether this branch's tests would notice this branch's bugs, while the change is still small enough to fix in the same pull request. The registry's sweep asks what slipped through across everything merged since the last clean run, and turns the answer into a list of issues tied to where each survivor came from.
 
 ## The review gate holds an agent to it too
 
-[harness-benchmark](https://github.com/jtouley/harness-benchmark), the repo behind last week's stop gate, compares seven ways to run Claude Code on a coding task, Cadence, the workflow harness I wrote, among them. In one run on October 21, Cadence on Sonnet built a recurring-expenses feature for a small budget CLI. Its test review scores the tests from 1 to 10 on six dimensions, mutation resilience among them, against a floor of 7, and fails on a score below it. The reviewing agent wrote 13 mutants by hand, among them "day 28 never accepted" and "// 100 in list and totals," and 8 survived. Mutation resilience scored 4.
+[harness-benchmark](https://github.com/jtouley/harness-benchmark) compares seven ways to run Claude Code on a coding task, one of them Cadence, the workflow harness I wrote. In one run on October 21, Cadence on Sonnet built a recurring-expenses feature for a small budget CLI. Its test review scores the tests from 1 to 10 on six dimensions, mutation resilience among them, against a floor of 7, and fails on a score below it. The reviewing agent wrote 13 mutants by hand, among them "day 28 never accepted" and "// 100 in list and totals," and 8 survived. Mutation resilience scored 4.
 
 The orchestrator had two review-and-fix rounds to bring that up. When they ran out, it stopped and wrote down why.
 
@@ -94,8 +100,6 @@ The "4/7" is a score of 4 against a floor of 7, not four of seven mutants, and i
 
 ## Where it falls short
 
-The first run on a fresh checkout costs minutes, and a pull request that touches many functions costs more than one that touches one; the runs here checked between 1.2 and 1.7 mutants a second on four workers.
+The first run on a fresh checkout costs minutes, and a pull request that touches many functions costs more than one that touches one.
 
-Equivalent mutants take judgment, and `# pragma: no mutate` is an escape hatch an agent could reach for too easily, which is why the reason has to be written on the line. A lot of what mutmut generates is noise on its own: two of the thirteen survivors in the demo only changed the string `"pivot"` in a comparison to `"XXpivotXX"` or `"PIVOT"`. They died with the same test as the rest, because all thirteen only mattered inside the one branch no test reached, and a cluster like that usually points at one missing test rather than thirteen.
-
-The gate in md_data_explorer depends on the builder running `done-check`, and the harness result is a single run.
+Equivalent mutants take judgment, and `# pragma: no mutate` is an escape hatch an agent could reach for too easily, which is why the reason has to be written on the line. A lot of what mutmut generates is noise on its own: two of the thirteen survivors in the demo only changed the string `"pivot"` in a comparison to `"XXpivotXX"` or `"PIVOT"`. They died with the same test as the rest, because all thirteen only mattered to the one rule no test depended on, and a cluster like that usually points at one missing test rather than thirteen.
