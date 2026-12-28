@@ -40,7 +40,7 @@ handwritten: allow
 
 It went in with the move, since a project with that much handwritten SQL can't pass a check that refuses it. That's a reasonable way to get through a migration. It's also a pass with no expiration date.
 
-I hadn't asked for it. I'd assumed we were building everything from configuration, because that's the design I'd described the whole way through the spec and the build. But I guess I was never explicit that I wanted as much of it in config as could exist. Prompting is funny like that, because even when I argued for the custom DSL we're now building, a small language for describing tables so nobody has to write the SQL, the agent argued vehemently that it wasn't needed.
+I hadn't asked for it. I'd assumed we were building everything from configuration, because that's the design I'd described the whole way through the spec and the build. But I guess I was never explicit that I wanted as much of it in config as could exist. Prompting is funny like that, because even when I argued for the custom DSL we're now building, a small language for describing tables so nobody has to write the SQL, the agent argued vehemently that it wasn't needed. On December 26 its plan for finishing sooner was to "stop growing the language" and leave whatever didn't fit in handwritten SQL, with a reason attached. No test settled that one. I asked whether finishing the language first would get us there quicker, and it told me that was "what I should have done."
 
 Taking the pass away would only do part of the job. I tried it in a scratch copy, and with `refuse` the check stopped 30 of the 51 models. The other 21 got through, two of December 25's four among them, because each has a contract describing the finished table. covenant accepts that even when the SQL underneath was written by hand.
 
@@ -111,7 +111,7 @@ All three tables build in under three seconds, so saving time here isn't worth t
 
 ## Ask what would make it config
 
-Back to the 146. I asked how the AI had been deciding what to write by hand, and its answer was the most useful thing it said all night: "covenant's current limits decided what counted as config." If the generator could already write a model, the model was configuration. If it couldn't, the model was a business rule, and business rules get written by hand. By that logic the generator never needs to learn anything.
+Back to the 146. The AI and I clearly had different ideas of which handwritten SQL a contract could have generated, so I asked it for a definition. Its answer was the most useful thing it said all night: "covenant's current limits decided what counted as config." If the generator could already write a model, the model was configuration. If it couldn't, the model was a business rule, and business rules get written by hand. By that logic the generator never needs to learn anything.
 
 [The test we ended up with](https://github.com/jtouley/covenant/blob/2587291652132d3d2e86d689fa512a1aad1b3d8d/docs/sql.md) ignores the tool. A table is configuration if you can say what it is without saying how to compute it: what one row stands for, which tables it comes from, which rows stay, and whether each column is taken as is, renamed, mapped, counted or summed. Handwriting is for what's left, a real algorithm, and the file has to be listed with a reason:
 
