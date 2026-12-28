@@ -10,7 +10,7 @@ On December 28, one of my AI agents proposed replacing 1,642 lines of code that 
 
 It could refuse because I'd told it the move doesn't start without its approval. When the no came back, with eight conditions attached, I told the two of them to work it out in writing until it was a yes.
 
-I think agents are the new teams, and the part that falls away is most of the personality matching. With people, somebody has to work out who can take a hard no from whom before the useful arguing starts. Two agents can open with it. What you have to supply is the force, and mine was a rule: one agent makes the case, and the other has to either disprove it or make it better before anything moves.
+I think agents are the new teams, and the part that falls away is most of the personality matching. With people, somebody has to work out who can take a hard no from whom before the useful arguing starts. Two agents can open with it. What you have to supply is the force, and mine was a required signature: nothing moves until the second agent approves, so it has to either disprove the plan or make it better.
 
 ## I had built the same thing twice
 
