@@ -11,7 +11,7 @@ A spreadsheet that says `03/04/69` could mean 1969 or 2069, and the libraries th
 
 On the Polars side they would have passed without the rule, too. Polars' own pivot for two-digit years, the point where it switches centuries, happens to match the stated default, so no test with a two-digit year ever depended on the new Polars code. Coverage had no way to see that, because the lines ran.
 
-Mutation testing could. It makes one small change to the code at a time and reruns the tests. Each changed version is a mutant, killed if a test fails and a survivor if none does. The mutation pass on that branch found the gap, and the commit that closed it is titled "kill the century mutants." It added a test with years written in full, so that only the century rule could move them, and all 159 mutants of the three functions involved were killed.
+Mutation testing does see it, because it makes one small change to the code at a time and reruns the tests. Each changed version is a mutant, killed if a test fails and a survivor if none does. The mutation pass on that change found the gap, and the commit that closed it is titled "kill the century mutants." It added a test with years written in full, so that only the century rule could move them, and all 159 mutants of the three functions involved were killed.
 
 Here is that gap rebuilt on a scratch branch for this post, on December 22: I dropped the one test case that covers the stated default and ran mutmut, a mutation testing tool for Python, on that function, `date_expr`, again.
 
@@ -19,7 +19,7 @@ Here is that gap rebuilt on a scratch branch for this post, on December 22: I dr
 
 Mutant 54 turns `>=` into `>`, so 2070 stays in the 2000s instead of moving back to the 1900s. With that one case gone, nothing in a suite of more than 7,000 tests notices. Twelve more mutants survive with it, all in or feeding that condition, including one that sets the pivot to `None`. Put the case back and the test fails against the mutant on the seventh date. The test writes June 15, 2070 in full, so Polars' own pivot plays no part, and the rule should turn it into 1970.
 
-Coverage reports which lines a test executed. Mutation testing reports whether any test would notice if those lines were wrong. A coding agent asked to make a change pass will produce tests that pass, and a test that passes against a wrong line still reports that line as tested. So in md_data_explorer, before anyone reviews a branch, the builder runs a local check that the suite kills the mutants of whatever the branch changed. The Rust ports in [The Rewrite You Don't Ship]({{ site.baseurl }}{% post_url 2027-01-19-the-rewrite-you-dont-ship %}) turned up bugs the original suites had passed, by asking questions no test asked. This checks the tests a suite already has.
+Coverage reports which lines a test executed. Mutation testing reports whether any test would notice if those lines were wrong. A coding agent asked to make a change pass will produce tests that pass, and a test that passes against a wrong line still reports that line as tested. So in md_data_explorer, before anyone reviews a branch, the builder runs a local check that the suite kills the mutants of whatever the branch changed. The Rust ports in [The Rewrite You Don't Ship]({{ site.baseurl }}{% post_url 2027-01-19-the-rewrite-you-dont-ship %}) turned up bugs the original suites had passed, by asking questions no test asked, while mutation testing checks the tests a suite already has.
 
 *This is the second of three posts on gates for coding agents. [Rules in the Prompt Are Suggestions. Hooks Are Rules.]({{ site.baseurl }}{% post_url 2027-01-14-hooks-are-rules %}) (Thursday, January 14) gated what the agent does; this one tests its tests, and "Ratchets: Quality Budgets That Only Move One Way" (Thursday, January 28) keeps the bar from dropping.*
 
@@ -67,9 +67,7 @@ Commit `4626dc7` against `4626dc7^`. Overall: **PASS**
 | `make pr-size` | PASS | pr-size: 1001 added non-test lines (warn above 1500, fail above 3000) |
 ```
 
-Most of the 1,001 added lines are the sprawl checker and its baseline files, and the 26 skips were already in the suite.
-
-The agent that builds a change runs it and pastes that block into the pull request.
+Most of the 1,001 added lines are the sprawl checker and its baseline files, and the 26 skips were already in the suite. The agent that builds a change runs `make done-check` and pastes that block into the pull request.
 
 The gate fails on any survivor, and the project's written rule names the logic where one has to be killed by a test or shown to be equivalent: comparisons, thresholds, missing-value codes, total rows, units, and holds, where the app waits for the user to answer a question about the file before it gives a number. Those are the places a medical-data tool can't afford to be wrong. A flipped threshold lets a small patient count out in an exported file that should have masked it, a total row read as one more group counts everyone twice, and a unit read off the wrong word changes what a number means. The same mutation pass that caught the century rule also turned up a units bug: a column named `dose_per_kg` was read as a column in kilograms, and the fix now refuses a unit that follows "per" with no other unit before it.
 

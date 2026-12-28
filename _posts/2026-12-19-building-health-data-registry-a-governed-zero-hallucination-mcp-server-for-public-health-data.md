@@ -74,7 +74,7 @@ Running a data platform with 60+ public sources as a solo maintainer means you c
 
 * **The Trusted Gate (`ratchet.py`):** A GitHub Actions workflow that runs main's copy of the ratchet script against every PR. It flags any change that lowers the 85% test coverage floor, adds an unapproved `noqa` or `type: ignore`, or touches the sealed evaluation sets.
 * **Fuzzing & Property Tests:** ClusterFuzzLite harnesses fuzz the SQL guard (`fuzz_sql_guard.py`), CSV/JSON adapters, and sitemap parsers, alongside Hypothesis property tests and dbt unit tests verifying that totals and rates are never summed.
-* **Go-Live Evals, by Hand:** Human review of every dataset contract doesn't scale, so I also built an evaluation to start by hand, with three new question sets for each contract: a Claude Sonnet writer generates fresh clinical questions from a metadata context pack, a Sonnet answerer queries the real MCP server, an Opus judge grades the responses against a fixed rubric, and a deterministic Python script (`eval/score.py`) computes the final score. It's optional, and no dataset waits on it to go live.
+* **Go-Live Evals, by Hand:** Human review of every dataset contract doesn't scale, so I also built an evaluation that I start by hand, with three new question sets for each contract: a Claude Sonnet writer generates fresh clinical questions from a metadata context pack, a Sonnet answerer queries the real MCP server, an Opus judge grades the responses against a fixed rubric, and a deterministic Python script (`eval/score.py`) computes the final score. It's optional, and no dataset waits on it to go live.
 
 ## Try It Out
 

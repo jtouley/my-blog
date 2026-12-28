@@ -108,5 +108,3 @@ A broken bash hook fails open, and the agent reports a clean edit with no mentio
 cadence-orchestrator's guard fails open on purpose, so a bug can't lock up a session. Malformed hook input or a crash lets the call through. So does a missing `python3` or a missing shim: the launcher checks for both first, and if either is gone it prints `tpm guard: python3 or the shim is missing; allowing` and exits 0. Without that check, a missing shim would deny every tool call in the repo. A missing `python3` would do the same on Copilot, which denies on any non-zero exit. The stop gate fails open too: a hook killed by its 900-second timeout doesn't block, so its contracts have to finish well inside that budget.
 
 The task-file check inside the guard goes the other way and denies a write it can't validate, and Cadence's handoff denies a peer call when the session file exists but can't be read. Each of those is a choice written into the hook, where I can read it and test it.
-
-One of the versions that let the edit through differed from the working hook by a single missing letter in `settings.json`.
