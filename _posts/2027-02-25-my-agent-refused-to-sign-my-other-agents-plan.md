@@ -24,14 +24,14 @@ Both agents are Claude Code sessions, and [one session can message another](http
 
 The verdict was "direction agreed, not signed off to start." The best of the eight conditions is about content-engine's database, which writes new rows into a second file sitting next to the main one and folds them in later. covenant recognizes a build by a fingerprint of the files that went into it, so files that haven't changed count as the same data.
 
-content-engine's agent tested whether the main file gives any sign that a row has arrived. I ran the same test on a made-up database, adding one row in between (output trimmed):
+content-engine's agent tested whether the main file gives any sign that a row has arrived. I ran the same test on a made-up database. This is the main file's fingerprint, with the rows I could read, before and after adding one:
 
 ```text
-before  sha256 adeea4bad4ec  8192 bytes  rows readable: 1
-after   sha256 adeea4bad4ec  8192 bytes  rows readable: 2
+before  adeea4bad4ec  rows: 1
+after   adeea4bad4ec  rows: 2
 ```
 
-The new row is there to be read, and the main file has the same fingerprint and size as before, down to the same modified time. A warehouse built straight from it could take in new data and report that nothing had changed. So the build has to read a proper copy of the database, and that's now a condition of the move. I think it turned up because the agent that knows the database had to go looking for a reason to say no.
+The new row is there to be read, and the main file has the same fingerprint, size and modified time as before. A warehouse built straight from it could take in new data and report that nothing had changed. So the build has to read a proper copy of the database, and that's now a condition of the move. I think it turned up because the agent that knows the database had to go looking for a reason to say no.
 
 ## Neither one had to be handled
 
