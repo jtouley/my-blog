@@ -44,7 +44,7 @@ I hadn't asked for it. I'd assumed we were building everything from configuratio
 
 Prompting is funny like that, because even when I argued for the custom DSL we're now building, a small language for describing tables so nobody has to write the SQL, the agent argued vehemently that it wasn't needed. On December 26 its plan for finishing sooner was to "stop growing the language" and leave whatever didn't fit in handwritten SQL, with a reason attached. No test settled that one. I asked whether finishing the language first would get us there quicker, and it told me that was "what I should have done."
 
-Taking the pass away would only do part of the job. I tried it in a scratch copy, and with `refuse` the check stopped 30 of the 51 models. The other 21 got through, two of December 25's four among them, because each has a contract describing the finished table. covenant accepts that even when the SQL underneath was written by hand.
+Changing wine's `allow` to `refuse` would only do part of the job. I tried it in a scratch copy, and the check stopped 30 of the 51 models. The other 21 got through, two of December 25's four among them, because each has a contract describing the finished table. covenant accepts that even when the SQL underneath was written by hand.
 
 The word I'd search for in your own repository is whatever yours uses for `allow`: an ignore list, a skipped check, a baseline file. An AI reads those as permission, which is what they are.
 
