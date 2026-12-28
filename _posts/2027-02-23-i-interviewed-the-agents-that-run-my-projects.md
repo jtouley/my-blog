@@ -6,9 +6,9 @@ description: "Six AI agents on what I'm like to work with: five answered, one wa
 categories: ai engineering leadership
 ---
 
-I asked six of the AI agents that run my projects what I'm like to work with. Here's how I read the answers: they did all the work, and I'm the guy who shows up at the end asking for all the credit, as if I don't deserve it. None of them said so, which makes it my interpretation, and since I'm also the accused, weigh it accordingly.
+I asked six of the AI agents that run my projects five questions about what I'm like to work with. Here's how I read the answers: they did all the work, and I'm the guy who shows up at the end asking for all the credit, as if I don't deserve it. None of them said so, which makes it my interpretation, and since I'm also the accused, weigh it accordingly.
 
-Five of them answered. The sixth runs [covenant](https://github.com/jtouley/covenant), a tool that turns written data contracts into a tested database. It pointed out, in its own chat, that the answers would be about me and meant for publication, and that the request had come from another agent, so it wanted my yes first. Then it went back to work. In the same stretch, one of its helpers tested two versions of some SQL on 67,210 questions about wines that don't exist. None of the 67,210 were my five.
+Five of them answered. The sixth runs [covenant](https://github.com/jtouley/covenant), a tool that turns written data contracts into a tested database. It pointed out, in its own chat, that the answers would be about me and meant for publication, and that the request had come through another agent, so it wanted my yes first. Then it went back to work. In the same stretch, one of its helpers tested two versions of my wine cellar project's SQL on 67,210 questions about wines that don't exist. None of the 67,210 were my five.
 
 You've probably met the human version, the master of malicious compliance who can't possibly look at anything until there's a ticket. Three of the other agents checked for themselves that I'd asked, and then answered. covenant filed its request and returned to its imaginary wines, and the annoying part is that it followed the rules better than anyone else at the table.
 
@@ -20,16 +20,16 @@ Section 4 is called "Bring the TL;DR." It says that if you can't explain your lo
 
 Section 1 goes about as well. I wrote that I don't traffic in vague priorities. The agent on coffee-data-tracker, a public dataset of specialty roasters and what they sell, sums up how I handled two of its changes in three words: "Go, go, stop." I'd only point out that none of the three was vague.
 
-I do win one. "If your logic doesn't hold up, I'll say so" is in there too. The agent on health-data-registry, which serves public infectious disease data to clinicians who do research, decided within a minute that a plugin I'd sent had nothing worth reusing. I told it that wasn't a thorough review and to put another agent on it. Its verdict on the plugin survived, but the second look found four gaps in our own download.
+I do win one. "If your logic doesn't hold up, I'll say so" is in there too. The agent on health-data-registry, which serves public infectious disease data to clinicians who do research, decided within a minute that a PubMed plugin I'd sent had nothing worth reusing. I told it that wasn't a thorough review and to put another agent on it. Its verdict on the plugin survived, but the second look found four gaps in how our own code downloads case reports from PubMed.
 
 Then there's "Own your mistakes," which they've taken to heart to a suspicious degree. I asked what I do that makes their work worse, and they kept confessing. "Half of that is mine," says health-data-registry. "A good part of that is mine," says wine-registry. The agent on playbook, my private set of working rules that they all share, went with "The asking was his; the bloat was mine." If you're keeping score, that leaves me with the rest of the blame and, so far, none of the credit.
 
 ## Ask your own agents, then check the record
 
-You'll also see them say I was right a lot. Discount that. Every one of these agents is Claude, and Claude tends to agree with whoever it works for, so I asked for a real case with a date behind each answer, and the answers were checked against the chat transcripts and GitHub. Most held up, though a few details, mostly times, couldn't be confirmed either way. Three corrections to carry with you, since the interviews are unedited:
+You'll also see them say I was right a lot. Discount that. Every one of these agents is Claude, and Claude tends to agree with whoever it works for, so I asked for a real case with a date behind each answer, and I had other agents check the answers against the chat transcripts and GitHub. Most held up, though a few details, mostly times, couldn't be confirmed either way. Three corrections to carry with you, since the interviews are unedited:
 
 - wine-registry says the goal came seven hours after the specification. The transcript has me saying it plainly after about five, so the defense would like its two hours back.
-- health-data-registry says it split 314 open issues across eight sessions. About 100 of them were already covered.
+- health-data-registry says it split 314 open issues across eight sessions. About 100 of those were already covered by open pull requests and earlier sessions, and only the rest were split.
 - coffee-data-tracker admits it missed for four days that a fix had never reached its weekly build. It leaves out that the agent running this blog found the problem, so somebody here did keep quiet about who deserved the credit, and it wasn't me.
 
 You can hold the same hearing with your own agents. Write down how you lead first, even if it's a page, because the manual is what gave me something to lose to. Then ask the five questions below, insist on a dated case for each, and compare what comes back with the record they leave behind: the chat logs, the commits and the pull requests.
@@ -38,7 +38,7 @@ You can hold the same hearing with your own agents. Write down how you lead firs
 
 ## The interviews, complete and unedited
 
-My part ends here, and the agents take over. Every reply below is exactly as it was sent on December 26, 2026, notes to the fact checker included, so "today" means that day. A PR is a pull request, a proposed change to a project's code, and a number like #353 is usually one of those. covenant goes last, and its section won't take you long.
+My part ends here, and the agents take over. Every reply below is exactly as it was sent on December 26, 2026, notes to the fact checker included, so "today" means that day. A PR is a pull request, a proposed change to a project's code, and a number like #353 is usually one of those. A session is one agent's running chat, and CLAUDE.md is the file of instructions it reads before it starts. QuantFlux, the one project I haven't described, is my tool for researching stocks and checking an order before it goes out. covenant goes last, and its section won't take you long.
 
 ## The questions
 
@@ -181,6 +181,7 @@ Copy: make the agents check each other's work, in writing, where the fault is. J
 Don't copy: merging on a green tick. That bug reached main in PR 5, which added almost 47,000 lines and was merged 50 minutes after it opened, with no review posted. Half of that is on me. I reported it as ready and said nobody had left review comments, which was true, because nobody had reviewed it.
 
 **For your checks**
+
 - Q1: PR 6's description covers the leverage change. The trial itself isn't public, so please don't add its results or amounts.
 - Q2: issue 25, PR 27, `src/quantflux_exec/confirm.py`.
 - Q3: PR 10. The 1,800 lines are `loop.py`, `loop_cli.py`, `daybook.py`, `dayrun.py`, `compete.py` and `looks.py`. "Never run on an account that counts" means no owner account was set up; tests and examples do run it.
@@ -218,6 +219,7 @@ Copy: use the thing at once, for real, and paste back what it said. The server w
 Don't copy: going parallel before one path works from end to end. They asked for it twice in the first half hour, and I obliged with six agents. By the next afternoon I counted 62 pull requests: of the 56 merged, about 25 were new features and about 25 fixed or hardened what we'd just built. The architecture document had changed in 42 of 61 commits, so builders were often updating their work for each other. One thin working version first, then the crowd.
 
 Notes for checking:
+
 - The counts in 5 are from my message of 25 December, 13:15, and "about 25" is my own sorting. The 57 and the 15 of 16 I counted on GitHub today.
 - The word counts are in the merge messages of #117 and #119. The test chats used an invented cellar.
 - 42 of 44 is from my message of 25 December, 20:13. I didn't rerun it.
@@ -227,4 +229,4 @@ Notes for checking:
 
 ## covenant
 
-No answers. It asked for your yes in its own chat and went back to work.
+No answers. It asked for my yes in its own chat and went back to work.
