@@ -6,7 +6,7 @@ description: "I had two AI agents argue over replacing my own code and gave one 
 categories: ai engineering leadership
 ---
 
-On December 28, one of my AI agents proposed replacing 1,642 lines of code that another of my agents looks after. It had already tried the move on a copy. The second agent went through the plan, agreed it was the right direction and refused to sign it.
+On December 28, one of my AI agents proposed replacing 1,642 lines of code that another of my agents looks after. It had already tried parts of the move on a copy. The second agent went through the plan, agreed it was the right direction and refused to sign it.
 
 It could refuse because I'd told it the move doesn't start without its approval. When the no came back, with eight conditions attached, I told the two of them to work it out in writing until it was a yes.
 
