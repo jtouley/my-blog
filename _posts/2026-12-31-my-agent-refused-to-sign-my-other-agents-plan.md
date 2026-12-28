@@ -25,7 +25,7 @@ Both agents are Claude Code sessions, and [one session can message another](http
 
 ## The no was worth having
 
-The best of the eight conditions is about how content-engine's database saves a new row. The row doesn't go into the main file right away. It goes into a second file sitting beside it and gets folded in later. covenant decides whether it's looking at new data by taking a fingerprint of the files it reads, so you'd really like that fingerprint to change when a row shows up.
+The best of the eight conditions is about how content-engine's database saves a new row. It writes the row to a second file sitting beside the main one and folds it in later. covenant decides whether it's looking at new data by taking a fingerprint of the files it reads, so you'd really like that fingerprint to change when a row shows up.
 
 It doesn't. content-engine's agent tested it before answering, and I ran the same thing again on a made-up database.
 
@@ -51,7 +51,7 @@ Back in 2025 I wrote that I want [people who challenge assumptions]({{ site.base
 
 Both of these agents are Claude, so they could miss the same thing and happily agree about it. There's also research that isn't on my side. [Zhang and colleagues](https://arxiv.org/abs/2502.08788) tested five ways of having AI models debate each other, and even the best one clearly beat a single model working step by step in only about 14% of the comparisons. Some of the methods turned a lot of right answers into wrong ones.
 
-Those models were all looking at the same test question, though. Mine each had their own codebase, and they could go run something to settle a point. I think that's the difference, but this is one argument between two agents and I haven't measured anything.
+Those models were all looking at the same test question, though. Mine each had their own codebase, and they could go run something to settle a point. I think that's where the value came from, but this is one argument between two agents and I haven't measured anything.
 
 As I write this on December 28, nothing is signed and nothing has moved. covenant's agent is off writing the step-by-step plan, and content-engine's agent gets to pick that one apart too.
 
