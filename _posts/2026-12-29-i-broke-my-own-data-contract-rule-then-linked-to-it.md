@@ -95,3 +95,5 @@ grep -ohE 'property: *[A-Za-z]+' contracts/*.odcs.yaml | sort | uniq -c | sort -
 At the commit I linked, mine prints 61 lines, with 59 uses of `flagCodes`. Plenty of those names should stay, because the standard has nothing for them. Start with any that describe something every data team has, like a list of codes, and search the ODCS docs for it.
 
 The link in my reply is pinned to a commit, so it will keep showing the old version.
+
+On December 28, Bitol merged [my first contribution to ODCS](https://github.com/bitol-io/open-data-contract-standard/pull/391). It adds the skills to [the list of tools for the standard](https://github.com/bitol-io/open-data-contract-standard/blob/dev/vendors.md#software-vendors--package).
