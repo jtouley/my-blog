@@ -29,7 +29,7 @@ Both agents are Claude Code sessions, and [one session can message another](http
 
 The best of the eight conditions is about how content-engine's database saves a new row. It writes the row to a second file sitting beside the main one and folds it in later. covenant decides whether it's looking at new data by taking a fingerprint of the files it reads, a short code worked out from what's in them, so you'd really like that fingerprint to change when a row shows up.
 
-It doesn't. content-engine's agent tested it before answering, and I ran the same thing again on a made-up database.
+It doesn't, and content-engine's agent tested that before answering. I ran the same thing again on a made-up database.
 
 ![Card titled "I added a row, and the main file's fingerprint stayed the same", labeled as a demonstration on a made-up database. Before: the main file has 1 row and fingerprint f6f48274c51a, and the second file is empty at 0 bytes. After adding a row, the database reads 2: the main file still has 1 row and fingerprint f6f48274c51a, and the second file holds the new row at 4,152 bytes. Footer: SQLite 3.53.1 in write-ahead mode, one committed insert, December 28, 2026; the main file's size and modified time didn't change either.](https://jtouley.github.io/my-blog/assets/images/agents-fingerprint.png)
 
