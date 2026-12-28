@@ -9,9 +9,9 @@ image: https://jtouley.github.io/my-blog/assets/images/sql-factory-old-row.png
 
 "Partly," said the AI. "The plumbing is generated and the business rules are handwritten."
 
-I had asked it whether the SQL in my data projects was driven by configuration, which was the whole idea. I set those projects up so that each table gets a contract, a file that says what the columns mean and what has to be true of them, and [a generator writes the SQL from that]({{ site.baseurl }}{% post_url 2027-01-12-contracts-that-write-the-pipeline %}). A rule goes in one place. When it changes, you change the contract and the queries that depend on it get rewritten for you.
+Late on December 25, 2026, I had asked it whether the SQL in my data projects was driven by configuration, which was the whole idea. I set those projects up so that each table gets a contract, a file that says what the columns mean and what has to be true of them, and [a generator writes the SQL from that]({{ site.baseurl }}{% post_url 2027-01-12-contracts-that-write-the-pipeline %}). A rule goes in one place. When it changes, you change the contract and the queries that depend on it get rewritten for you.
 
-I build all of this with Claude, so the AI knew about the factory. It had worked on the factory. "Partly" turned out to cover 146 tables' worth of handwritten SQL and some settings of mine that took the AI's side. Earlier the same night it had also argued against building tables incrementally, and that didn't survive a test. If you have an AI working in a repository with rules, you probably have a version of this too, and it takes about a minute to look.
+I build all of this with Claude, so the AI knew about the factory. It had worked on the factory. "Partly" turned out to cover 146 tables' worth of handwritten SQL and some settings of mine that took the AI's side. Earlier that night it had also argued against building tables incrementally, without trying it, and it took that back once I asked for a test. If you have an AI working in a repository with rules, you probably have a version of this too, and it takes about a minute to look.
 
 ## Count the files the generator didn't write
 
@@ -24,7 +24,7 @@ My generators put a "do not edit" line at the top of every file they write. So t
 | [health-data-registry](https://github.com/jtouley/health-data-registry) | 15 | 653 |
 | [QuantFlux](https://github.com/jtouley/QuantFlux) | 0 | 55 |
 
-That's 146 of 879, or about 6,300 lines once you leave out blanks and comments. All 879 files first arrived in a commit that credits Claude as a co-author. The credit doesn't say who typed which line, but nobody can claim the AI wasn't in the room.
+That's 146 of 879 on December 26, or about 6,300 lines once you leave out blanks and comments. All 879 files first arrived in a commit that credits Claude as a co-author. The credit doesn't say who typed which line, but nobody can claim the AI wasn't in the room.
 
 It does have an alibi for coffee. All 80 of those models are older than the coffee project's generator, which showed up on December 10 and only writes the first layers of tables. The wine project has no such excuse. Its generator was there first, and all 51 came later.
 
@@ -32,7 +32,7 @@ Then on December 25 I moved wine onto [covenant](https://github.com/jtouley/cove
 
 ## My own settings let it through
 
-Before blaming the AI for all of it, I should show you the lock on the door. covenant has a setting for handwritten SQL, and [the default is `refuse`](https://github.com/jtouley/covenant/blob/d4897b5043159465d10fc558c8db0dd3312754fe/src/covenant/project.py#L243). QuantFlux keeps the default and has zero handwritten models. Here's [the line in wine's configuration](https://github.com/jtouley/wine-registry/blob/ea5851ad180e817bf0832cf7ddcbbb3ef808501e/covenant.yaml#L15):
+Before blaming the AI for all of it, I should show you the door I left open. covenant has a setting for handwritten SQL, and [the default is `refuse`](https://github.com/jtouley/covenant/blob/d4897b5043159465d10fc558c8db0dd3312754fe/src/covenant/project.py#L243). QuantFlux keeps the default and has zero handwritten models. Here's [the line in wine's configuration](https://github.com/jtouley/wine-registry/blob/ea5851ad180e817bf0832cf7ddcbbb3ef808501e/covenant.yaml#L15):
 
 ```yaml
 handwritten: allow
@@ -40,13 +40,15 @@ handwritten: allow
 
 It went in with the move, since a project with that much handwritten SQL can't pass a check that refuses it. That's a reasonable way to get through a migration. It's also a pass with no expiration date.
 
+I hadn't asked for it. I'd assumed we were building everything from configuration, because that's the design I'd described the whole way through the spec and the build. But I guess I was never explicit that I wanted as much of it in config as could exist, and nothing in the project said so either.
+
 Taking the pass away would only do part of the job. I tried it in a scratch copy, and with `refuse` the check stopped 30 of the 51 models. The other 21 got through, two of December 25's four among them, because each has a contract describing the finished table. covenant accepts that even when the SQL underneath was written by hand.
 
 The word I'd search for in your own repository is whatever yours uses for `allow`: an ignore list, a skipped check, a baseline file. An AI reads those as permission, which is what they are.
 
 ## "Written once" was written three times
 
-Handwriting is a perfectly good way to produce SQL. What goes wrong is the second copy. The coffee project has a file of shared rules whose opening comment says it holds the catalog's definitions, "written once". One of them says which coffees are in the current catalog: a store lists the coffee, and it isn't in the store's archive of old products. The website and the project's weekly health check add one more condition, to leave out wholesale. Here's the same idea in [the shared file](https://github.com/jtouley/coffee-data-tracker/blob/a1f43f1279800eb96a866638da31c4d4ef6e9ca3/dbt/macros/catalog_rules.sql), [the website](https://github.com/jtouley/coffee-data-tracker/blob/a1f43f1279800eb96a866638da31c4d4ef6e9ca3/src/coffeedata/site.py#L92) and [the health check](https://github.com/jtouley/coffee-data-tracker/blob/a1f43f1279800eb96a866638da31c4d4ef6e9ca3/src/coffeedata/prod_health.py#L164-L166):
+Writing SQL by hand is perfectly fine. What goes wrong is the second copy. The coffee project has a file of shared rules whose opening comment says it holds the catalog's definitions, "written once". One of them says which coffees are in the current catalog: a store lists the coffee, and it isn't in the store's archive of old products. The website and the project's weekly health check add one more condition, to leave out wholesale. Here's the same idea in [the shared file](https://github.com/jtouley/coffee-data-tracker/blob/a1f43f1279800eb96a866638da31c4d4ef6e9ca3/dbt/macros/catalog_rules.sql), [the website](https://github.com/jtouley/coffee-data-tracker/blob/a1f43f1279800eb96a866638da31c4d4ef6e9ca3/src/coffeedata/site.py#L92) and [the health check](https://github.com/jtouley/coffee-data-tracker/blob/a1f43f1279800eb96a866638da31c4d4ef6e9ca3/src/coffeedata/prod_health.py#L164-L166):
 
 ```sql
 -- shared file, "written once"
@@ -63,15 +65,15 @@ is_listed
 and not coalesce(is_wholesale, false)
 ```
 
-The third one lost the archive. Its own comment says it counts coffees the way the site does, and the site had the archive condition on the day that comment was written. No published number came from it, only the project's opinion of its own health. But each copy looks fine by itself, which is why reading one file at a time won't find this.
+The third one is missing the archive condition. (The `coalesce` makes no difference, since that column is never blank.) Its own comment says it counts coffees the way the site does, and the site had the condition on the day that comment was written. No published number came from it, only the project's opinion of its own health. But each copy looks fine by itself, which is why reading one file at a time won't find this.
 
 Generated SQL repeats itself as well. In the health project, 86 generated models each carry their own copy of the code that matches a place name to a place. That's a smaller problem, because the code that writes them lives in one place, but nobody would call it tidy.
 
 ## The other argument was one I could test
 
-The argument from earlier that night was about rebuilding. My projects throw every table away and build it again from the raw files on each run. The alternative is an incremental build, which keeps the last table and works out only the rows that changed. The AI had looked up how long past builds took, hadn't tried the alternative, and told me "incremental models would gain little now."
+The argument from earlier that night was about rebuilding, and there too the AI was defending what the project already did. My projects throw every table away and build it again from the raw files on each run. The alternative is an incremental build, which keeps the last table and works out only the rows that changed. The AI had looked up how long past builds took, hadn't tried the alternative, and told me "incremental models would gain little now."
 
-Once again it had paperwork. The coffee project's [conventions page](https://github.com/jtouley/coffee-data-tracker/blob/a1f43f1279800eb96a866638da31c4d4ef6e9ca3/docs/dbt/CONVENTION.md#9-materializations) rules out incremental models, because the result would depend on whatever the last run left behind. That page also arrived in a commit co-authored by Claude. covenant's released versions know two ways to build a table, [`view` and `table`](https://github.com/jtouley/covenant/blob/d4897b5043159465d10fc558c8db0dd3312754fe/src/covenant/project.py#L21), so the option wasn't even on the menu. The same page has a rule for code that makes a judgment call, "Heuristics are measured, not argued." The ban on incremental builds had only been argued.
+Once again it had paperwork. The coffee project's [conventions page](https://github.com/jtouley/coffee-data-tracker/blob/a1f43f1279800eb96a866638da31c4d4ef6e9ca3/docs/dbt/CONVENTION.md#9-materializations) rules out incremental models, because the result would depend on whatever the last run left behind. That page also arrived in a commit co-authored by Claude. covenant's released versions know two ways to build a model, [`view` and `table`](https://github.com/jtouley/covenant/blob/d4897b5043159465d10fc558c8db0dd3312754fe/src/covenant/project.py#L21), so the option wasn't even on the menu. The same page has a rule for code that makes a judgment call, "Heuristics are measured, not argued." The ban on incremental builds had only been argued.
 
 So I asked for a test on real data. About 14 minutes later I had the results, along with this: "My argument for full rebuilds was wrong."
 
@@ -101,11 +103,11 @@ Even so, one new week of emergency-visit data changed more than half of the rows
 
 ![Card titled "The usual shortcut loads the new week and keeps a flu number CDC has since changed". Real output for the United States, week ending December 17, 2022, flu's smoothed share of emergency visits. Full rebuild: 5.69. Newest rows only: 2.02. Compared on the key: 5.69. A solid bar says 363,384 of 702,460 old rows left wrong. Footer: run December 26, 2026, on DuckDB 2.0.1 with health-data-registry's generated SQL at commit e441c21; CDC data from the public dataset jtouley/health-data-registry, releases 2026-12-23 and 2026-12-24.](https://jtouley.github.io/my-blog/assets/images/sql-factory-old-row.png)
 
-dbt's own guide knows about this. It calls the full rebuild ["the easiest and most accurate option"](https://docs.getdbt.com/best-practices/materializations/4-incremental-models) and suggests also reloading the last few days to catch late arrivals. Here, reloading the last two years would still leave 183,223 rows wrong.
+dbt's own guide knows about this. It calls the full rebuild ["the easiest and most accurate option"](https://docs.getdbt.com/best-practices/materializations/4-incremental-models) and suggests also reloading the last few days to catch late arrivals. On the ER table, reloading the last two years would still leave 183,223 rows wrong.
 
 So the rule is right about incremental builds done the usual way. On that last table the AI was right too, because the full rebuild beat the careful method by half a second. Its argument fails on the first table, where no old rows changed and comparing took about a quarter of the time. The answer depends on how many old rows change between versions, which is a number you can go and get. For the coffee project, getting it is what changed the AI's mind.
 
-None of these three tables takes three seconds to build, so there's no time here worth adding machinery to save. What carries over to a table that takes twenty minutes is the test.
+All three tables build in under three seconds, so saving time here isn't worth the extra machinery. If yours takes twenty minutes, run the same test.
 
 ## Ask what would make it config
 
@@ -121,9 +123,9 @@ exceptions:
     reason: an order can be split any number of times
 ```
 
-None of that is merged as I write this. The check that reads the list is in a draft, where a missing reason is only a warning so far, along with incremental builds that compare rows. Even with that code, covenant could take over only about ten of coffee's handwritten models and ten of wine's, so the generator has plenty of homework.
+None of that was merged by December 28. The check that reads the list is in a draft, along with incremental builds that compare rows, and so far a missing reason is only a warning there. Even with that code, covenant could take over only about ten of coffee's handwritten models and ten of wine's, so the generator has plenty of homework.
 
-The check looks for repeated rules too, and covenant's own generated SQL didn't pass at first. It has been rewritten since, with one exception for covenant itself. It can't see rules written in Python, either, which is where the health check lost the archive.
+The same check looks for repeated rules, and covenant's own generated SQL didn't pass it at first. That SQL has been rewritten since, with one exception: the model that keeps a table's history may stack more queries than the check allows. The check also can't see rules written in Python, which is where the coffee project's health check is missing its condition.
 
 I also can't tell you that contracts produce fewer wrong numbers than careful SQL does. I haven't measured it, so this is an opinion: I think a rule in one place is worth the trouble of forcing it there.
 
@@ -142,4 +144,4 @@ Then pick one of those files and ask:
 3. **Is this handwritten because it's an algorithm, or because the generator can't write it yet?** The second answer is a feature request.
 4. **Where else is this rule written?** Ask for file names, then read the copies side by side.
 
-In wine-registry the command prints 51, and the setting still says `allow`. Until the check can catch all of them, question 3 has to be asked one file at a time, and the four from December 25 are a good place to start.
+On December 28 the command printed 51 in wine-registry, and the setting still said `allow`. Until the check can catch all of them, question 3 has to be asked one file at a time, and the four from December 25 are a good place to start.
