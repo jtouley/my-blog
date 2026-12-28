@@ -14,7 +14,7 @@ We spent a decade learning not to train on the test set. Eval leakage used to be
 
 ## What the leak looked like
 
-Before the fix, the inference code carried lists of words to match against column names: tokens for group roles, event names, person roles, sequence markers, a table of unit names. That's what the names it absorbed look like in code: overfitting you can read.
+Before the fix, the inference code carried lists of words to match against column names: tokens for group roles, event names, person roles, sequence markers, a table of unit names. The names it absorbed ended up in lists like those, where you can read the overfitting for yourself.
 
 After it, a fact about a column comes from only four places: the column's own dictionary entry, an exact structural fact about the data, the user's answer, or a broad published convention. Everything else is an open question for the user. The patient key shrank to seven conventions that anyone would recognize (patient_id, subject_id, person_id, MRN, study_id, member_id, case_id). A key that only the structure of the data hints at gets asked about, with the count behind each option. The commit also added a metamorphic test suite that renames columns, reorders them and rewrites dates, then checks that the answer holds.
 
