@@ -25,7 +25,7 @@ Every tool in health-data-registry reads exclusively from catalogued, population
 
 If you've ever scraped or ingested government data, you know the data is rarely clean and the caveats are usually buried in a footnote on row 400. A classic mistake in AI data tooling is cleaning and transforming data on the fly during ingestion, or worse, using an LLM to extract and normalize it.
 
-health-data-registry stores each publisher's bytes exactly as they arrived, filed under their SHA-256 hash, and no language model ever writes a value into stored data: every change after that raw file happens in contracts and dbt models anyone can read. Claude sits at the very end of the line, and all it can touch is a set of governed, read-only views.
+health-data-registry stores each publisher's bytes exactly as they arrived, filed under their SHA-256 hash, and no language model ever writes a value into stored data: every change after that raw file happens in code, contracts and dbt models anyone can read. Claude sits at the very end of the line, and all it can touch is a set of governed, read-only views.
 
 ![Step card titled "One Michigan C. auris count, traced from CDC's server to the chat window". Step 1, CDC publishes the weekly table: data.cdc.gov/d/x9gk-5huc, NNDSS Weekly Data, retrieved 2026-11-25 01:12:34 UTC in 42 pages of up to 50,000 rows. Step 2, the registry keeps the bytes it received, by hash: snapshot 20261125T011234Z-37ea683a9a1f, with sha256 hashes beginning 76ee051d and 350a6a77 plus 40 more files, 2,058,840 rows in all. Step 3, the build ships as a versioned release: hub release release-2026-11-25, file cdc_nndss_weekly.parquet, sha256 beginning 0f8bb3c3. Step 4, the answer carries that trail with it: compare_publications("Candida auris, clinical", 2025, ["Michigan"], week=45) returns later_value 217 from 2026 table row 20264501067, with its provenance: data.cdc.gov/d/x9gk-5huc, the snapshot and the release. Footer: real output of get_provenance and compare_publications from the hosted health-data-registry server, run December 20, 2026; hashes are cut to fit.](https://jtouley.github.io/my-blog/assets/images/hdr-provenance.png)
 
@@ -36,7 +36,7 @@ Here is how the pipeline enforces integrity from raw bytes to the chat window:
 * **Hash-Addressed Raw Storage:** Every fetch stores the exact bytes the publisher sent under `raw/<sha256>`, alongside parsed NDJSON records (`raw_records/`) and a snapshot manifest. Snapshots are never rewritten.
 * **The Adapter Factory:** Rather than writing bespoke brittle scripts for every dataset, sources are declared in YAML under `catalog/` and routed through generic, capability-declared adapters (Socrata, OData, HTTPS CSV/XLSX/ZIP, HTML tables, PDF tables, Tableau, and declared POST endpoints for portals like CDC's FluView and AtlasPlus).
 * **Contract-Driven Code Generation:** Every dataset has an Open Data Contract Standard (ODCS v3.2.0) YAML file defining its schema, units, missing/suppression codes, and quality rules. Running `make contracts` deterministically generates the dbt raw sources, staging models, intermediate models, and named dbt tests.
-* **Reproducible, Gated Builds:** Before `dbt build` runs on DuckDB, `pin-build` locks every input—snapshot IDs, raw SHA-256 hashes, contracts, and `uv.lock`—into a build manifest. The release gate only publishes a snapshot to the hosted hub if every error-severity dbt test passes.
+* **Reproducible, Gated Builds:** Before `dbt build` runs on DuckDB, `pin-build` locks every input—snapshot IDs, raw SHA-256 hashes, contracts, and `uv.lock`—into a build manifest. The release gate only publishes to the project's public dataset on Hugging Face if every model built, every check ran and the checks on my own SQL passed. If a check on a publisher's values fails, the data still ships, with a caveat on the answers that use it.
 
 ## "Show Everything; Qualify, Don't Decide"
 
@@ -66,15 +66,15 @@ The server exposes purpose-built, read-only clinical tools:
 * **Deterministic Epidemiology (`stats.py`):** `get_rate` (crude rates per 100,000 with exact Poisson 95% intervals), `compare_rates` (rate ratios and differences), `get_trend` (Poisson regression or least-squares), `age_adjust` (directly standardized to the 2000 US standard population with Fay-Feuer gamma intervals), and `check_signal` (CDC-style historical limits over MMWR weeks).
 * **The Escape Hatch (`query_sql`):** There is a SQL tool for ad-hoc questions, but it runs through `sql_guard.py`. Every query is parsed with sqlglot and restricted to a single read-only `SELECT`, allowlisted functions, and declared joins over catalogued views—no file reads, no `COPY`, no extensions, and no network access.
 
-If a tool can't answer a question—say, a clinician asks for county-level data from a state-only source—the server doesn't throw a Python traceback or an HTTP 500. It returns a plain-language clinical refusal explaining what is missing and where to look next.
+If a tool can't answer a question—say, a clinician asks for county-level data from a state-only source—the server doesn't throw a Python traceback or an HTTP 500. It returns a plain-language refusal explaining what is missing and where to look next.
 
 ## Testing and Evals for a Solo-Maintained Repo
 
-Running a data platform with 60+ public sources as a solo maintainer means you can't rely on manual QA. To keep regressions from slipping in, the repo relies on three automated layers:
+Running a data platform with 60+ public sources as a solo maintainer means you can't rely on manual QA. To keep regressions from slipping in, the repo has three layers of checks:
 
 * **The Trusted Gate (`ratchet.py`):** A GitHub Actions workflow that runs main's copy of the ratchet script against every PR. It flags any change that lowers the 85% test coverage floor, adds an unapproved `noqa` or `type: ignore`, or touches the sealed evaluation sets.
-* **Fuzzing & Property Tests:** ClusterFuzzLite harnesses continuously fuzz the SQL guard (`fuzz_sql_guard.py`), CSV/JSON adapters, and sitemap parsers, alongside Hypothesis property tests and dbt unit tests verifying that totals and rates are never summed.
-* **Automated Go-Live Evals:** Human review of every dataset contract doesn't scale. Instead, every new or changed contract triggers a 3-set automated evaluation loop: a Claude Sonnet writer generates fresh clinical questions from a metadata context pack, a Sonnet answerer queries the real MCP server, an Opus judge grades the responses against a fixed rubric, and a deterministic Python script (`eval/score.py`) computes the final score.
+* **Fuzzing & Property Tests:** ClusterFuzzLite harnesses fuzz the SQL guard (`fuzz_sql_guard.py`), CSV/JSON adapters, and sitemap parsers, alongside Hypothesis property tests and dbt unit tests verifying that totals and rates are never summed.
+* **Go-Live Evals, by Hand:** Human review of every dataset contract doesn't scale, so I also built an evaluation to start by hand, with three new question sets for each contract: a Claude Sonnet writer generates fresh clinical questions from a metadata context pack, a Sonnet answerer queries the real MCP server, an Opus judge grades the responses against a fixed rubric, and a deterministic Python script (`eval/score.py`) computes the final score. It's optional, and no dataset waits on it to go live.
 
 ## Try It Out
 
