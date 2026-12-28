@@ -11,9 +11,9 @@
 <div class="box">The public contract's <code>quality:</code> blocks name the tests: 21&nbsp;rules, 18 of them errors.</div>
 
 <div class="step"><span class="n">3</span>Every build is written down, passing or not</div>
-<div class="box"><code>builds/run_date=…/build=…</code>: each node's checksum and test status, the metrics, the&nbsp;manifest.<br><code>releases/run_date=…/build=…/</code>: the nine tables customers read, four of them&nbsp;public.</div>
+<div class="box"><code>builds/run_date=…/build=…</code>: each node's checksum and test status, the metrics, the&nbsp;manifest.<br><code>releases/run_date=…/build=…/</code>: the nine tables readers and tools use, four of them&nbsp;public.</div>
 
-<div class="step"><span class="n">4</span>Only a passing release moves the pointer</div>
+<div class="step"><span class="n">4</span>Only a passing release is served</div>
 <div class="fork">
 <div class="case"><p class="when"><span class="badge b-pass">pass</span></p><p class="body">serve: copy to <code>marts/</code>, record it in <code>marts/release.parquet</code>, append to <code>serving_log</code></p></div>
 <div class="case e"><p class="when"><span class="badge b-fail">fail</span></p><p class="body">nothing moves: the last good release stays served; <code>build-diff</code> shows what was held back</p></div>
