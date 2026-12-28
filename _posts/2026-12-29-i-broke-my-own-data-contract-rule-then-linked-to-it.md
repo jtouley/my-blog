@@ -2,12 +2,12 @@
 layout: post
 title: "I Broke My Own Data Contract Rule, Then Linked to It"
 date: 2026-12-29
-description: "I built two agent skills for writing data contracts the standard way. My own health data contract ignored both, and I realized it the moment I sent the standard's chair a link."
+description: "I built two agent skills for writing data contracts the standard way. My own health data contract ignored both, and I realized it the moment I sent the chair of the standard's steering committee a link."
 categories: data ai engineering
 image: https://jtouley.github.io/my-blog/assets/images/hdr-own-rule.png
 ---
 
-On December 23 I [posted on LinkedIn](https://www.linkedin.com/posts/jasontouleyrou_when-a-in-a-public-health-table-turns-activity-7541488774812401664-wxXV) about a small, nasty data bug. A public health table prints a dash where nobody reported anything, a load step turns that into a zero, and now your data says nobody got sick. The next day Jean-Georges Perrin, who [chairs Bitol](https://bitol.io/tsc/), left a comment, and I replied.
+On December 23 I [posted on LinkedIn](https://www.linkedin.com/posts/jasontouleyrou_when-a-in-a-public-health-table-turns-activity-7541488774812401664-wxXV) about a small, nasty data bug. A public health table prints a dash where nobody reported anything, a load step turns that into a zero, and now your data says nobody got sick. The next day Jean-Georges Perrin, who [chairs Bitol's technical steering committee](https://bitol.io/tsc/), left a comment, and I replied.
 
 ![Screenshot of a LinkedIn thread. Jean-Georges Perrin comments: "You know my solution :)". Jason Touleyrou, marked as the post's author, replies: "Jean-Georges Perrin And I used that solution! The downstream model is generated from the ODCS here:" followed by a link to lines 210 to 229 of contracts/cdc_nndss_weekly.odcs.yaml in health-data-registry at commit c1c41c8. Taken December 24, 2026.](https://jtouley.github.io/my-blog/assets/images/linkedin-know-my-solution.png)
 
