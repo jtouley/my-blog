@@ -15,6 +15,8 @@ I build a private MCP server called content-engine, which turns the work in my r
 
 I treat an AI tool's internal state as a data product, with the same contracts, ports and gates I'd put on a table I publish.
 
+*This is the fourth of five posts on data contracts, after [One Metric, One Definition]({{ site.baseurl }}{% post_url 2027-02-02-one-metric-one-definition %}) (Tuesday, February 2). In the last one, "The Contract Decides What Ships" (Thursday, February 11), the contract holds back a bad build.*
+
 ## A contract for every table, including the boring ones
 
 The store is the part nobody would think to contract. Its tables record who is calling the engine, which revision was approved for which destination, each observation of a post's results, and the full-text index over the evidence. As of December 28, 2026 there are 40 of them, and each has a contract in `contracts/store/` with its columns, types, keys and relationships taken from the migrations. Every one of those files opens with the same instruction: change the migration first, then the contract. Here is one of them, the table that holds each observation of a post's results, beside its port in the product file and its semantic model, the file that says how a tool reads it.
@@ -27,7 +29,7 @@ The lake was contracted before the store. Every raw file it reads has a contract
 
 ODCS describes a table. Its sibling, the [Open Data Product Standard](https://bitol-io.github.io/open-data-product-standard/latest/), comes from the same open-source project, Bitol. It describes the product a set of tables makes up: what comes in, what goes out, and under which contract.
 
-content-engine's product file, `contracts/content-engine.odps.yaml`, has an input port for each source the engine reads, from AI-tool transcripts to Buffer's metrics API, and an output port for each mart, each naming its contract by `contractId`. The store's tables are in the same file as ports of type `internal`, served only through the engine's tools. One file now lists every mart and every store table, and one word on each port tells a reader whether it's meant to be consumed.
+content-engine's product file, `contracts/content-engine.odps.yaml`, has an input port for each source the engine reads, from AI-tool transcripts to Buffer's metrics API, and an output port for each mart, each naming its contract by `contractId`. The store's tables are in the same file as ports of type `internal`, served only through the engine's tools. One file now lists every mart and every store table, and one word on each port tells a reader whether it's meant to be consumed. For now those readers are my own tools and tests, because the repository is private.
 
 The port is the only link between product and contract, and it runs one way. ODCS used to carry a `dataProduct` field pointing back at the product, and v3.1.0 deprecated it, so the port's `contractId` and `version` carry the whole relationship.
 
@@ -54,7 +56,7 @@ The tools are what an agent actually talks to, and they build their answers from
 
 ## The same pattern in two public projects
 
-The idea holds outside a private store. [health-data-registry](https://github.com/jtouley/health-data-registry), an open-source MCP server that answers clinicians' questions from CDC, WHO and other public data, runs the same kind of checks. Its topic products are already ODPS files whose ports are views over the marts, and a test checks that every port in the registry's product file names the version of the contract it serves. When a pull request bumped six contracts for ArboNET, CDC's surveillance system for viruses spread by mosquitoes and ticks, and left their ports at 0.1.0, that test failed in CI and the fix went in before the merge. The project is also moving to ELT under a proposed architecture, ADR 0020, that puts a contract at every layer from the publisher's bytes to the answer.
+The idea holds outside a private store. [health-data-registry](https://github.com/jtouley/health-data-registry), an open-source MCP server that answers clinicians' questions from CDC, WHO and other public data, runs the same kind of checks. Its topic products are already ODPS files whose ports are views over the marts, and a test checks that every port in the registry's product file names the version of the contract it serves. When a pull request bumped six contracts for ArboNET, CDC's surveillance system for viruses spread by mosquitoes and ticks, and left their ports at 0.1.0, that test failed in CI and the fix went in before the merge. The project is also moving to ELT under a proposed architecture, ADR 0020, that puts a contract at every layer from the publisher's bytes to the answer. As of December 28, 2026, that ADR is still a proposal and there are nine topic products, with more sources joining as they merge.
 
 [coffee-data-tracker](https://github.com/jtouley/coffee-data-tracker), my weekly record of US specialty coffee roasters' catalogs, validates its contract and product file against Bitol's published JSON schemas, copied into the repository so the test runs offline. A second test pins the link between product and contract, and CI runs both on every pull request:
 
@@ -68,8 +70,6 @@ def test_the_product_serves_this_contract():
 
 content-engine's schemas are copies of coffee-data-tracker's, and its lake tests check its contracts and product file against them the same way.
 
-## What it doesn't prove
-
-The ODPS file in content-engine describes ports that only my own tools and tests read. Nobody discovers the product through it, because the repository is private. In health-data-registry, as of December 28, 2026, ADR 0020 is still a proposal and there are nine topic products, with more sources joining as they merge.
+## A test can't tell a good description from a bad one
 
 The coverage test proves a description exists, and says nothing about whether it's any good. "The row's opaque id" passes, and so would a vague sentence on a column that deserves a paragraph. Reviewing what each description says is still my job.

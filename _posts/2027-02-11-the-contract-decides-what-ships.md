@@ -17,6 +17,8 @@ That is a demonstration, not an incident: every weekly build from early November
 
 On Tuesday I wrote about [putting a contract on every table]({{ site.baseurl }}{% post_url 2027-02-09-contracts-for-every-table %}) and failing a test when one falls behind. This is the next step: the contract decides whether the build ships.
 
+*This is the last of five posts on data contracts. The first was [Contracts That Write the Pipeline]({{ site.baseurl }}{% post_url 2027-01-12-contracts-that-write-the-pipeline %}) (Tuesday, January 12).*
+
 ## A lake with no warehouse
 
 The lake is ELT in the plain sense. Every step adds Parquet files and never rewrites another run's. Every product a store showed gets a row, and so does every fetch attempt, under partition paths like `snapshots/run_date=2026-10-26/batch=<id>.parquet`. Price history, delistings, new arrivals and whether a roaster is still reachable are all computed by dbt on DuckDB from those records each week, so re-running a week is safe: duplicates collapse on their natural keys.
