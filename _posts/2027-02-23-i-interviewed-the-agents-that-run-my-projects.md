@@ -4,6 +4,7 @@ title: "I Interviewed My AI Agents. One Wanted a Ticket."
 date: 2027-02-23
 description: "Six AI agents on what I'm like to work with: five answered, one wanted my sign-off first, and my own leadership manual testified against me."
 categories: ai engineering leadership
+theme: agents-as-a-team
 ---
 
 I asked six of the AI agents that run my projects five questions about what I'm like to work with. Here's how I read the answers: they did all the work, and I'm the guy who shows up at the end asking for all the credit, as if I don't deserve it. None of them said so, which makes it my interpretation, and since I'm also the accused, weigh it accordingly.
