@@ -4,6 +4,7 @@ title: "I'd Never Used DuckLake. I'd Already Built the Part I Needed."
 date: 2027-02-16
 description: "What do you need from a lakehouse table format when one job writes and everyone else reads? I ran two versions of a public hospitalization table through my own build tool and through DuckLake to find out."
 categories: data ai engineering
+theme: pipelines-and-storage
 image: https://jtouley.github.io/my-blog/assets/images/ducklake-change-list.png
 ---
 
