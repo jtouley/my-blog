@@ -4,6 +4,7 @@ title: "Your Coding Agent Has Read Your Test Set"
 date: 2027-01-05
 description: "A CI guard that catches eval data leaking into code an AI wrote, without naming what it's guarding."
 categories: data ai engineering
+theme: ai-code-checks
 ---
 
 In November, I pushed a fix to [md_data_explorer](https://github.com/jtouley/md_data_explorer) with a commit message nobody using a coding agent wants to write: the rules that guess what each column means had absorbed names, phrases, and shapes from the project's own evaluation files.

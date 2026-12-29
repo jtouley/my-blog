@@ -4,6 +4,8 @@ title: "The Contract Decides What Ships: A Lake With No Warehouse"
 date: 2027-02-11
 description: "A lake with no warehouse: DuckDB and dbt over Parquet on a Hugging Face dataset, quality rules written in the ODCS contract, and a build that can only publish if it passes them."
 categories: data ai engineering
+theme: data-contracts
+series: Data contracts
 image: https://jtouley.github.io/my-blog/assets/images/dq-refused.png
 ---
 

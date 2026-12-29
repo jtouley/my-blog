@@ -4,6 +4,8 @@ title: "The Contract Is the Prompt"
 date: 2027-01-26
 description: "How a data contract writes the SQL, the refusals and the caveats an AI model hands back, so the rules travel with every answer."
 categories: data ai engineering
+theme: data-contracts
+series: Data contracts
 image: https://jtouley.github.io/my-blog/assets/images/contract-prompt-three-layers.png
 ---
 

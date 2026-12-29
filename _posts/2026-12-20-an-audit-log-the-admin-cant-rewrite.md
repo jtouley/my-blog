@@ -4,6 +4,7 @@ title: "An audit log the admin can't rewrite: the control plane behind coffee-da
 date: 2026-12-20
 description: "How an append-only Postgres trigger, a same-route rule for scripts and people, fail-closed writes and one shared Terraform guard keep my switches auditable and reversible."
 categories: data ai engineering
+theme: pipelines-and-storage
 ---
 
 Every week, coffee-data-tracker reads the online stores of US specialty roasters and turns what it finds into a published catalog. A classifier decides what counts as coffee, and sometimes it's wrong. So I built an admin site where I can overrule it: keep a product the classifier dropped, drop one it kept, flag a store as not a roaster, switch a crawl off, publish a release, or roll one back.

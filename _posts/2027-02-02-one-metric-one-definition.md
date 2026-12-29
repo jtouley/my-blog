@@ -4,6 +4,8 @@ title: "One Metric, One Definition: A Semantic Layer for an MCP Server"
 date: 2027-02-02
 description: "Two tools in my MCP server read the same posts from the same database and reported 0 and 35. The fix was a semantic layer with one reader, one default and a test that holds the definitions to the code."
 categories: data ai engineering
+theme: data-contracts
+series: Data contracts
 ---
 
 Every team that has more than one dashboard has had the meeting where two of them disagree. Marketing's count of active users is higher than product's, and the next hour goes to discovering that one counts a login and the other counts a session. Both numbers were right, because each dashboard carried its own definition and nobody could see it from the number.

@@ -4,6 +4,8 @@ title: "Rules in the Prompt Are Suggestions. Hooks Are Rules."
 date: 2027-01-14
 description: "Past the branch-check warm-up: hooks that give an orchestrating agent read-only tools, rebuild its reviewers' prompts from pinned inputs, and refuse \"done\" without evidence, plus the exit codes that make a hook fail open."
 categories: data ai engineering
+theme: ai-code-checks
+series: Gates for coding agents
 image: https://jtouley.github.io/my-blog/assets/images/agent-gates-blocked.png
 ---
 

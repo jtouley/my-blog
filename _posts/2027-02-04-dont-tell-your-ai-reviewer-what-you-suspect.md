@@ -4,6 +4,7 @@ title: "Don't Tell Your AI Reviewer What You Suspect"
 date: 2027-02-04
 description: "Passing your hunch to an AI code reviewer feels helpful, and it costs you the independent read. What goes in the prompt instead, what my tests of that rule showed, and what they didn't measure."
 categories: data ai engineering
+theme: ai-code-checks
 image: https://jtouley.github.io/my-blog/assets/images/review-prompt-hunch.png
 ---
 

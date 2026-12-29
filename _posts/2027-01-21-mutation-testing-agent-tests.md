@@ -4,6 +4,8 @@ title: "Your Coding Agent Writes Tests That Pass. Mutation Testing Checks They'd
 date: 2027-01-21
 description: "Mutation testing scoped to the functions a branch changed, run as part of the definition of done, so the tests a coding agent writes have to fail when the code is wrong."
 categories: data ai engineering
+theme: ai-code-checks
+series: Gates for coding agents
 image: https://jtouley.github.io/my-blog/assets/images/mutation-survivor.png
 ---
 

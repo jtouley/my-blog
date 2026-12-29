@@ -5,6 +5,7 @@ date: 2026-12-31
 description: "What happens when nothing moves until the other agent signs off."
 image: https://jtouley.github.io/my-blog/assets/images/agents-sign-off.png
 categories: ai engineering leadership
+theme: agents-as-a-team
 ---
 
 I made two of my AI agents argue over a plan, and I gave one of them the power to say no. It said no, with eight conditions.

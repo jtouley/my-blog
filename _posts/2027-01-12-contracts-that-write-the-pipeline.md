@@ -4,6 +4,8 @@ title: "Contracts That Write the Pipeline"
 date: 2027-01-12
 description: "Generating dbt models, tests, and AI query guardrails from a single ODCS file."
 categories: data ai engineering
+theme: data-contracts
+series: Data contracts
 ---
 
 Most data teams maintain the same facts in three places: a contract or doc that describes a column, a dbt model that casts and renames it, and a test file that checks its bounds. Everything stays in sync until the first upstream schema change—then one file gets updated, the other two drift, and nobody notices until a dashboard looks wrong.
