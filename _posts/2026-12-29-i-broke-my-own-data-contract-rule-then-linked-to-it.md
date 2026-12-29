@@ -4,6 +4,7 @@ title: "I Broke My Own Data Contract Rule, Then Linked to It"
 date: 2026-12-29
 description: "I built two agent skills for writing data contracts the standard way. My own health data contract ignored both, and I realized it the moment I sent the chair of the standard's steering committee a link."
 categories: data ai engineering
+theme: data-contracts
 image: https://jtouley.github.io/my-blog/assets/images/hdr-own-rule.png
 ---
 

@@ -4,6 +4,8 @@ title: "Contracts for Every Table, Enforced in CI (ODCS + ODPS Inside an AI Tool
 date: 2027-02-09
 description: "Treating an AI tool's internal state as a data product: an ODCS contract on every table, an ODPS file for what it serves, and a test that fails when either falls behind."
 categories: data ai engineering
+theme: data-contracts
+series: Data contracts
 image: https://jtouley.github.io/my-blog/assets/images/every-table-gate.png
 ---
 

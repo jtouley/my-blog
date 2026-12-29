@@ -4,6 +4,7 @@ title: "The Rewrite You Don't Ship"
 date: 2027-01-19
 description: "I had two Python projects ported to Rust and diffed every output against the originals. The speedups were real, but the bugs the ports turned up were the payoff."
 categories: data ai engineering
+theme: ai-code-checks
 ---
 
 Every test suite has the same blind spot: it checks what its author thought to check. You can grow it for years and it will still only ask the questions you knew to ask. In December I tried a different kind of check on two of my Python projects. I had the core of each rewritten in Rust, ran each original next to its port on thousands of identical inputs, and compared every output.

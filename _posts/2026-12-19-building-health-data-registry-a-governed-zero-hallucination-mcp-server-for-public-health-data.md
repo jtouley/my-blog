@@ -4,6 +4,7 @@ title: "Building health-data-registry: A Governed, Zero-Hallucination MCP Server
 date: 2026-12-19
 description: "How to wire ODCS data contracts, dbt, DuckDB, and a locked-down SQL sandbox into a read-only Claude connector—without letting an LLM invent a single epidemiology stat."
 categories: data ai engineering
+theme: data-contracts
 image: https://jtouley.github.io/my-blog/assets/images/hdr-printed-twice.png
 ---
 

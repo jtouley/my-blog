@@ -4,6 +4,8 @@ title: "Ratchets: Quality Budgets That Only Move One Way"
 date: 2027-01-28
 description: "Quality floors that only tighten, checked by main's copy of the gate so a pull request can't loosen its own bar."
 categories: data ai engineering
+theme: ai-code-checks
+series: Gates for coding agents
 image: https://jtouley.github.io/my-blog/assets/images/ratchet-refusal.png
 ---
 

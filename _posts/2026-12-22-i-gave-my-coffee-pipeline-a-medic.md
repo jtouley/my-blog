@@ -4,6 +4,7 @@ title: "I Gave My Coffee Pipeline a Medic, Then Tried to Make It Cheat"
 date: 2026-12-22
 description: "I rebuilt the self-healing pipeline from MotherDuck's explainer video on a git worktree and a local Parquet lake. It fixed a planted bug in 49 seconds, and its gate caught a fixer that cheats."
 categories: data ai engineering
+theme: ai-code-checks
 ---
 
 If you run data pipelines, you know where the week goes: a test that broke overnight, a dashboard that went blank, a job that fails every thirty seconds and fills your inbox. My friend Alex at MotherDuck just published his first YouTube explainer video, [How to Build an AI Agent That Fixes Your Broken Data Pipelines](https://www.youtube.com/watch?v=O5c4CDHKSnQ), that takes on the obvious fear head-on: nobody wants an agent loose in a production warehouse. His answer is architecture. Give the agent an isolated sandbox with a full copy of production data, sort the errors before spending any tokens on them, and put layered reviews between its fix and anything real.
