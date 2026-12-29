@@ -4,6 +4,7 @@ title: "I Built a SQL Factory and the AI Kept Writing SQL by Hand"
 date: 2027-02-18
 description: "My data projects generate their SQL from contracts. The AI that works on them still left 146 models handwritten. Here's how I counted them, what I tested, and what to ask yours."
 categories: data ai engineering
+theme: data-contracts
 image: https://jtouley.github.io/my-blog/assets/images/sql-factory-old-row.png
 ---
 
