@@ -14,6 +14,12 @@ In 2013 I had a bag of coffee I loved. The label reads Guatemala Antigua San Raf
 
 Antigua is a coffee region in Guatemala, and plenty of roasters will sell you a bag with that word on it. Everyone has an Antigua. The region tells you little about what I'm after, which is the producer, the green (unroasted) beans available from that producer this year, and the actual coffee from their farms. Finding that takes much more data than finding a region does.
 
+I realized something similar about wine this summer, in Beaujolais, the Rhône and then Burgundy. An appellation is the named place a wine can legally say it comes from, and in the Rhône I could see two of them at once. From a lookout above the river at Tupin-et-Semons, the Syrah of Côte-Rôtie was one way and the Viognier of Condrieu was the other. Then I drove those roads and tried the wines. Appellations are harder for me to see in California. There's the Russian River Valley and a number of others, but the density of Napa is nothing like what I saw in France.
+
+![The Rhône valley from a lookout at Tupin-et-Semons. Rows of staked vines run down the slope in the foreground, terraced vineyards cover the hillside on the left above a road and a town, and the river bends along wooded hills on the right.](https://jtouley.github.io/my-blog/assets/images/rhone-tupin-et-semons.jpg)
+
+It's just as apparent when I buy white Burgundy. A bottle labeled only Saint-Romain, after the village, can be a blend from several vineyards. One labeled Saint-Romain Sous le Château comes from a single named vineyard. They can taste vastly different, even when they were made much the same way. A coffee bag that only says Antigua is like the first bottle, and I'm looking for the second.
+
 ## The catalog mostly can't say whose Antigua it is
 
 [registry.coffee](https://registry.coffee/catalog/) is a catalog I built of the coffee that US specialty roasters sell online, read from their own stores once a week. I wanted recommendations drawn from every coffee on sale instead of one shop's list, with no money in the ranking, and I wanted to know where the coffees I love, or ones like them, are right now. There's a lot of information like that about wine, and there isn't as much yet for coffee.
