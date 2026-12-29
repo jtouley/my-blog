@@ -14,6 +14,8 @@ My own tooling had exactly this split. content-engine is a system I built that d
 
 ![Same 50 posts, same database, two answers. The question: how did my LinkedIn posts do? Before, each tool brought its own default. get_theme_review used basis at_age, 168 hours, with a window from 168 to 204 hours, and found 0 measured posts, warning that no post had a snapshot at that age and suggesting the settled basis instead. get_context used basis settled, the latest snapshot at least 720 hours old, and found 35 measured posts. After, one definition every tool reads: the post metrics file declares bases with default settled, at_age at 168 hours with a window ratio of 1.214, and settled at 720 hours. get_theme_review with no basis given reads the default, basis settled at 720 hours, and finds 35. Real output from December 21, 2026, at content-engine commit 05ad96a.](https://jtouley.github.io/my-blog/assets/images/semantic-layer-split.png)
 
+*This is the third of five posts on data contracts, after [The Contract Is the Prompt]({{ site.baseurl }}{% post_url 2027-01-26-the-contract-is-the-prompt %}) (Tuesday, January 26). Next, "Contracts for Every Table, Enforced in CI" (Tuesday, February 9) covers the tables nobody outside ever reads.*
+
 ## How two correct queries disagree
 
 Neither tool had a bug in its arithmetic. They disagreed about what "how did a post do" means, and that question has more than one honest answer.
@@ -61,7 +63,7 @@ That is enough for a question like "which posts used which practice" to have a d
 
 I've proposed the same idea for my [health-data-registry](https://github.com/jtouley/health-data-registry), an MCP server for public infectious disease data. [ADR 0020](https://github.com/jtouley/health-data-registry/blob/main/docs/adr/0020-contracted-layers-ontology-router.md), a decision record still marked proposed, sets out one ontology for conditions, places and measures. A question's words would resolve through that ontology, so "Valley fever" would find coccidioidomycosis, and one router would then pick which layer answers.
 
-## What it doesn't do
+## A shared definition can still be wrong
 
 A semantic layer stops definitions from drifting apart, but it can't make one right. Choosing `settled` as the default is a judgment about my data, where the history arrived long after posting. The test proves the YAML and the code agree on 720 hours, and it has nothing to say about whether 720 is the right age.
 

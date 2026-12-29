@@ -12,11 +12,11 @@ When I built health-data-registry—an open-source server that lets clinicians q
 
 So I collapsed the contract, the models, and the named tests into a single source. Each dataset gets one ODCS (Open Data Contract Standard) contract, and `make contracts` generates the dbt sources, staging models, intermediate models, and tests directly from it. The pattern isn't specific to healthcare—it's just what happens when you stop treating data contracts as documentation and start treating them as compiler input.
 
+*This is the first of five posts on data contracts. Next, "The Contract Is the Prompt" (Tuesday, January 26) covers what a contract tells the AI asking the questions.*
+
 ## The three copies
 
-Public-health datasets are full of places where the three copies stop lining up. Take CDC suppression codes: a small count gets masked with a flag or left blank for privacy, meaning "there were cases here, just too few to publish." The contract documents that flag. Downstream, someone writing the dbt model needs a clean integer column for a chart, so they strip the flag, cast it to null, or coalesce it to zero. The dbt test runs against the model's output and passes. Nothing fails in CI, but "suppressed for privacy" just got quietly rewritten into "zero cases."
-
-An analyst who works with that table every day might catch it because they know the dataset's quirks. An LLM querying the warehouse won't—it sees a clean integer column and confidently reports zero cases for a state or county that actually had them. That's why I wanted every fact written down once, in a file a human reviews in a pull request, with the models and tests generated from it.
+Public-health datasets are full of places where the three copies stop lining up. CDC hides a small count for privacy by putting a flag in its place or leaving it blank, and the contract documents that. Someone writing the dbt model needs a clean integer column for a chart, so they turn the flag into a zero. The dbt test runs against the model's output and passes, and nothing fails in CI. That's why I wanted every fact written down once, in a file a human reviews in a pull request, with the models and tests generated from it.
 
 ## What the contract holds
 
@@ -71,30 +71,22 @@ Two guards stop the generated files from drifting from the contract. Changing a 
 
 The dbt unit tests aren't generated. The contract defines the expected behavior, but the fixtures are written by hand, dataset by dataset. They feed a few rows through a model and check the typing and the renaming, including a share that must stay a proportion between 0 and 1 and never be rescaled to a percent.
 
-## The rule that stops a sum
-
-The semantic model sits next to the contract and carries the part that decides whether a number can be added. Each dimension can be declared non-additive, with a reason. For the *Candida auris* table, the reason on the drug dimension is that the same isolate is counted under each drug it was tested against, and CDC's combined rows, such as the one for resistance to either of two related drugs, repeat the single-drug rows.
-
-When someone asks the server for a total across drugs, it reads that declaration and refuses. A SQL query that adds up the isolates tested in the United States each year gets this back:
-
-> This query adds up cdc_arln_cauris across antifungal_class, drug, region, whose values overlap or count different things (a Total row beside its parts, or different conditions), so the sum would count the same cases twice or mix different things. Filter each of them to one value in WHERE, or add it to GROUP BY to get one row per value.
+Some older load code still changes values on the way in, and a contract can't vouch for data that changed before it arrived. Moving that work into staging and dbt is tracked in [issue #104](https://github.com/jtouley/health-data-registry/issues/104).
 
 ## The contract against the publisher
 
 A contract describes what a publisher served on the day someone read the codebook. Publishers change layouts without telling anyone. So a scheduled job, running every Friday, checks each contract against the live publisher and asks whether it still serves every field the contract reads. If it doesn't, the job opens an issue, or comments on the one that's open. A few adapters, the code that reads each publisher's data, already check the layout on every read, so the job skips those and says so in its output.
 
-## What the AI sees
-
-When a clinician's AI assistant queries the server, the tools it calls build their SQL from these same definitions: the column meanings, the units, the missing codes, the non-additive dimensions. They don't invent a join or a metric. When the semantic model declares that a published share is a proportion, the tool reports the published figure and doesn't compute a rate per 100,000 that the data can't support.
-
-I covered the raw storage and guarded SQL layer in [an earlier post]({{ site.baseurl }}{% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %}). If I were starting another pipeline tomorrow, this contract-first generator is the piece I'd bring over first.
-
-## What this doesn't do
-
 A contract only knows what the publisher actually states. The CDC doesn't declare a key for the *Candida auris* table, and the generated staging model says so in a comment, so nothing there enforces one row per drug, year and place. The contract does check for repeats, but it only warns, because that's an observation about the data and the CDC never promised it. The portal's own data dictionary returned a 404 when the contract was written, so the column meanings come from the CDC's profile page and the data itself, and that's logged in the contract too.
 
-The ELT migration also isn't finished. The goal is to land raw data untouched and push every transformation into staging and dbt where contracts and tests can see it. Right now, some older load code still mutates values on the way in, and a contract can't vouch for data that changed before it arrived. That's tracked in [issue #104](https://github.com/jtouley/health-data-registry/issues/104).
+## The AI reads the same definitions
 
-A good contract documents ugly data instead of smoothing it over. In 2021, the *Candida auris* dataset recorded only two tested isolates in Michigan. The pipeline keeps that row, and anyone who asks the server about resistance to the drug fluconazole there that year gets the CDC's published share, 0.5, with a note that it rests on two isolates.
+The semantic model sits next to the contract and says which numbers can be added. For the *Candida auris* table, it marks the drug dimension as non-additive, because the same isolate is counted under each drug it was tested against. When someone asks the server for a total across drugs, it reads that declaration and refuses.
 
-The full project—contracts, generator, and drift workflow—is Apache-2.0 at [health-data-registry](https://github.com/jtouley/health-data-registry).
+The tools a clinician's AI assistant calls build their SQL from these same files, so the assistant doesn't invent a join or a metric. The next post in this series is about that side of it. I covered the raw storage and the guarded SQL layer in [an earlier post]({{ site.baseurl }}{% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %}).
+
+## The contract keeps the ugly rows
+
+In 2021, the *Candida auris* dataset recorded only two tested isolates in Michigan. The pipeline keeps that row, and anyone who asks the server about resistance to the drug fluconazole there that year gets the CDC's published share, 0.5, with a note that it rests on two isolates.
+
+If I were starting another pipeline tomorrow, this contract-first generator is the piece I'd bring over first. The contracts, the generator and the drift workflow are Apache-2.0 at [health-data-registry](https://github.com/jtouley/health-data-registry).
