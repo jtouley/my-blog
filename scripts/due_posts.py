@@ -2,7 +2,7 @@
 """List scheduled posts whose date has come but that aren't on the live site yet.
 
 Jekyll leaves a post dated in the future out of the build, and GitHub Pages only
-builds on a push. .github/workflows/scheduled-rebuild.yml runs this each morning
+builds on a push. .github/workflows/scheduled-rebuild.yml runs this overnight
 and asks Pages for a build only when it prints something, so a quiet day builds
 nothing. Already-live posts are never touched: a rebuild doesn't change their
 URLs or dates.

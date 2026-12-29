@@ -1,6 +1,6 @@
 # Checks the published site: posts go live on their day without a pull request, so this looks at what readers get.
 # It only reads. A failed run is the alarm, and GitHub emails it. Once a day, after scheduled-rebuild.yml has had its
-# three tries; after each Pages deployment; and by hand. On Mondays it also asks whether links to other sites still
+# five tries; after each Pages deployment; and by hand. On Mondays it also asks whether links to other sites still
 # work, and only warns.
 name: Live check
 
