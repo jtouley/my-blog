@@ -18,7 +18,7 @@ I realized something similar about wine this summer, in Beaujolais, the Rhône a
 
 ![The Rhône valley from a lookout at Tupin-et-Semons. Rows of staked vines run down the slope in the foreground, terraced vineyards cover the hillside on the left above a road and a town, and the river bends along wooded hills on the right.](https://jtouley.github.io/my-blog/assets/images/rhone-tupin-et-semons.jpg)
 
-It's just as apparent when I buy white Burgundy. A bottle labeled only Saint-Romain, after the village, can be a blend from several vineyards. One labeled Saint-Romain Sous le Château comes from a single named vineyard. They can taste vastly different, even when they were made much the same way. A coffee bag that only says Antigua is like the first bottle, and I'm looking for the second.
+It's just as apparent when I buy white Burgundy. Take two bottles from Domaine Germain, in the village of Saint-Romain. Both are all Chardonnay, picked by hand and aged for about a year in concrete vats and oak barrels. One is labeled only [Saint-Romain](https://www.domaine-germain.com/en/wine-saint-romain/saint-romain-blanc.html). The other is [Saint-Romain Sous le Château](https://www.domaine-germain.com/en/wine-saint-romain/saint-romain-sous-le-chateau-blanc.html), after the vineyard it comes from, and its page adds the altitude and the age of the vines. It gets more new oak and a little longer in steel, but otherwise they're made much the same way, and they taste vastly different. A coffee bag that only says Antigua is like the first bottle, and I'm looking for the second.
 
 ## The catalog mostly can't say whose Antigua it is
 
