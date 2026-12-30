@@ -1,5 +1,5 @@
 # Publishes posts dated in the future on their day. Jekyll leaves a future-dated
-# post out of the build and Pages only builds on a push, so each morning this
+# post out of the build and Pages only builds on a push, so overnight this
 # checks for a post whose date has come but whose URL still 404s, and only then
 # asks Pages for one build. Live posts aren't changed or republished. See
 # scripts/due_posts.py.
@@ -7,8 +7,11 @@ name: Scheduled posts
 
 on:
   schedule:
-    # Just after midnight and early morning, US Eastern. GitHub can start a
-    # scheduled run hours late, so there are three; one with nothing due does nothing.
+    # A post is due from midnight UTC on its date, and LinkedIn links to it at 8:00 AM US Eastern (12:00 or 13:00 UTC).
+    # From December 24 to 29, 2026 GitHub started the 5:17 run 6.5 to 9.2 hours late, sometimes after 13:00 UTC. The
+    # first two runs leave room for that; the other three stay as backups. A run with nothing due does nothing.
+    - cron: "41 0 * * *"
+    - cron: "53 2 * * *"
     - cron: "17 5 * * *"
     - cron: "47 7 * * *"
     - cron: "17 10 * * *"
