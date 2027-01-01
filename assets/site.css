@@ -161,7 +161,7 @@ h1.line{margin:0;padding:14px 0;font-size:1.0625rem;font-weight:400;line-height:
 .highlight .k,.highlight .kn,.highlight .kc,.highlight .nb,.highlight .nt{font-weight:650}
 .highlight .s,.highlight .s1,.highlight .s2,.highlight .sh{color:var(--ink-2)}
 /* Diagrams drawn at 500 px keep that size on a desktop. */
-.prose img[src*="/control-plane-"],.prose img[src*="/hdr-"],.prose img[src*="/test-set-"],.prose img[src*="/rewrite-"],.prose img[src*="/contract-prompt-"],.prose img[src*="/semantic-layer-"],.prose img[src*="/every-table-"],.prose img[src*="/agent-gates-"],.prose img[src*="/mutation-"],.prose img[src*="/ratchet-"],.prose img[src*="/dq-"],.prose img[src*="/review-prompt-"]{width:100%;max-width:500px}
+.prose img[src*="/control-plane-"],.prose img[src*="/hdr-"],.prose img[src*="/test-set-"],.prose img[src*="/rewrite-"],.prose img[src*="/contract-prompt-"],.prose img[src*="/semantic-layer-"],.prose img[src*="/every-table-"],.prose img[src*="/agent-gates-"],.prose img[src*="/mutation-"],.prose img[src*="/ratchet-"],.prose img[src*="/dq-"],.prose img[src*="/review-prompt-"],.prose img[src*="/ducklake-"]{width:100%;max-width:500px}
 .next{margin-top:56px}
 .next a{display:block;padding:12px 0;color:var(--ink);text-decoration:none;font-weight:500;line-height:1.35}
 .next a:hover{text-decoration:underline}
