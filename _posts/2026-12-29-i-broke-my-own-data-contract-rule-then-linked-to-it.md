@@ -2,12 +2,13 @@
 layout: post
 title: "I Broke My Own Data Contract Rule, Then Linked to It"
 date: 2026-12-29
-description: "I built two agent skills for writing data contracts the standard way. My own health data contract ignored both, and I realized it the moment I sent the standard's chair a link."
+description: "I built two agent skills for writing data contracts the standard way. My own health data contract ignored both, and I realized it the moment I sent the chair of the standard's steering committee a link."
 categories: data ai engineering
+theme: data-contracts
 image: https://jtouley.github.io/my-blog/assets/images/hdr-own-rule.png
 ---
 
-On December 23 I [posted on LinkedIn](https://www.linkedin.com/posts/jasontouleyrou_when-a-in-a-public-health-table-turns-activity-7541488774812401664-wxXV) about a small, nasty data bug. A public health table prints a dash where nobody reported anything, a load step turns that into a zero, and now your data says nobody got sick. The next day Jean-Georges Perrin, who [chairs Bitol](https://bitol.io/tsc/), left a comment, and I replied.
+On December 23 I [posted on LinkedIn](https://www.linkedin.com/posts/jasontouleyrou_when-a-in-a-public-health-table-turns-activity-7541488774812401664-wxXV) about a small, nasty data bug. A public health table prints a dash where nobody reported anything, a load step turns that into a zero, and now your data says nobody got sick. The next day Jean-Georges Perrin, who [chairs Bitol's technical steering committee](https://bitol.io/tsc/), left a comment, and I replied.
 
 ![Screenshot of a LinkedIn thread. Jean-Georges Perrin comments: "You know my solution :)". Jason Touleyrou, marked as the post's author, replies: "Jean-Georges Perrin And I used that solution! The downstream model is generated from the ODCS here:" followed by a link to lines 210 to 229 of contracts/cdc_nndss_weekly.odcs.yaml in health-data-registry at commit c1c41c8. Taken December 24, 2026.](https://jtouley.github.io/my-blog/assets/images/linkedin-know-my-solution.png)
 
@@ -17,7 +18,7 @@ My reply links to [20 lines](https://github.com/jtouley/health-data-registry/blo
 
 ## What I'd sent him
 
-[health-data-registry](https://github.com/jtouley/health-data-registry) is my free tool that lets Claude answer questions from official infectious-disease data ([here's how it works]({{ site.baseurl }}{% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %})). One of its sources is CDC's weekly table of notifiable diseases, where a column I store as `m1_flag` says why a count is blank. A dash means the jurisdiction didn't submit any cases, U means unavailable, and there are four more. Here's how my contract records that, trimmed and reflowed:
+[health-data-registry](https://github.com/jtouley/health-data-registry) is my free tool that lets Claude answer questions from official infectious-disease data ([here's how it works]({{ site.baseurl }}{% post_url 2026-12-19-building-health-data-registry-a-governed-zero-hallucination-mcp-server-for-public-health-data %})). One of its sources is CDC's weekly table of notifiable diseases, where a column I store as `m1_flag` says why a count is blank. A dash is labeled "no reported cases," which sounds like a zero. It means the jurisdiction didn't submit any cases to CDC, so there's no number to count. U means unavailable, and there are four more. Here's how my contract records that, trimmed and reflowed:
 
 ```yaml
 - name: m1_flag
@@ -38,7 +39,7 @@ The standard had a place for each of these facts. [`enum`](https://github.com/bi
 
 ## I had already written this down
 
-The add-ons are skills, folders of instructions a coding agent loads when a task calls for them. One interviews the person who owns the data and writes the `context` section from the answers. The other writes and checks contracts, and [line 82 of its instructions](https://github.com/jtouley/coffee-data-tracker/blob/2a4954582c666efcde5d55b4229fcbfece8dd101/skills/odcs-data-contracts/SKILL.md?plain=1#L82) covers my dash. Its [upgrade notes](https://github.com/jtouley/coffee-data-tracker/blob/2a4954582c666efcde5d55b4229fcbfece8dd101/skills/odcs-data-contracts/references/authoring.md?plain=1#L255-L256) are even more pointed: consider `enum` "instead of an `invalidValues` list."
+The add-ons are skills, folders of instructions a coding agent loads when a task calls for them. One interviews the person who owns the data and writes the `context` section from the answers. The other writes and checks contracts, and [line 82 of its instructions](https://github.com/jtouley/coffee-data-tracker/blob/2a4954582c666efcde5d55b4229fcbfece8dd101/skills/odcs-data-contracts/SKILL.md?plain=1#L82) covers lists like CDC's flag codes: "Use `enum` (v3.2.0) for a closed set of values; it's checked by the schema and tools read it." Its [upgrade notes](https://github.com/jtouley/coffee-data-tracker/blob/2a4954582c666efcde5d55b4229fcbfece8dd101/skills/odcs-data-contracts/references/authoring.md?plain=1#L255-L256) are even more pointed: consider `enum` "instead of an `invalidValues` list."
 
 ![Card titled "I wrote the rule on November 1. My contract broke it on November 24." Three dark code blocks. First, my rule for agents writing contracts: "Use enum (v3.2.0) for a closed set of values; it's checked by the schema and tools read it." Second, my contract for CDC's six flag codes: customProperties with a property named flagCodes, whose value starts "-": "no reported cases", then a quality rule with metric invalidValues and validValues "-", "U", "N", "NN", "NP", "NC". Third, my validator on that contract: "cdc_nndss_weekly.odcs.yaml: VALID". Below, a solid red bar: 22 of 117 contracts use flagCodes. Footer: SKILL.md line 82 at coffee-data-tracker 2a49545; contract at health-data-registry c1c41c8, column m1_flag, other lines cut; validate_contract.py run December 24, 2026, its schema details cut; contracts counted at the same commit.](https://jtouley.github.io/my-blog/assets/images/hdr-own-rule.png)
 
@@ -80,7 +81,9 @@ My generator used to look for `flagCodes` by name, so it had to learn to read `e
 
 The skills couldn't have saved me. I'd closed my own pull request for them on November 7 without merging it, so they sat on a branch of my coffee project, and health-data-registry had neither one. An agent working there had no way to load them. If you've written a guide like this, check that it's installed in the repository where the work happens. The fix installs both skills in health-data-registry.
 
-The same day I posted that reply, I also [offered both skills to Bitol](https://github.com/bitol-io/open-data-contract-standard/pull/390), with my own contract as the example of the problem. Bitol sticks to standards and leaves the software to the community around them, so the skills now have a repository of their own, [odcs-skills](https://github.com/jtouley/odcs-skills). This adds both to a project:
+The same day I posted that reply, I also [offered both skills to Bitol](https://github.com/bitol-io/open-data-contract-standard/pull/390), with my own contract as the example of the problem. Bitol sticks to standards and leaves the software to the community around them, so the skills now have a repository of their own, [odcs-skills](https://github.com/jtouley/odcs-skills). On December 28, Bitol merged [my first contribution to ODCS](https://github.com/bitol-io/open-data-contract-standard/pull/391). It adds the skills to [the list of tools for the standard](https://github.com/bitol-io/open-data-contract-standard/blob/dev/vendors.md#software-vendors--package).
+
+This adds both skills to a project:
 
 ```bash
 npx skills add jtouley/odcs-skills

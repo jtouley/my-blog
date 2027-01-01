@@ -1,5 +1,5 @@
 {
-  "generated": "Generated from content-engine (engine/domain/checks.py, engine/repos.py, config.json, catalog/prose_rubric.yaml, catalog/visuals_rubric.yaml, catalog/calendar_rubric.yaml, skills/write-with-engine/SKILL.md) by engine blog-guides; edit there, not here.",
+  "generated": "Generated from content-engine (engine/domain/checks.py, engine/repos.py, config.json, catalog/prose_rubric.yaml, catalog/visuals_rubric.yaml, catalog/calendar_rubric.yaml, catalog/themes.json, skills/write-with-engine/SKILL.md) by engine blog-guides; edit there, not here.",
   "author_note": {
     "pattern": "<!--.*?-->|\\[\\?[^\\]]*\\]?|\\[NEED\\b[^\\]]*\\]?|\\b(TODO|FIXME|TK|XXX)\\b",
     "flags": [
@@ -144,5 +144,12 @@
     "private_repos": [
       "content-engine"
     ]
-  }
+  },
+  "themes": [
+    "data-contracts",
+    "ai-code-checks",
+    "agents-as-a-team",
+    "pipelines-and-storage",
+    "none"
+  ]
 }
