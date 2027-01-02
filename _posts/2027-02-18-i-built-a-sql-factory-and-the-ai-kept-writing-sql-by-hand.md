@@ -31,7 +31,7 @@ git ls-files '*models/*.sql' | xargs grep -Li 'do not edit' | wc -l
 
 Coffee had its own small generator, and it only wrote the first two layers of tables, base and staging. Its total jumped from 107 models to 389 partly because a model is now allowed only one step.
 
-Before blaming the AI for all of it, I should show you the door I left open. On Christmas Day I had moved wine onto [covenant](https://github.com/jtouley/covenant), [a library I started on Christmas Eve]({{ site.baseurl }}{% post_url 2027-02-16-id-already-built-the-part-of-ducklake-i-needed %}) to hold all my projects to the same rules. covenant [by default refuses a handwritten model that has no contract](https://github.com/jtouley/covenant/blob/v0.6.0/src/covenant/project.py#L626), and QuantFlux keeps that default. Wine's configuration turns it off:
+Before blaming the AI for all of it, I should show you the door I left open. On Christmas Day I had moved wine onto [covenant](https://github.com/jtouley/covenant), [a library I started on Christmas Eve]({{ site.baseurl }}{% post_url 2027-02-16-id-already-built-the-part-of-ducklake-i-needed %}) that turns a contract into the SQL, the tests and the decision to publish, so all my projects follow the same rules. covenant [by default refuses a handwritten model that has no contract](https://github.com/jtouley/covenant/blob/v0.6.0/src/covenant/project.py#L626), and QuantFlux keeps that default. Wine's configuration turns it off:
 
 ```yaml
 handwritten: allow
