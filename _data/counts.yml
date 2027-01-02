@@ -48,6 +48,14 @@ dont-tell-your-ai-reviewer-what-you-suspect:
         - {n: 35, mark: ink, word: passed}
   note: "One mark is one check on the prompts an agent wrote for its reviewers. Three test cases, three runs each. Two later comparisons, with stricter checks, passed 30 of 42 and 26 of 42."
 
+two-reports-one-week-and-a-build-that-wont-guess:
+  home_only: true
+  label: "Cases one county reported for week 12, in two reports"
+  printed:
+    - {n: 120, source: "provisional"}
+    - {n: 125, source: "revised"}
+  note: "Invented numbers. The build stops until the contract says which report wins."
+
 i-broke-my-own-data-contract-rule-then-linked-to-it:
   home_only: true
   label: "The standard has a section for telling AI agents how to use your data. I built a tool that writes it."
