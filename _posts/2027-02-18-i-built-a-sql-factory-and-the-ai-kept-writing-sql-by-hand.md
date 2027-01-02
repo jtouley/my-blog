@@ -59,7 +59,7 @@ where week_end > (select max(week_end) from {{ this }})
 
 The other compares the new file with the old one, matching rows on the columns that identify them (the key), and works out the ones that are new or different. These are medians of nine runs, and a row is wrong if it doesn't match a full rebuild:
 
-| CDC table | Full rebuild | Newest rows only | Compared on the key |
+| CDC table | Full rebuild | Newest rows only | By key |
 | --- | --- | --- | --- |
 | Weekly disease counts: 2,100,840 rows, no old ones changed | 2.41 s | 0.10 s, 0 wrong | 0.56 s, 0 wrong |
 | Hospital stays: 128,148 rows, 2,968 old ones changed | 0.20 s | 0.03 s, 2,992 wrong | 0.16 s, 0 wrong |
