@@ -1,0 +1,19 @@
+/* The house card, 500 px wide. Copy it beside the card and use only the parts the point needs. */
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:500px;padding:24px 22px 18px;font-family:Inter,-apple-system,'Segoe UI',sans-serif;background:#fff;color:#161616}
+h1{font-size:25px;line-height:1.22;margin-bottom:16px;text-wrap:balance}
+code,.term{font-family:'DejaVu Sans Mono',Menlo,monospace}
+h2{font-size:17px;font-weight:700;margin:14px 0 7px}
+/* Rows of a real result: what was counted on the left, the value on the right. */
+table{width:100%;border-collapse:collapse;font-size:20px;background:#fff;border:1px solid #cfcfcf}
+caption{caption-side:top;text-align:left;font-size:16px;color:#4a4a4a;padding-bottom:6px}
+td{padding:9px 12px;border-bottom:1px solid #e2e2e2}
+td+td{text-align:right;font-weight:700}
+.changed td{background:#fdeaa8;color:#6b3f00}
+/* Real output or code. */
+.term{background:#17181c;color:#f2f2f2;border-radius:8px;padding:12px 13px;font-size:15.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:break-word}
+.bad{color:#ffb4a6;font-weight:700}.warn{color:#ffd166;font-weight:700}.good{color:#8fe3b0;font-weight:700}
+/* The payoff: at most one on a card. */
+.point{margin-top:14px;background:#8f2413;color:#fff;border-radius:8px;padding:14px;font-size:30px;line-height:1.2;font-weight:700;text-align:center}
+.point.pass{background:#145c44}.point.words{font-size:21px}
+footer{margin-top:14px;font-size:14.5px;line-height:1.4;color:#4a4a4a}
